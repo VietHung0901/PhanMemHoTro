@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Cube Lab — Rubik 3D</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app">
+        <header>
+            <div class="brand">
+                <div class="logo">✣</div>
+                <div><small>CUBE LAB</small>
+                    <h1>Rubik <span>3×3</span></h1>
+                </div>
+            </div>
+            <div class="pill"><i></i> 3D INTERACTIVE</div>
+        </header>
+        <main>
+            <section class="stage-card">
+                <div class="stage-head">
+                    <div><small>PUZZLE SPACE</small>
+                        <h2>Cube Playground</h2>
+                    </div>
+                    <div id="status" class="status">● Ready</div>
+                </div>
+                <div id="stage">
+                    <div id="loading">Đang tải mô hình 3D…</div>
+                </div>
+                <div class="stage-foot"><span>↔ Kéo để xoay góc nhìn</span><span>Scroll · Zoom</span></div>
+                <div class="actions"><button class="primary" id="scramble">⤨ Trộn khối</button><button id="undo">↶ Hoàn
+                        tác</button><button id="reset">⟲ Đặt lại</button></div>
+                <div class="stats">
+                    <div><small>TIME</small><strong id="time">00:00</strong></div>
+                    <div><small>MOVES</small><strong id="moves">0</strong></div>
+                    <div><small>MODE</small><strong id="mode">Ready</strong></div>
+                </div>
+            </section>
+            <aside>
+                <section class="card"><small>MOVE CONTROLS</small>
+                    <h3>Xoay các mặt</h3>
+                    <p class="hint">Xoay theo chiều kim đồng hồ khi nhìn trực diện mặt. ′ là ngược chiều; 2 là 180°.</p>
+                    <div id="controls" class="moves"></div>
+                </section>
+                <section class="card"><small>KEYBOARD</small>
+                    <h3>Phím tắt</h3>
+                    <div class="keys">
+                        <div><kbd>U D L R F B</kbd><span>Xoay mặt</span></div>
+                        <div><kbd>Shift</kbd><span>Đảo chiều</span></div>
+                        <div><kbd>Esc</kbd><span>Hủy thao tác đang chạy</span></div>
+                    </div>
+                    <p class="hint">Bạn cũng có thể kéo chuột để xoay góc nhìn khối Rubik.</p>
+                </section>
+                <section class="card mini">
+                    <div class="spark">✦</div>
+                    <div><b>Thử thách</b>
+                        <p>Trộn khối và tìm cách đưa sáu mặt về trạng thái đồng nhất.</p>
+                    </div>
+                </section>
+            </aside>
+        </main>
+        <footer>Cube Lab · HTML / CSS / JavaScript · Three.js</footer>
+    </div>
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>

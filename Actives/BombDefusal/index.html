@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOMB DEFUSAL – THỬ THÁCH GỠ BOM</title>
+    <style>
+        /* ==========================================================================
+           1. THIẾT LẬP BIẾN MÀU & PHONG CÁCH SCI-FI / BẢNG ĐIỀU KHIỂN 2.5D
+           ========================================================================== */
+        :root {
+            --bg-dark: #0a0c10;
+            --casing-dark: #14181f;
+            --casing-mid: #1d232d;
+            --casing-light: #2b3341;
+            --border-metal: #3a4454;
+            --neon-red: #ff2a4b;
+            --neon-red-glow: rgba(255, 42, 75, 0.45);
+            --neon-green: #00e676;
+            --neon-green-glow: rgba(0, 230, 118, 0.45);
+            --neon-amber: #ffab00;
+            --neon-cyan: #00e5ff;
+            --text-main: #e6edf3;
+            --text-muted: #8b949e;
+            --font-mono: 'Courier New', Courier, monospace;
+            --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 50% 0%, #1c2433 0%, transparent 60%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            overflow-x: hidden;
+            transition: box-shadow 0.3s ease;
+        }
+
+        /* Hiệu ứng cảnh báo toàn màn hình khi dưới 20 giây */
+        body.critical-alert {
+            animation: criticalPulse 1s infinite alternate;
+        }
+
+        @keyframes criticalPulse {
+            0% { box-shadow: inset 0 0 20px rgba(255, 42, 75, 0.1); }
+            100% { box-shadow: inset 0 0 70px rgba(255, 42, 75, 0.55); }
+        }
+
+        /* ==========================================================================
+           2. HEADER: TIÊU ĐỀ, ĐỒNG HỒ 7-SEGMENT, THÔNG SỐ & CÀI ĐẶT
+           ========================================================================== */
+        .top-header {
+            width: 100%;
+            max-width: 1280px;
+            background: linear-gradient(180deg, var(--casing-mid) 0%, var(--casing-dark) 100%);
+            border: 2px solid var(--border-metal);
+            border-radius: 12px;
+            padding: 12px 18px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: relative;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hazard-badge {
+            width: 38px;
+            height: 38px;
+            background: repeating-linear-gradient(45deg, #ffab00, #ffab00 6px, #111 6px, #111 12px);
+            border-radius: 8px;
+            border: 1px solid #ffab00;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(255, 171, 0, 0.3);
+        }
+
+        .hazard-badge span {
+            background: #0a0c10;
+            color: #ffab00;
+            font-weight: 900;
+            font-size: 18px;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+
+        .game-title h1 {
+            font-size: clamp(1rem, 2.2vw, 1.35rem);
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #fff;
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+        }
+
+        .game-title p {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            letter-spacing: 1px;
+        }
+
+        /* Khu vực đồng hồ và chỉ số trung tâm Header */
+        .telemetry-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .digital-display {
+            background: #050709;
+            border: 2px solid #2b3341;
+            border-radius: 8px;
+            padding: 6px 14px;
+            box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 115px;
+        }
+
+        .digital-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .timer-value {
+            font-family: var(--font-mono);
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--neon-red);
+            text-shadow: 0 0 12px var(--neon-red-glow);
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+
+        .timer-value.safe {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+        }
+
+        .timer-value.warning {
+            color: var(--neon-red);
+            animation: blinkFast 0.5s infinite;
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .stat-value.strikes {
+            color: var(--neon-amber);
+        }
+
+        .stat-value.solved {
+            color: var(--neon-green);
+            text-shadow: 0 0 8px var(--neon-green-glow);
+        }
+
+        /* Điều khiển cấp độ & Âm thanh */
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            background: #090b0f;
+            padding: 3px;
+            border-radius: 8px;
+            border: 1px solid var(--border-metal);
+        }
+
+        .diff-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .diff-btn.active {
+            background: var(--casing-light);
+            color: #fff;
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+            border: 1px solid rgba(0, 229, 255, 0.4);
+        }
+
+        .diff-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .icon-btn {
+            background: var(--casing-light);
+            border: 1px solid var(--border-metal);
+            color: var(--text-main);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .icon-btn.muted {
+            color: var(--neon-red);
+            border-color: rgba(255, 42, 75, 0.4);
+        }
+
+        /* ==========================================================================
+           3. KHU VỰC TRUNG TÂM: VỎ BOM 2.5D & CÁC MODULE GIẢI ĐỐ
+           ========================================================================== */
+        .bomb-casing-wrapper {
+            width: 100%;
+            max-width: 1280px;
+            margin: 14px 0;
+            position: relative;
+        }
+
+        .bomb-chassis {
+            background: linear-gradient(145deg, #1b212c 0%, #11151c 100%);
+            border: 3px solid #384252;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.85),
+                0 6px 0 #090b0e,
+                inset 0 2px 3px rgba(255, 255, 255, 0.12);
+            position: relative;
+        }
+
+        /* Đinh tán kim loại ở 4 góc vỏ bom */
+        .rivet {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #6e7b8f, #1e242e);
+            border: 1px solid #0d1015;
+            box-shadow: 0 1px 2px rgba(255, 255, 255, 0.15);
+        }
+        .rivet.tl { top: 10px; left: 10px; }
+        .rivet.tr { top: 10px; right: 10px; }
+        .rivet.bl { bottom: 10px; left: 10px; }
+        .rivet.br { bottom: 10px; right: 10px; }
+
+        /* Thanh thông tin phần cứng giả lập trên vỏ bom (Serial Number, Pin, Cảnh báo) */
+        .chassis-hardware-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: #0c0f14;
+            border: 1px solid #28303d;
+            border-radius: 8px;
+            padding: 8px 14px;
+            margin-bottom: 16px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            gap: 10px;
+        }
+
+        .serial-tag {
+            background: #1c222b;
+            border: 1px dashed #4b5563;
+            padding: 3px 10px;
+            border-radius: 4px;
+            color: #ffab00;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .hardware-indicators {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: var(--text-muted);
+        }
+
+        .hw-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--neon-green);
+            box-shadow: 0 0 6px var(--neon-green);
+            animation: pulseOpacity 1.5s infinite;
+        }
+
+        /* Lưới chứa các Module */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+            position: relative;
+        }
+
+        /* Thẻ từng Module 2.5D */
+        .module-card {
+            background: linear-gradient(180deg, #1a202a 0%, #12161d 100%);
+            border: 2px solid #2e3746;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 
+                0 6px 14px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 255px;
+            position: relative;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .module-card.solved {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 18px rgba(0, 230, 118, 0.18), inset 0 0 12px rgba(0, 230, 118, 0.08);
+        }
+
+        .module-card.error-flash {
+            animation: moduleErrorShake 0.45s ease;
+            border-color: var(--neon-red);
+            box-shadow: 0 0 22px rgba(255, 42, 75, 0.5);
+        }
+
+        /* Lớp khóa tương tác khi module đã giải xong hoặc game chưa chạy */
+        .module-card.locked::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 12, 16, 0.35);
+            border-radius: 10px;
+            z-index: 5;
+            cursor: not-allowed;
+        }
+
+        .module-card.solved::after {
+            content: "ĐÃ VÔ HIỆU HÓA";
+            position: absolute;
+            inset: 0;
+            background: rgba(6, 18, 12, 0.65);
+            backdrop-filter: blur(1.5px);
+            border-radius: 10px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--neon-green);
+            font-family: var(--font-mono);
+            font-weight: 900;
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--neon-green);
+            pointer-events: all;
+        }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #28303d;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .module-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #cfd8e3;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .module-code {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            background: #0d1016;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--neon-cyan);
+            border: 1px solid #263142;
+        }
+
+        /* Đèn LED trạng thái của từng module */
+        .status-led {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--neon-red);
+            box-shadow: 0 0 8px var(--neon-red), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+            border: 1px solid #000;
+            transition: all 0.3s;
+        }
+
+        .module-card.solved .status-led {
+            background: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green), inset 0 2px 3px rgba(255, 255, 255, 0.6);
+        }
+
+        .module-card.error-flash .status-led {
+            animation: blinkFast 0.15s infinite;
+        }
+
+        /* Màn hình phụ hiển thị quy luật/manh mối trong từng module */
+        .clue-screen {
+            background: #07090d;
+            border: 1px solid #252e3c;
+            border-left: 3px solid var(--neon-amber);
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 0.8rem;
+            line-height: 1.35;
+            color: #ffd54f;
+            font-family: var(--font-mono);
+            margin-bottom: 10px;
+        }
+
+        /* ==========================================================================
+           4. CSS RIÊNG CHO TỪNG MODULE GIẢI ĐỐ
+           ========================================================================== */
+        
+        /* --- MODULE 1: DÂY ĐIỆN (WIRES) --- */
+        .wires-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #0b0e13;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #232a36;
+        }
+
+        .wire-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding: 3px 4px;
+            border-radius: 6px;
+            transition: background 0.15s;
+        }
+
+        .wire-row:hover:not(.cut) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .wire-index {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            width: 22px;
+        }
+
+        .wire-svg-wrap {
+            flex: 1;
+            height: 22px;
+            display: flex;
+            align-items: center;
+        }
+
+        .wire-cut-btn {
+            background: #1f2633;
+            border: 1px solid #3c4759;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        .wire-row:hover:not(.cut) .wire-cut-btn {
+            background: var(--neon-red);
+            border-color: var(--neon-red);
+        }
+
+        .wire-row.cut {
+            cursor: default;
+            opacity: 0.75;
+        }
+
+        .wire-row.cut .wire-cut-btn {
+            background: #111;
+            border-color: #222;
+            color: #555;
+            pointer-events: none;
+        }
+
+        /* --- MODULE 2: MẬT MÃ SỐ (NUMERIC CIPHER & KEYPAD) --- */
+        .cipher-sequence {
+            background: #05070a;
+            border: 1px solid #273142;
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--neon-cyan);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .keypad-input-screen {
+            background: #0a140f;
+            border: 1px solid #1f4230;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            text-align: right;
+            min-height: 36px;
+            margin-bottom: 8px;
+            letter-spacing: 3px;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .numpad-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+
+        .num-btn {
+            background: linear-gradient(180deg, #28303e 0%, #1b212b 100%);
+            border: 1px solid #3c4759;
+            color: #fff;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 8px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #0d1015;
+            transition: transform 0.08s, background 0.15s;
+        }
+
+        .num-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .num-btn.clr {
+            background: linear-gradient(180deg, #5c212b 0%, #3d141b 100%);
+            border-color: #8f3241;
+            color: #ff8a9b;
+            font-size: 0.8rem;
+        }
+
+        .num-btn.ent {
+            background: linear-gradient(180deg, #175939 0%, #0e3b25 100%);
+            border-color: #258a59;
+            color: #69f0ae;
+            font-size: 0.8rem;
+        }
+
+        /* --- MODULE 3: GHI NHỚ MÀU SẮC (COLOR MEMORY / SIMON) --- */
+        .simon-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 8px;
+        }
+
+        .simon-replay-btn {
+            background: #1c2838;
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .simon-replay-btn:hover:not(:disabled) {
+            background: var(--neon-cyan);
+            color: #000;
+        }
+
+        .simon-replay-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .simon-progress {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .simon-pads {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .simon-pad {
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            min-height: 58px;
+            transition: transform 0.1s, filter 0.15s, box-shadow 0.15s;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        .simon-pad:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .simon-pad[data-color="red"] { background: #6e1423; }
+        .simon-pad[data-color="blue"] { background: #123b6e; }
+        .simon-pad[data-color="yellow"] { background: #6e5410; }
+        .simon-pad[data-color="green"] { background: #115e38; }
+
+        .simon-pad.lit[data-color="red"] {
+            background: #ff2a4b;
+            box-shadow: 0 0 22px #ff2a4b;
+            border-color: #fff;
+            color: #fff;
+        }
+        .simon-pad.lit[data-color="blue"] {
+            background: #00b0ff;
+            box-shadow: 0 0 22px #00b0ff;
+            border-color: #fff;
+            color: #fff;
+        }
+        .simon-pad.lit[data-color="yellow"] {
+            background: #ffd600;
+            box-shadow: 0 0 22px #ffd600;
+            border-color: #fff;
+            color: #000;
+        }
+        .simon-pad.lit[data-color="green"] {
+            background: #00e676;
+            box-shadow: 0 0 22px #00e676;
+            border-color: #fff;
+            color: #000;
+        }
+
+        /* --- MODULE 4: GHÉP BIỂU TƯỢNG (SYMBOL MATCHING) --- */
+        .symbols-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .symbol-btn {
+            background: #131820;
+            border: 2px solid #2e3746;
+            border-radius: 8px;
+            padding: 10px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            color: #cbd5e1;
+            transition: all 0.15s;
+        }
+
+        .symbol-btn:hover {
+            border-color: #52617a;
+            background: #1b222e;
+        }
+
+        .symbol-btn.selected {
+            background: rgba(0, 229, 255, 0.15);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+        }
+
+        .symbol-btn svg {
+            width: 26px;
+            height: 26px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .symbol-label {
+            font-size: 0.65rem;
+            font-family: var(--font-mono);
+        }
+
+        .module-submit-btn {
+            width: 100%;
+            background: linear-gradient(180deg, #243142 0%, #17202c 100%);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            font-weight: 800;
+            font-size: 0.8rem;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.15s;
+        }
+
+        .module-submit-btn:hover {
+            background: var(--neon-cyan);
+            color: #05080c;
+        }
+
+        /* --- MODULE 5: GIẢI ĐỐ LOGIC (LOGIC DEDUCTION) --- */
+        .logic-question {
+            font-size: 0.83rem;
+            color: #e2e8f0;
+            line-height: 1.4;
+            margin-bottom: 10px;
+            background: #0d1117;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid #242c38;
+        }
+
+        .logic-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .logic-opt-btn {
+            background: linear-gradient(180deg, #232a36 0%, #171c24 100%);
+            border: 1px solid #3a4556;
+            color: #f1f5f9;
+            padding: 9px 8px;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+        }
+
+        .logic-opt-btn:hover {
+            border-color: var(--neon-amber);
+            color: var(--neon-amber);
+            background: #222834;
+        }
+
+        /* ==========================================================================
+           5. OVERLAY CHE KHUẤT KHI CHƯA BẮT ĐẦU HOẶC TẠM DỪNG (CHỐNG GIAN LẬN)
+           ========================================================================== */
+        .chassis-shield {
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 12, 16, 0.94);
+            backdrop-filter: blur(8px);
+            border-radius: 15px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            transition: opacity 0.25s ease;
+        }
+
+        .chassis-shield.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .shield-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+        }
+
+        .shield-title {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .shield-desc {
+            max-width: 480px;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        /* ==========================================================================
+           6. FOOTER: CÁC NÚT ĐIỀU KHIỂN CHÍNH
+           ========================================================================== */
+        .bottom-footer {
+            width: 100%;
+            max-width: 1280px;
+            background: var(--casing-dark);
+            border: 2px solid var(--border-metal);
+            border-radius: 12px;
+            padding: 12px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .ctrl-btn {
+            padding: 11px 22px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .ctrl-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .ctrl-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-guide {
+            background: #1f2633;
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+        .btn-guide:hover:not(:disabled) {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .btn-start {
+            background: linear-gradient(180deg, #00c853 0%, #009624 100%);
+            border-color: #69f0ae;
+            color: #041409;
+            box-shadow: 0 4px 0 #004d13, 0 0 15px rgba(0, 230, 118, 0.35);
+        }
+        .btn-start:hover:not(:disabled) {
+            filter: brightness(1.1);
+        }
+
+        .btn-pause {
+            background: linear-gradient(180deg, #ffab00 0%, #ff6f00 100%);
+            border-color: #ffe57f;
+            color: #1a0d00;
+            box-shadow: 0 4px 0 #803700;
+        }
+
+        .btn-restart {
+            background: linear-gradient(180deg, #ff2a4b 0%, #c4001d 100%);
+            border-color: #ff8a9b;
+            color: #fff;
+            box-shadow: 0 4px 0 #66000f;
+        }
+
+        /* ==========================================================================
+           7. MODAL HƯỚNG DẪN & MÀN HÌNH KẾT QUẢ (THẮNG / THUA)
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 7, 10, 0.88);
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-box {
+            background: linear-gradient(180deg, #1b222e 0%, #11161f 100%);
+            border: 2px solid var(--border-metal);
+            border-radius: 16px;
+            max-width: 680px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+            position: relative;
+        }
+
+        /* Giao diện Modal Chiến thắng */
+        .modal-box.victory {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 45px rgba(0, 230, 118, 0.35);
+            text-align: center;
+        }
+
+        /* Giao diện Modal Thất bại */
+        .modal-box.defeat {
+            border-color: var(--neon-red);
+            box-shadow: 0 0 45px rgba(255, 42, 75, 0.45);
+            text-align: center;
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-family: var(--font-mono);
+            font-weight: 900;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .victory .result-badge {
+            background: rgba(0, 230, 118, 0.15);
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+        }
+
+        .defeat .result-badge {
+            background: rgba(255, 42, 75, 0.15);
+            color: var(--neon-red);
+            border: 1px solid var(--neon-red);
+        }
+
+        .result-title {
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        .victory .result-title {
+            color: var(--neon-green);
+            text-shadow: 0 0 15px var(--neon-green-glow);
+        }
+
+        .defeat .result-title {
+            color: var(--neon-red);
+            text-shadow: 0 0 15px var(--neon-red-glow);
+        }
+
+        .result-reason {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .score-breakdown {
+            background: #0b0e14;
+            border: 1px solid #263040;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 22px;
+            text-align: left;
+            font-family: var(--font-mono);
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #222b38;
+            font-size: 0.9rem;
+        }
+
+        .score-row:last-child {
+            border-bottom: none;
+            padding-top: 12px;
+            margin-top: 6px;
+            border-top: 2px solid #334155;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--neon-cyan);
+        }
+
+        /* Nội dung Hướng dẫn */
+        .guide-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 16px 0 22px;
+            text-align: left;
+        }
+
+        .guide-item {
+            background: #0d1118;
+            border: 1px solid #262f3d;
+            border-left: 3px solid var(--neon-cyan);
+            padding: 10px 14px;
+            border-radius: 8px;
+        }
+
+        .guide-item h4 {
+            color: var(--neon-cyan);
+            font-size: 0.92rem;
+            margin-bottom: 4px;
+        }
+
+        .guide-item p {
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+
+        /* Toast thông báo nhỏ trên góc */
+        .toast-banner {
+            position: fixed;
+            top: 84px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #141a24;
+            border: 1px solid var(--neon-amber);
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+        }
+
+        .toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Animations */
+        @keyframes blinkFast {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+
+        @keyframes pulseOpacity {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        @keyframes moduleErrorShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        /* Responsive Mobile */
+        @media (max-width: 768px) {
+            .top-header {
+                justify-content: center;
+                text-align: center;
+            }
+            .telemetry-group {
+                justify-content: center;
+                width: 100%;
+            }
+            .digital-display {
+                min-width: 95px;
+                padding: 5px 10px;
+            }
+            .timer-value {
+                font-size: 1.45rem;
+            }
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+            .bomb-chassis {
+                padding: 14px;
+            }
+            .ctrl-btn {
+                padding: 10px 14px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         PHẦN 1: HEADER - THÔNG TIN TRẠNG THÁI & CẤP ĐỘ
+         ====================================================================== -->
+    <header class="top-header">
+        <div class="brand-box">
+            <div class="hazard-badge"><span>!</span></div>
+            <div class="game-title">
+                <h1>BOMB DEFUSAL – THỬ THÁCH GỠ BOM</h1>
+                <p>HỆ THỐNG GIẢ LẬP VÔ HIỆU HÓA THIẾT BỊ ĐIỆN TỬ MK-IV</p>
+            </div>
+        </div>
+
+        <div class="telemetry-group">
+            <!-- Đồng hồ đếm ngược -->
+            <div class="digital-display">
+                <span class="digital-label">THỜI GIAN</span>
+                <span id="timerDisplay" class="timer-value safe">02:00</span>
+            </div>
+
+            <!-- Số lỗi -->
+            <div class="digital-display">
+                <span class="digital-label">LỖI HỆ THỐNG</span>
+                <span id="strikesDisplay" class="stat-value strikes">0 / 3</span>
+            </div>
+
+            <!-- Tiến độ module -->
+            <div class="digital-display">
+                <span class="digital-label">ĐÃ VÔ HIỆU</span>
+                <span id="solvedDisplay" class="stat-value solved">0 / 5</span>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <div class="difficulty-selector" id="difficultySelector">
+                <button class="diff-btn" data-diff="easy">Dễ</button>
+                <button class="diff-btn active" data-diff="medium">Trung bình</button>
+                <button class="diff-btn" data-diff="hard">Khó</button>
+            </div>
+            <button id="soundToggleBtn" class="icon-btn" title="Bật / Tắt Âm Thanh">
+                <!-- Icon Loa SVG -->
+                <svg id="soundIconOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg id="soundIconOff" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Banner thông báo nhanh -->
+    <div id="toastBanner" class="toast-banner"></div>
+
+    <!-- ======================================================================
+         PHẦN 2: KHU VỰC TRUNG TÂM - VỎ BOM 2.5D & CÁC MODULE
+         ====================================================================== -->
+    <main class="bomb-casing-wrapper">
+        <div class="bomb-chassis">
+            <!-- Đinh tán 4 góc -->
+            <div class="rivet tl"></div>
+            <div class="rivet tr"></div>
+            <div class="rivet bl"></div>
+            <div class="rivet br"></div>
+
+            <!-- Thanh thông số kỹ thuật vỏ máy -->
+            <div class="chassis-hardware-bar">
+                <div class="hw-pill">
+                    <span>MÃ THIẾT BỊ (SERIAL):</span>
+                    <span id="serialNumberDisplay" class="serial-tag">SN-8492-X</span>
+                </div>
+                <div class="hardware-indicators">
+                    <div class="hw-pill">
+                        <span class="dot-pulse"></span>
+                        <span>NGUỒN CHÍNH: ỔN ĐỊNH</span>
+                    </div>
+                    <div class="hw-pill">
+                        <span>MẠCH CẢM BIẾN: <strong id="diffBadgeText" style="color:#00e5ff">TRUNG BÌNH</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lưới chứa các module giải đố -->
+            <div id="modulesGrid" class="modules-grid">
+                <!-- Các module sẽ được render động bằng JavaScript -->
+            </div>
+
+            <!-- Màn che chống gian lận khi chưa bắt đầu hoặc đang tạm dừng -->
+            <div id="chassisShield" class="chassis-shield">
+                <div id="shieldIcon" class="shield-icon">⚡</div>
+                <h2 id="shieldTitle" class="shield-title">THIẾT BỊ ĐANG Ở CHẾ ĐỘ CHỜ</h2>
+                <p id="shieldDesc" class="shield-desc">
+                    Chọn cấp độ thử thách ở góc trên, xem Hướng dẫn nếu cần, sau đó nhấn <strong>BẮT ĐẦU</strong> để kích hoạt bảng điều khiển và bắt đầu đếm ngược.
+                </p>
+                <button id="shieldActionBtn" class="ctrl-btn btn-start">▶ BẮT ĐẦU NHIỆM VỤ</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======================================================================
+         PHẦN 3: FOOTER - ĐIỀU KHIỂN CHÍNH
+         ====================================================================== -->
+    <footer class="bottom-footer">
+        <button id="guideBtn" class="ctrl-btn btn-guide">📘 HƯỚNG DẪN</button>
+        <button id="startBtn" class="ctrl-btn btn-start">▶ BẮT ĐẦU</button>
+        <button id="pauseBtn" class="ctrl-btn btn-pause" disabled>⏸ TẠM DỪNG</button>
+        <button id="restartBtn" class="ctrl-btn btn-restart">↻ CHƠI LẠI</button>
+    </footer>
+
+    <!-- ======================================================================
+         PHẦN 4: MODAL HƯỚNG DẪN LUẬT CHƠI
+         ====================================================================== -->
+    <div id="guideModal" class="modal-backdrop">
+        <div class="modal-box">
+            <h2 style="color: var(--neon-cyan); letter-spacing: 1px; margin-bottom: 6px;">HƯỚNG DẪN VÔ HIỆU HÓA MODULE</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">
+                Hoàn thành tất cả các module trước khi đồng hồ về 00:00. Bạn được phép mắc tối đa <strong>3 lỗi</strong>.
+            </p>
+            <div class="guide-list">
+                <div class="guide-item">
+                    <h4>1. Module Dây Điện (Wires)</h4>
+                    <p>Đọc kỹ manh mối trên màn hình vàng và đối chiếu với <strong>Mã Thiết Bị (Serial)</strong> ở thanh trên cùng của vỏ máy (ví dụ: chữ số cuối là chẵn hay lẻ), sau đó bấm cắt đúng sợi dây được chỉ định.</p>
+                </div>
+                <div class="guide-item">
+                    <h4>2. Module Mật Mã Số (Numeric Cipher)</h4>
+                    <p>Tìm quy luật toán học của dãy số (cấp số cộng, cấp số nhân, bình phương hoặc tổng hai số trước) để tìm ra số thay thế cho dấu <strong>?</strong>. Dùng bàn phím số nhập đáp án và nhấn <strong>ENT</strong>.</p>
+                </div>
+                <div class="guide-item">
+                    <h4>3. Module Ghi Nhớ Màu Sắc (Color Memory)</h4>
+                    <p>Quan sát thứ tự các ô màu phát sáng. Sau khi tín hiệu kết thúc, bấm lại đúng thứ tự các màu đó. Có thể bấm nút <strong>XEM TÍN HIỆU</strong> để phát lại chuỗi màu bất cứ lúc nào.</p>
+                </div>
+                <div class="guide-item">
+                    <h4>4. Module Ghép Biểu Tượng (Symbol Grid)</h4>
+                    <p>Đọc yêu cầu lọc biểu tượng trên màn hình (ví dụ: chọn các hình có đối xứng, hoặc chọn đúng nhóm ký hiệu được chỉ định), bấm chọn các ô thỏa mãn rồi nhấn <strong>XÁC NHẬN MÃ</strong>.</p>
+                </div>
+                <div class="guide-item">
+                    <h4>5. Module Giải Đố Logic (Logic Deduction)</h4>
+                    <p>Đọc bài toán suy luận ngắn gọn về công tắc, cổng logic (AND, OR, XOR) hoặc mệnh đề đúng/sai, sau đó chọn 1 trong 4 đáp án chính xác nhất.</p>
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <button id="closeGuideBtn" class="ctrl-btn btn-start">ĐÃ HIỂU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         PHẦN 5: MODAL KẾT QUẢ (CHIẾN THẮNG / THẤT BẠI)
+         ====================================================================== -->
+    <div id="resultModal" class="modal-backdrop">
+        <div id="resultBox" class="modal-box victory">
+            <div id="resultBadge" class="result-badge">TRẠNG THÁI: AN TOÀN</div>
+            <h2 id="resultTitle" class="result-title">HOÀN THÀNH – ĐÃ VÔ HIỆU HÓA</h2>
+            <p id="resultReason" class="result-reason">Tất cả các module đã được xử lý chính xác trước thời hạn.</p>
+
+            <div id="scoreBreakdown" class="score-breakdown">
+                <!-- Chi tiết điểm số được điền bởi JS -->
+            </div>
+
+            <button id="resultPlayAgainBtn" class="ctrl-btn btn-start">↻ CHƠI MÀN MỚI</button>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         PHẦN 6: JAVASCRIPT LOGIC - ÂM THANH, SINH CÂU ĐỐ & QUẢN LÝ TRẠNG THÁI
+         ====================================================================== -->
+    <script>
+        /**
+         * 1. HỆ THỐNG ÂM THANH TỔNG HỢP BẰNG WEB AUDIO API (KHÔNG CẦN FILE NGOÀI)
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playTone(freq, type = 'sine', duration = 0.1, volume = 0.15, delay = 0) {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + duration);
+            }
+
+            click() {
+                this.playTone(680, 'triangle', 0.06, 0.12);
+            }
+
+            cutWire() {
+                this.playTone(1200, 'sawtooth', 0.05, 0.15);
+                this.playTone(320, 'square', 0.09, 0.15, 0.04);
+            }
+
+            simonTone(color) {
+                const map = { red: 330, blue: 415, yellow: 494, green: 587 };
+                this.playTone(map[color] || 440, 'sine', 0.25, 0.18);
+            }
+
+            moduleSuccess() {
+                this.playTone(523.25, 'triangle', 0.12, 0.18, 0);     // C5
+                this.playTone(659.25, 'triangle', 0.12, 0.18, 0.1);   // E5
+                this.playTone(783.99, 'triangle', 0.22, 0.2, 0.2);    // G5
+            }
+
+            strikeError() {
+                this.playTone(150, 'sawtooth', 0.22, 0.25, 0);
+                this.playTone(110, 'sawtooth', 0.3, 0.25, 0.18);
+            }
+
+            tick(isUrgent = false) {
+                if (isUrgent) {
+                    this.playTone(980, 'square', 0.07, 0.12);
+                } else {
+                    this.playTone(520, 'sine', 0.04, 0.05);
+                }
+            }
+
+            victory() {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    this.playTone(freq, 'triangle', 0.25, 0.22, idx * 0.13);
+                });
+            }
+
+            defeat() {
+                this.playTone(220, 'sawtooth', 0.35, 0.28, 0);
+                this.playTone(185, 'sawtooth', 0.35, 0.28, 0.3);
+                this.playTone(146, 'sawtooth', 0.6, 0.3, 0.6);
+            }
+        }
+
+        const sfx = new SoundEngine();
+
+        /**
+         * 2. CẤU HÌNH CẤP ĐỘ & TRẠNG THÁI TOÀN CỤC CỦA TRÒ CHƠI
+         */
+        const DIFFICULTY_CONFIG = {
+            easy: {
+                label: 'DỄ',
+                time: 90,
+                moduleCount: 3,
+                baseScorePerModule: 200
+            },
+            medium: {
+                label: 'TRUNG BÌNH',
+                time: 120,
+                moduleCount: 5,
+                baseScorePerModule: 250
+            },
+            hard: {
+                label: 'KHÓ',
+                time: 150,
+                moduleCount: 5,
+                baseScorePerModule: 350
+            }
+        };
+
+        const gameState = {
+            status: 'IDLE', // 'IDLE' | 'RUNNING' | 'PAUSED' | 'ENDED'
+            difficulty: 'medium',
+            totalTime: 120,
+            timeLeft: 120,
+            strikes: 0,
+            maxStrikes: 3,
+            solvedCount: 0,
+            totalModules: 5,
+            serialNumber: '',
+            serialLastDigit: 0,
+            timerInterval: null,
+            modules: []
+        };
+
+        // Tham chiếu DOM
+        const dom = {
+            timerDisplay: document.getElementById('timerDisplay'),
+            strikesDisplay: document.getElementById('strikesDisplay'),
+            solvedDisplay: document.getElementById('solvedDisplay'),
+            serialNumberDisplay: document.getElementById('serialNumberDisplay'),
+            diffBadgeText: document.getElementById('diffBadgeText'),
+            modulesGrid: document.getElementById('modulesGrid'),
+            chassisShield: document.getElementById('chassisShield'),
+            shieldIcon: document.getElementById('shieldIcon'),
+            shieldTitle: document.getElementById('shieldTitle'),
+            shieldDesc: document.getElementById('shieldDesc'),
+            shieldActionBtn: document.getElementById('shieldActionBtn'),
+            startBtn: document.getElementById('startBtn'),
+            pauseBtn: document.getElementById('pauseBtn'),
+            restartBtn: document.getElementById('restartBtn'),
+            guideBtn: document.getElementById('guideBtn'),
+            soundToggleBtn: document.getElementById('soundToggleBtn'),
+            soundIconOn: document.getElementById('soundIconOn'),
+            soundIconOff: document.getElementById('soundIconOff'),
+            guideModal: document.getElementById('guideModal'),
+            closeGuideBtn: document.getElementById('closeGuideBtn'),
+            resultModal: document.getElementById('resultModal'),
+            resultBox: document.getElementById('resultBox'),
+            resultBadge: document.getElementById('resultBadge'),
+            resultTitle: document.getElementById('resultTitle'),
+            resultReason: document.getElementById('resultReason'),
+            scoreBreakdown: document.getElementById('scoreBreakdown'),
+            resultPlayAgainBtn: document.getElementById('resultPlayAgainBtn'),
+            toastBanner: document.getElementById('toastBanner'),
+            diffButtons: document.querySelectorAll('.diff-btn')
+        };
+
+        /**
+         * 3. HÀM TIỆN ÍCH SINH DỮ LIỆU NGẪU NHIÊN
+         */
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function generateSerialNumber() {
+            const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+            const prefix = letters[randInt(0, letters.length - 1)] + letters[randInt(0, letters.length - 1)];
+            const digits = randInt(100, 999);
+            const lastDigit = randInt(0, 9);
+            const suffix = letters[randInt(0, letters.length - 1)];
+            gameState.serialLastDigit = lastDigit;
+            gameState.serialNumber = `${prefix}-${digits}${lastDigit}-${suffix}`;
+            dom.serialNumberDisplay.textContent = gameState.serialNumber;
+        }
+
+        let toastTimeout = null;
+        function showToast(msg, color = '#ffab00') {
+            dom.toastBanner.textContent = msg;
+            dom.toastBanner.style.borderColor = color;
+            dom.toastBanner.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                dom.toastBanner.classList.remove('show');
+            }, 2200);
+        }
+
+        /**
+         * 4. BỘ SINH DỮ LIỆU CHO 5 MODULE GIẢI ĐỐ ĐỘC LẬP
+         */
+
+        // --- MODULE 1: DÂY ĐIỆN (WIRES) ---
+        function createWiresModuleData(difficulty) {
+            const wireCount = difficulty === 'easy' ? 4 : (difficulty === 'medium' ? 5 : 6);
+            const colorCatalog = [
+                { id: 'red', name: 'Đỏ', hex: '#ff2a4b' },
+                { id: 'blue', name: 'Xanh dương', hex: '#00b0ff' },
+                { id: 'green', name: 'Xanh lá', hex: '#00e676' },
+                { id: 'yellow', name: 'Vàng', hex: '#ffd600' },
+                { id: 'white', name: 'Trắng', hex: '#e2e8f0' }
+            ];
+
+            const wires = [];
+            for (let i = 0; i < wireCount; i++) {
+                const c = colorCatalog[randInt(0, colorCatalog.length - 1)];
+                wires.push({ index: i, color: c.id, colorName: c.name, hex: c.hex, cut: false });
+            }
+
+            const isSerialOdd = gameState.serialLastDigit % 2 !== 0;
+            const redWires = wires.filter(w => w.color === 'red');
+            const blueWires = wires.filter(w => w.color === 'blue');
+            const yellowWires = wires.filter(w => w.color === 'yellow');
+            const greenWires = wires.filter(w => w.color === 'green');
+
+            // Chọn ngẫu nhiên một bộ quy luật logic rõ ràng
+            let clue = '';
+            let targetIndex = 0;
+
+            const ruleType = randInt(1, 4);
+            if (ruleType === 1) {
+                clue = `Nếu số cuối Serial (${gameState.serialLastDigit}) là số LẺ và có dây Đỏ, cắt dây Đỏ cuối cùng. Ngược lại, cắt dây số 2.`;
+                if (isSerialOdd && redWires.length > 0) {
+                    targetIndex = redWires[redWires.length - 1].index;
+                } else {
+                    targetIndex = 1;
+                }
+            } else if (ruleType === 2) {
+                clue = `Nếu có từ 2 dây Xanh dương trở lên, cắt dây Xanh dương đầu tiên. Nếu không, cắt dây cuối cùng.`;
+                if (blueWires.length >= 2) {
+                    targetIndex = blueWires[0].index;
+                } else {
+                    targetIndex = wires.length - 1;
+                }
+            } else if (ruleType === 3) {
+                clue = `Nếu KHÔNG có dây Vàng nào, cắt dây số 3. Nếu có dây Vàng, cắt dây Vàng đầu tiên.`;
+                if (yellowWires.length === 0) {
+                    targetIndex = 2;
+                } else {
+                    targetIndex = yellowWires[0].index;
+                }
+            } else {
+                clue = `Nếu số cuối Serial (${gameState.serialLastDigit}) là số CHẴN và có dây Xanh lá, cắt dây Xanh lá đầu tiên. Ngược lại, cắt dây số 1.`;
+                if (!isSerialOdd && greenWires.length > 0) {
+                    targetIndex = greenWires[0].index;
+                } else {
+                    targetIndex = 0;
+                }
+            }
+
+            return {
+                id: 'mod-wires',
+                type: 'wires',
+                code: 'MOD-01',
+                title: 'MẠCH DÂY ĐIỆN',
+                solved: false,
+                clue,
+                wires,
+                targetIndex
+            };
+        }
+
+        // --- MODULE 2: MẬT MÃ SỐ (NUMERIC CIPHER) ---
+        function createCipherModuleData(difficulty) {
+            let sequenceText = '';
+            let answer = '';
+            let clue = '';
+
+            if (difficulty === 'easy') {
+                // Cấp số cộng đơn giản
+                const start = randInt(3, 18);
+                const step = randInt(3, 9);
+                const seq = [start, start + step, start + step * 2, start + step * 3];
+                answer = String(start + step * 4);
+                sequenceText = `${seq.join('  ➔  ')}  ➔  [ ? ]`;
+                clue = 'Tìm quy luật tăng tiến của dãy số và nhập số tiếp theo.';
+            } else if (difficulty === 'medium') {
+                // Dạng Fibonacci hoặc nhân cộng
+                const mode = randInt(1, 2);
+                if (mode === 1) {
+                    const a = randInt(2, 6);
+                    const b = randInt(3, 8);
+                    const c = a + b;
+                    const d = b + c;
+                    answer = String(c + d);
+                    sequenceText = `${a} , ${b} , ${c} , ${d} , [ ? ]`;
+                    clue = 'Quy luật: Mỗi số bằng tổng của hai số đứng ngay trước nó.';
+                } else {
+                    const start = randInt(2, 5);
+                    const seq = [start, start * 2 + 1, (start * 2 + 1) * 2 + 1];
+                    answer = String(seq[2] * 2 + 1);
+                    sequenceText = `${seq.join('  ➔  ')}  ➔  [ ? ]`;
+                    clue = 'Quy luật biến đổi: Nhân đôi số trước rồi cộng thêm 1.';
+                }
+            } else {
+                // Khó: Bình phương cộng hằng số hoặc cấp số nhân
+                const offset = randInt(1, 5);
+                const seq = [1 * 1 + offset, 2 * 2 + offset, 3 * 3 + offset, 4 * 4 + offset];
+                answer = String(5 * 5 + offset);
+                sequenceText = `${seq.join('  |  ')}  |  [ ? ]`;
+                clue = `Gợi ý: Liên quan đến dãy số chính phương (n² + k). Tìm số thứ 5.`;
+            }
+
+            return {
+                id: 'mod-cipher',
+                type: 'cipher',
+                code: 'MOD-02',
+                title: 'MẬT MÃ SỐ HỌC',
+                solved: false,
+                clue,
+                sequenceText,
+                answer,
+                currentInput: ''
+            };
+        }
+
+        // --- MODULE 3: GHI NHỚ MÀU SẮC (COLOR MEMORY / SIMON) ---
+        function createSimonModuleData(difficulty) {
+            const length = difficulty === 'easy' ? 3 : (difficulty === 'medium' ? 4 : 5);
+            const colors = ['red', 'blue', 'yellow', 'green'];
+            const sequence = [];
+            for (let i = 0; i < length; i++) {
+                sequence.push(colors[randInt(0, 3)]);
+            }
+
+            return {
+                id: 'mod-simon',
+                type: 'simon',
+                code: 'MOD-03',
+                title: 'BỘ NHỚ QUANG HỌC',
+                solved: false,
+                clue: `Ghi nhớ chuỗi ${length} tín hiệu màu và nhấn lại đúng thứ tự.`,
+                sequence,
+                userStep: 0,
+                isPlaying: false
+            };
+        }
+
+        // --- MODULE 4: GHÉP BIỂU TƯỢNG (SYMBOL MATCHING) ---
+        function createSymbolsModuleData(difficulty) {
+            // Kho 6 biểu tượng SVG khoa học/hình học có thuộc tính rõ ràng
+            const symbolCatalog = [
+                {
+                    id: 'circle',
+                    name: 'TÂM CẦU',
+                    symmetric: true,
+                    hasLines: false,
+                    svg: `<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/>`
+                },
+                {
+                    id: 'triangle',
+                    name: 'TAM GIÁC',
+                    symmetric: true,
+                    hasLines: true,
+                    svg: `<polygon points="12 3 21 19 3 19"/>`
+                },
+                {
+                    id: 'diamond',
+                    name: 'THOI KÉP',
+                    symmetric: true,
+                    hasLines: true,
+                    svg: `<polygon points="12 2 22 12 12 22 2 12"/><line x1="12" y1="2" x2="12" y2="22"/>`
+                },
+                {
+                    id: 'bolt',
+                    name: 'XUNG ĐIỆN',
+                    symmetric: false,
+                    hasLines: true,
+                    svg: `<polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/>`
+                },
+                {
+                    id: 'spiral',
+                    name: 'XOẮN ỐC',
+                    symmetric: false,
+                    hasLines: false,
+                    svg: `<path d="M12 12c0-2 2-3 3-2 2 2 1 5-2 6-4 1-7-2-7-6 0-5 4-8 9-8 6 0 9 5 9 10"/>`
+                },
+                {
+                    id: 'flag',
+                    name: 'CỜ LỆCH',
+                    symmetric: false,
+                    hasLines: true,
+                    svg: `<path d="M5 21V4h12l-3 4 3 4H5"/>`
+                }
+            ];
+
+            const shuffled = shuffleArray(symbolCatalog);
+            const ruleMode = difficulty === 'easy' ? 1 : randInt(1, 2);
+
+            let clue = '';
+            let targetIds = [];
+
+            if (ruleMode === 1) {
+                clue = 'Chọn TẤT CẢ các biểu tượng có tính ĐỐI XỨNG TRỤC hoàn hảo (3 hình).';
+                targetIds = shuffled.filter(s => s.symmetric).map(s => s.id);
+            } else {
+                clue = 'Chọn TẤT CẢ các biểu tượng KHÔNG đối xứng trục (3 hình).';
+                targetIds = shuffled.filter(s => !s.symmetric).map(s => s.id);
+            }
+
+            return {
+                id: 'mod-symbols',
+                type: 'symbols',
+                code: 'MOD-04',
+                title: 'MA TRẬN KÝ HIỆU',
+                solved: false,
+                clue,
+                symbols: shuffled,
+                selectedIds: new Set(),
+                targetIds
+            };
+        }
+
+        // --- MODULE 5: GIẢI ĐỐ LOGIC (LOGIC DEDUCTION) ---
+        function createLogicModuleData(difficulty) {
+            const puzzles = [
+                {
+                    question: 'Cổng logic: Ngõ vào A = 1, B = 0. Mạch yêu cầu đầu ra của biểu thức (A XOR B) AND (NOT B). Giá trị đúng là?',
+                    options: ['0', '1', 'NULL', 'ERROR'],
+                    correctIndex: 1
+                },
+                {
+                    question: 'Có 3 công tắc X, Y, Z. Biết X bật thì Y tắt; Z chỉ bật khi Y bật. Nếu Z đang BẬT, trạng thái của X là gì?',
+                    options: ['X đang BẬT', 'X đang TẮT', 'X nhấp nháy', 'Không xác định'],
+                    correctIndex: 1
+                },
+                {
+                    question: 'Chuyển đổi mã nhị phân 4-bit [ 1 0 1 1 ] sang hệ thập phân để mở khóa rơ-le:',
+                    options: ['9', '11', '13', '14'],
+                    correctIndex: 1
+                },
+                {
+                    question: 'Ba cảm biến Alpha, Beta, Gamma: Chỉ có 1 cảm biến nói thật. Alpha: "Beta hỏng". Beta: "Gamma hỏng". Gamma: "Cả Alpha và Beta đều nói dối". Ai nói thật?',
+                    options: ['Alpha', 'Beta', 'Gamma', 'Không ai cả'],
+                    correctIndex: 1
+                },
+                {
+                    question: 'Tần số xung chuẩn là 60Hz. Bộ chia tần số giảm đi một nửa, sau đó bộ nhân tăng gấp 3 lần. Tần số đầu ra là?',
+                    options: ['30 Hz', '90 Hz', '120 Hz', '180 Hz'],
+                    correctIndex: 1
+                }
+            ];
+
+            const chosen = puzzles[randInt(0, puzzles.length - 1)];
+
+            return {
+                id: 'mod-logic',
+                type: 'logic',
+                code: 'MOD-05',
+                title: 'SUY LUẬN LOGIC',
+                solved: false,
+                clue: 'Phân tích mệnh đề kỹ thuật dưới đây và chọn phương án chính xác.',
+                question: chosen.question,
+                options: chosen.options,
+                correctIndex: chosen.correctIndex
+            };
+        }
+
+        /**
+         * 5. KHỞI TẠO & RENDER BẢNG ĐIỀU KHIỂN
+         */
+        function initNewGame(autoStart = false) {
+            clearInterval(gameState.timerInterval);
+            document.body.classList.remove('critical-alert');
+
+            const config = DIFFICULTY_CONFIG[gameState.difficulty];
+            gameState.totalTime = config.time;
+            gameState.timeLeft = config.time;
+            gameState.strikes = 0;
+            gameState.solvedCount = 0;
+            gameState.totalModules = config.moduleCount;
+            gameState.status = 'IDLE';
+
+            generateSerialNumber();
+            dom.diffBadgeText.textContent = config.label;
+
+            // Tạo danh sách module theo cấp độ
+            const allGenerators = [
+                () => createWiresModuleData(gameState.difficulty),
+                () => createCipherModuleData(gameState.difficulty),
+                () => createSimonModuleData(gameState.difficulty),
+                () => createSymbolsModuleData(gameState.difficulty),
+                () => createLogicModuleData(gameState.difficulty)
+            ];
+
+            if (gameState.difficulty === 'easy') {
+                // Chọn ngẫu nhiên 3 trong 5 module cho chế độ Dễ
+                const picked = shuffleArray(allGenerators).slice(0, 3);
+                gameState.modules = picked.map(fn => fn());
+            } else {
+                // Đầy đủ 5 module cho Trung bình và Khó
+                gameState.modules = allGenerators.map(fn => fn());
+            }
+
+            renderAllModules();
+            updateHUD();
+            updateControlButtons();
+
+            // Hiển thị màn che ban đầu
+            dom.shieldIcon.textContent = '⚡';
+            dom.shieldTitle.textContent = 'THIẾT BỊ ĐÃ SẴN SÀNG';
+            dom.shieldDesc.innerHTML = `Cấp độ <strong>${config.label}</strong> (${config.time} giây - ${config.moduleCount} module). Nhấn <strong>BẮT ĐẦU</strong> để kích hoạt!`;
+            dom.shieldActionBtn.textContent = '▶ BẮT ĐẦU NHIỆM VỤ';
+            dom.chassisShield.classList.remove('hidden');
+
+            if (autoStart) {
+                startGame();
+            }
+        }
+
+        function renderAllModules() {
+            dom.modulesGrid.innerHTML = '';
+
+            gameState.modules.forEach((mod, modIdx) => {
+                const card = document.createElement('div');
+                card.className = 'module-card';
+                card.id = mod.id;
+                if (mod.solved) card.classList.add('solved');
+                if (gameState.status !== 'RUNNING' && !mod.solved) card.classList.add('locked');
+
+                // Header chung của mỗi module
+                let html = `
+                    <div>
+                        <div class="module-header">
+                            <div class="module-title">
+                                <span class="module-code">${mod.code}</span>
+                                <span>${mod.title}</span>
+                            </div>
+                            <div class="status-led" title="Trạng thái module"></div>
+                        </div>
+                        <div class="clue-screen">${mod.clue}</div>
+                `;
+
+                // Nội dung riêng từng loại module
+                if (mod.type === 'wires') {
+                    html += `<div class="wires-container">`;
+                    mod.wires.forEach((w, wIdx) => {
+                        const wireSvg = w.cut
+                            ? `<svg width="100%" height="20" viewBox="0 0 200 20">
+                                 <path d="M0,10 Q45,4 85,12" stroke="${w.hex}" stroke-width="5" fill="none" stroke-linecap="round"/>
+                                 <path d="M115,8 Q155,16 200,10" stroke="${w.hex}" stroke-width="5" fill="none" stroke-linecap="round"/>
+                                 <circle cx="85" cy="12" r="2.5" fill="#ffab00"/>
+                                 <circle cx="115" cy="8" r="2.5" fill="#ffab00"/>
+                               </svg>`
+                            : `<svg width="100%" height="20" viewBox="0 0 200 20">
+                                 <path d="M0,10 C60,3 140,17 200,10" stroke="${w.hex}" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+                               </svg>`;
+
+                        html += `
+                            <div class="wire-row ${w.cut ? 'cut' : ''}" data-mod="${modIdx}" data-wire="${wIdx}">
+                                <span class="wire-index">#${wIdx + 1}</span>
+                                <div class="wire-svg-wrap">${wireSvg}</div>
+                                <button class="wire-cut-btn" ${w.cut ? 'disabled' : ''}>${w.cut ? 'ĐÃ CẮT' : 'CẮT'}</button>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                } else if (mod.type === 'cipher') {
+                    html += `
+                        <div class="cipher-sequence">${mod.sequenceText}</div>
+                        <div class="keypad-input-screen" id="cipherDisplay-${modIdx}">${mod.currentInput || '---'}</div>
+                        <div class="numpad-grid">
+                            ${[1, 2, 3, 'CLR', 4, 5, 6, '0', 7, 8, 9, 'ENT'].map(key => {
+                                const cls = key === 'CLR' ? 'clr' : (key === 'ENT' ? 'ent' : '');
+                                return `<button class="num-btn ${cls}" data-mod="${modIdx}" data-key="${key}">${key}</button>`;
+                            }).join('')}
+                        </div>
+                    `;
+                } else if (mod.type === 'simon') {
+                    const colorLabels = { red: 'ĐỎ', blue: 'XANH DƯƠNG', yellow: 'VÀNG', green: 'XANH LÁ' };
+                    html += `
+                        <div class="simon-status-bar">
+                            <button class="simon-replay-btn" id="simonPlayBtn-${modIdx}" data-mod="${modIdx}">🔊 XEM TÍN HIỆU</button>
+                            <span class="simon-progress" id="simonProg-${modIdx}">Bước: ${mod.userStep} / ${mod.sequence.length}</span>
+                        </div>
+                        <div class="simon-pads">
+                            ${['red', 'blue', 'yellow', 'green'].map(c => `
+                                <button class="simon-pad" id="simonPad-${modIdx}-${c}" data-mod="${modIdx}" data-color="${c}">
+                                    ${colorLabels[c]}
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (mod.type === 'symbols') {
+                    html += `
+                        <div class="symbols-grid">
+                            ${mod.symbols.map(sym => {
+                                const isSel = mod.selectedIds.has(sym.id);
+                                return `
+                                    <button class="symbol-btn ${isSel ? 'selected' : ''}" data-mod="${modIdx}" data-sym="${sym.id}">
+                                        <svg viewBox="0 0 24 24">${sym.svg}</svg>
+                                        <span class="symbol-label">${sym.name}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        <button class="module-submit-btn" data-mod="${modIdx}" data-action="submit-symbols">XÁC NHẬN MÃ</button>
+                    `;
+                } else if (mod.type === 'logic') {
+                    html += `
+                        <div class="logic-question">${mod.question}</div>
+                        <div class="logic-options">
+                            ${mod.options.map((opt, oIdx) => `
+                                <button class="logic-opt-btn" data-mod="${modIdx}" data-opt="${oIdx}">${opt}</button>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                html += `</div>`;
+                card.innerHTML = html;
+                dom.modulesGrid.appendChild(card);
+            });
+
+            attachModuleEvents();
+        }
+
+        /**
+         * 6. GẮN SỰ KIỆN TƯƠNG TÁC CHO CÁC MODULE
+         */
+        function attachModuleEvents() {
+            // Module 1: Dây điện
+            document.querySelectorAll('.wire-row').forEach(row => {
+                row.addEventListener('click', () => {
+                    if (gameState.status !== 'RUNNING') return;
+                    const modIdx = Number(row.dataset.mod);
+                    const wireIdx = Number(row.dataset.wire);
+                    handleWireCut(modIdx, wireIdx);
+                });
+            });
+
+            // Module 2: Bàn phím số
+            document.querySelectorAll('.num-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (gameState.status !== 'RUNNING') return;
+                    const modIdx = Number(btn.dataset.mod);
+                    const key = btn.dataset.key;
+                    handleCipherKey(modIdx, key);
+                });
+            });
+
+            // Module 3: Nút phát tín hiệu Simon & các ô màu
+            document.querySelectorAll('.simon-replay-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (gameState.status !== 'RUNNING') return;
+                    const modIdx = Number(btn.dataset.mod);
+                    playSimonSequence(modIdx);
+                });
+            });
+
+            document.querySelectorAll('.simon-pad').forEach(pad => {
+                pad.addEventListener('click', () => {
+                    if (gameState.status !== 'RUNNING') return;
+                    const modIdx = Number(pad.dataset.mod);
+                    const color = pad.dataset.color;
+                    handleSimonInput(modIdx, color);
+                });
+            });
+
+            // Module 4: Biểu tượng
+            document.querySelectorAll('.symbol-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (gameState.status !== 'RUNNING') return;
+                    const modIdx = Number(btn.dataset.mod);
+                    const symId = btn.dataset.sym;
+                    handleSymbolToggle(modIdx, symId);
+                });
+            });
+
+            document.querySelectorAll('[data-action="submit-symbols"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (gameState.status !== 'RUNNING') return;
+                    const modIdx = Number(btn.dataset.mod);
+                    handleSymbolsSubmit(modIdx);
+                });
+            });
+
+            // Module 5: Logic
+            document.querySelectorAll('.logic-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (gameState.status !== 'RUNNING') return;
+                    const modIdx = Number(btn.dataset.mod);
+                    const optIdx = Number(btn.dataset.opt);
+                    handleLogicChoice(modIdx, optIdx);
+                });
+            });
+        }
+
+        /**
+         * 7. LOGIC XỬ LÝ ĐÁP ÁN TỪNG MODULE
+         */
+        function handleModuleSuccess(modIdx) {
+            const mod = gameState.modules[modIdx];
+            if (mod.solved) return;
+
+            mod.solved = true;
+            gameState.solvedCount++;
+            sfx.moduleSuccess();
+            showToast(`✔ ĐÃ VÔ HIỆU HÓA ${mod.code}: ${mod.title}`, '#00e676');
+
+            renderAllModules();
+            updateHUD();
+
+            if (gameState.solvedCount >= gameState.totalModules) {
+                endGame(true, 'Tất cả các module đã được vô hiệu hóa an toàn!');
+            }
+        }
+
+        function handleModuleStrike(modIdx, reasonText) {
+            const mod = gameState.modules[modIdx];
+            gameState.strikes++;
+            sfx.strikeError();
+            updateHUD();
+
+            const card = document.getElementById(mod.id);
+            if (card) {
+                card.classList.remove('error-flash');
+                void card.offsetWidth; // Force reflow để chạy lại animation
+                card.classList.add('error-flash');
+            }
+
+            showToast(`✖ LỖI (${gameState.strikes}/${gameState.maxStrikes}): ${reasonText}`, '#ff2a4b');
+
+            if (gameState.strikes >= gameState.maxStrikes) {
+                endGame(false, 'VƯỢT QUÁ SỐ LỖI CHO PHÉP (3/3 LỖI HỆ THỐNG)');
+            }
+        }
+
+        // Xử lý Module 1: Cắt dây
+        function handleWireCut(modIdx, wireIdx) {
+            const mod = gameState.modules[modIdx];
+            if (mod.solved || mod.wires[wireIdx].cut) return;
+
+            sfx.cutWire();
+            mod.wires[wireIdx].cut = true;
+            renderAllModules();
+
+            if (wireIdx === mod.targetIndex) {
+                handleModuleSuccess(modIdx);
+            } else {
+                handleModuleStrike(modIdx, `Cắt nhầm dây #${wireIdx + 1}!`);
+            }
+        }
+
+        // Xử lý Module 2: Mật mã số
+        function handleCipherKey(modIdx, key) {
+            const mod = gameState.modules[modIdx];
+            if (mod.solved) return;
+
+            sfx.click();
+            if (key === 'CLR') {
+                mod.currentInput = '';
+            } else if (key === 'ENT') {
+                if (mod.currentInput === '') return;
+                if (mod.currentInput === mod.answer) {
+                    handleModuleSuccess(modIdx);
+                    return;
+                } else {
+                    mod.currentInput = '';
+                    handleModuleStrike(modIdx, 'Mật mã số không chính xác!');
+                }
+            } else {
+                if (mod.currentInput.length < 5) {
+                    mod.currentInput += key;
+                }
+            }
+
+            const disp = document.getElementById(`cipherDisplay-${modIdx}`);
+            if (disp) disp.textContent = mod.currentInput || '---';
+        }
+
+        // Xử lý Module 3: Phát tín hiệu & Nhập màu Simon
+        function playSimonSequence(modIdx) {
+            const mod = gameState.modules[modIdx];
+            if (mod.solved || mod.isPlaying || gameState.status !== 'RUNNING') return;
+
+            mod.isPlaying = true;
+            mod.userStep = 0;
+            const prog = document.getElementById(`simonProg-${modIdx}`);
+            if (prog) prog.textContent = 'Đang phát...';
+
+            mod.sequence.forEach((color, idx) => {
+                setTimeout(() => {
+                    if (gameState.status !== 'RUNNING' || mod.solved) return;
+                    const pad = document.getElementById(`simonPad-${modIdx}-${color}`);
+                    if (pad) {
+                        pad.classList.add('lit');
+                        sfx.simonTone(color);
+                        setTimeout(() => pad.classList.remove('lit'), 320);
+                    }
+                    if (idx === mod.sequence.length - 1) {
+                        setTimeout(() => {
+                            mod.isPlaying = false;
+                            const p = document.getElementById(`simonProg-${modIdx}`);
+                            if (p && !mod.solved) p.textContent = `Bước: 0 / ${mod.sequence.length}`;
+                        }, 380);
+                    }
+                }, idx * 550);
+            });
+        }
+
+        function handleSimonInput(modIdx, color) {
+            const mod = gameState.modules[modIdx];
+            if (mod.solved || mod.isPlaying) return;
+
+            const pad = document.getElementById(`simonPad-${modIdx}-${color}`);
+            if (pad) {
+                pad.classList.add('lit');
+                sfx.simonTone(color);
+                setTimeout(() => pad.classList.remove('lit'), 200);
+            }
+
+            const expectedColor = mod.sequence[mod.userStep];
+            if (color === expectedColor) {
+                mod.userStep++;
+                const prog = document.getElementById(`simonProg-${modIdx}`);
+                if (prog) prog.textContent = `Bước: ${mod.userStep} / ${mod.sequence.length}`;
+
+                if (mod.userStep >= mod.sequence.length) {
+                    handleModuleSuccess(modIdx);
+                }
+            } else {
+                mod.userStep = 0;
+                const prog = document.getElementById(`simonProg-${modIdx}`);
+                if (prog) prog.textContent = `Bước: 0 / ${mod.sequence.length}`;
+                handleModuleStrike(modIdx, 'Sai thứ tự tín hiệu màu!');
+            }
+        }
+
+        // Xử lý Module 4: Ghép biểu tượng
+        function handleSymbolToggle(modIdx, symId) {
+            const mod = gameState.modules[modIdx];
+            if (mod.solved) return;
+
+            sfx.click();
+            if (mod.selectedIds.has(symId)) {
+                mod.selectedIds.delete(symId);
+            } else {
+                mod.selectedIds.add(symId);
+            }
+            renderAllModules();
+        }
+
+        function handleSymbolsSubmit(modIdx) {
+            const mod = gameState.modules[modIdx];
+            if (mod.solved) return;
+
+            const selectedArr = Array.from(mod.selectedIds);
+            const isCorrectLength = selectedArr.length === mod.targetIds.length;
+            const allMatch = mod.targetIds.every(id => mod.selectedIds.has(id));
+
+            if (isCorrectLength && allMatch) {
+                handleModuleSuccess(modIdx);
+            } else {
+                mod.selectedIds.clear();
+                renderAllModules();
+                handleModuleStrike(modIdx, 'Tổ hợp biểu tượng không khớp quy luật!');
+            }
+        }
+
+        // Xử lý Module 5: Giải đố logic
+        function handleLogicChoice(modIdx, optIdx) {
+            const mod = gameState.modules[modIdx];
+            if (mod.solved) return;
+
+            if (optIdx === mod.correctIndex) {
+                handleModuleSuccess(modIdx);
+            } else {
+                handleModuleStrike(modIdx, 'Suy luận logic sai!');
+            }
+        }
+
+        /**
+         * 8. QUẢN LÝ ĐỒNG HỒ, TRẠNG THÁI CHƠI & TÍNH ĐIỂM
+         */
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateHUD() {
+            dom.timerDisplay.textContent = formatTime(gameState.timeLeft);
+            dom.strikesDisplay.textContent = `${gameState.strikes} / ${gameState.maxStrikes}`;
+            dom.solvedDisplay.textContent = `${gameState.solvedCount} / ${gameState.totalModules}`;
+
+            if (gameState.timeLeft <= 20 && gameState.status === 'RUNNING') {
+                dom.timerDisplay.className = 'timer-value warning';
+                document.body.classList.add('critical-alert');
+            } else if (gameState.timeLeft <= 20) {
+                dom.timerDisplay.className = 'timer-value';
+            } else {
+                dom.timerDisplay.className = 'timer-value safe';
+                document.body.classList.remove('critical-alert');
+            }
+        }
+
+        function updateControlButtons() {
+            const isIdle = gameState.status === 'IDLE';
+            const isRunning = gameState.status === 'RUNNING';
+            const isPaused = gameState.status === 'PAUSED';
+
+            dom.startBtn.disabled = isRunning;
+            dom.startBtn.textContent = isPaused ? '▶ TIẾP TỤC' : '▶ BẮT ĐẦU';
+            dom.pauseBtn.disabled = !isRunning;
+
+            dom.diffButtons.forEach(btn => {
+                btn.disabled = isRunning || isPaused;
+            });
+        }
+
+        function startGame() {
+            if (gameState.status === 'RUNNING') return;
+            if (gameState.status === 'ENDED') {
+                initNewGame(true);
+                return;
+            }
+
+            const wasIdle = gameState.status === 'IDLE';
+            gameState.status = 'RUNNING';
+            sfx.init();
+            sfx.click();
+
+            dom.chassisShield.classList.add('hidden');
+            renderAllModules();
+            updateControlButtons();
+            updateHUD();
+
+            // Tự động phát tín hiệu Simon lần đầu khi mới bắt đầu ván
+            if (wasIdle) {
+                const simonIdx = gameState.modules.findIndex(m => m.type === 'simon');
+                if (simonIdx !== -1) {
+                    setTimeout(() => playSimonSequence(simonIdx), 500);
+                }
+            }
+
+            clearInterval(gameState.timerInterval);
+            gameState.timerInterval = setInterval(() => {
+                if (gameState.status !== 'RUNNING') return;
+
+                gameState.timeLeft--;
+                const isUrgent = gameState.timeLeft <= 20;
+                sfx.tick(isUrgent);
+                updateHUD();
+
+                if (gameState.timeLeft <= 0) {
+                    gameState.timeLeft = 0;
+                    updateHUD();
+                    endGame(false, 'HẾT THỜI GIAN ĐẾM NGƯỢC (00:00)');
+                }
+            }, 1000);
+        }
+
+        function pauseGame() {
+            if (gameState.status !== 'RUNNING') return;
+
+            gameState.status = 'PAUSED';
+            clearInterval(gameState.timerInterval);
+            document.body.classList.remove('critical-alert');
+            sfx.click();
+
+            // Che màn hình câu đố để chống gian lận suy nghĩ khi dừng đồng hồ
+            dom.shieldIcon.textContent = '⏸';
+            dom.shieldTitle.textContent = 'HỆ THỐNG ĐANG TẠM DỪNG';
+            dom.shieldDesc.textContent = 'Bảng điều khiển tạm khóa để bảo toàn tính công bằng thời gian. Nhấn TIẾP TỤC để quay lại nhiệm vụ.';
+            dom.shieldActionBtn.textContent = '▶ TIẾP TỤC';
+            dom.chassisShield.classList.remove('hidden');
+
+            renderAllModules();
+            updateControlButtons();
+        }
+
+        function endGame(isVictory, reasonText) {
+            gameState.status = 'ENDED';
+            clearInterval(gameState.timerInterval);
+            document.body.classList.remove('critical-alert');
+
+            renderAllModules();
+            updateControlButtons();
+
+            const config = DIFFICULTY_CONFIG[gameState.difficulty];
+            const modulePoints = gameState.solvedCount * config.baseScorePerModule;
+            const timeBonus = isVictory ? gameState.timeLeft * 10 : 0;
+            const speedBonus = (isVictory && gameState.timeLeft >= config.time * 0.5) ? 300 : 0;
+            const strikePenalty = gameState.strikes * 150;
+            const totalScore = Math.max(0, modulePoints + timeBonus + speedBonus - strikePenalty);
+
+            if (isVictory) {
+                sfx.victory();
+                dom.resultBox.className = 'modal-box victory';
+                dom.resultBadge.textContent = 'TRẠNG THÁI: ĐÃ VÔ HIỆU HÓA';
+                dom.resultTitle.textContent = 'HOÀN THÀNH NHIỆM VỤ!';
+            } else {
+                sfx.defeat();
+                dom.resultBox.className = 'modal-box defeat';
+                dom.resultBadge.textContent = 'CẢNH BÁO: KÍCH HOẠT THIẾT BỊ';
+                dom.resultTitle.textContent = 'THẤT BẠI!';
+            }
+
+            dom.resultReason.textContent = reasonText;
+            dom.scoreBreakdown.innerHTML = `
+                <div class="score-row"><span>Cấp độ thử thách:</span><span>${config.label}</span></div>
+                <div class="score-row"><span>Module hoàn thành (${gameState.solvedCount}/${gameState.totalModules}):</span><span>+${modulePoints} đ</span></div>
+                <div class="score-row"><span>Thời gian còn lại (${formatTime(gameState.timeLeft)}):</span><span>+${timeBonus} đ</span></div>
+                <div class="score-row"><span>Thưởng tốc độ (Speed Bonus):</span><span>+${speedBonus} đ</span></div>
+                <div class="score-row"><span>Phạt lỗi hệ thống (${gameState.strikes} lỗi):</span><span style="color:#ff2a4b">-${strikePenalty} đ</span></div>
+                <div class="score-row"><span>TỔNG ĐIỂM NHIỆM VỤ:</span><span>${totalScore} ĐIỂM</span></div>
+            `;
+
+            setTimeout(() => {
+                dom.resultModal.classList.add('active');
+            }, 350);
+        }
+
+        /**
+         * 9. GẮN SỰ KIỆN CHO CÁC NÚT ĐIỀU KHIỂN CHÍNH & MODAL
+         */
+        dom.startBtn.addEventListener('click', startGame);
+        dom.shieldActionBtn.addEventListener('click', startGame);
+        dom.pauseBtn.addEventListener('click', pauseGame);
+
+        dom.restartBtn.addEventListener('click', () => {
+            sfx.click();
+            dom.resultModal.classList.remove('active');
+            initNewGame(false);
+        });
+
+        dom.resultPlayAgainBtn.addEventListener('click', () => {
+            sfx.click();
+            dom.resultModal.classList.remove('active');
+            initNewGame(true);
+        });
+
+        dom.guideBtn.addEventListener('click', () => {
+            sfx.click();
+            if (gameState.status === 'RUNNING') {
+                pauseGame();
+            }
+            dom.guideModal.classList.add('active');
+        });
+
+        dom.closeGuideBtn.addEventListener('click', () => {
+            sfx.click();
+            dom.guideModal.classList.remove('active');
+        });
+
+        dom.soundToggleBtn.addEventListener('click', () => {
+            const isMuted = sfx.toggleMute();
+            dom.soundToggleBtn.classList.toggle('muted', isMuted);
+            dom.soundIconOn.style.display = isMuted ? 'none' : 'block';
+            dom.soundIconOff.style.display = isMuted ? 'block' : 'none';
+            if (!isMuted) sfx.click();
+        });
+
+        dom.diffButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (gameState.status === 'RUNNING' || gameState.status === 'PAUSED') return;
+                sfx.click();
+                dom.diffButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                gameState.difficulty = btn.dataset.diff;
+                initNewGame(false);
+            });
+        });
+
+        // Khởi chạy trạng thái ban đầu khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            initNewGame(false);
+        });
+    </script>
+</body>
+</html>

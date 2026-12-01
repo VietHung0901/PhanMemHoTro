@@ -1,0 +1,391 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg: #090f1d;
+    --panel: #121c30;
+    --panel2: #0e1728;
+    --line: #253550;
+    --text: #eff4ff;
+    --muted: #91a0bc;
+    --accent: #91a3ff;
+    --green: #61dfad
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(ellipse at 18% 0, #1b2b49 0, transparent 48%), var(--bg);
+    color: var(--text);
+    font-family: Manrope, system-ui, sans-serif;
+    min-height: 100vh
+}
+
+.app {
+    max-width: 1180px;
+    margin: auto;
+    padding: 26px 22px
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px
+}
+
+.logo {
+    width: 47px;
+    height: 47px;
+    border-radius: 14px;
+    background: linear-gradient(140deg, #9eafff, #5b6cda);
+    display: grid;
+    place-items: center;
+    font-size: 27px;
+    box-shadow: 0 8px 26px #6578e34a
+}
+
+small {
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: var(--muted)
+}
+
+h1 {
+    font-size: 25px;
+    margin: 1px 0;
+    letter-spacing: -1px
+}
+
+h1 span {
+    color: var(--accent)
+}
+
+.pill {
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    padding: 9px 13px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px
+}
+
+.pill i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 7px
+}
+
+main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, .85fr);
+    gap: 20px
+}
+
+.stage-card,
+.card {
+    background: linear-gradient(155deg, #142039, #10182a);
+    border: 1px solid var(--line);
+    border-radius: 23px;
+    padding: 23px;
+    box-shadow: 0 22px 60px #0002
+}
+
+.stage-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center
+}
+
+.stage-head h2 {
+    font-size: 20px;
+    margin: 5px 0
+}
+
+.status {
+    font-size: 12px;
+    color: var(--green)
+}
+
+#stage {
+    height: 480px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background: radial-gradient(ellipse at 50% 42%, #263755, #121c30 68%, #10182a);
+    margin: 18px 0 0;
+    touch-action: none
+}
+
+#stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab
+}
+
+#stage canvas:active {
+    cursor: grabbing
+}
+
+#loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    font-size: 13px;
+    pointer-events: none
+}
+
+.stage-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 3px 15px
+}
+
+.actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap
+}
+
+.actions button,
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid #344565;
+    background: #202e49;
+    color: #eaf0ff;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-weight: 700;
+    transition: .15s
+}
+
+.actions button:hover,
+button:hover {
+    background: #293a59;
+    transform: translateY(-1px)
+}
+
+button.primary {
+    background: #7889f5;
+    border-color: #7889f5;
+    color: white
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-top: 18px
+}
+
+.stats>div {
+    background: #0d1628;
+    border: 1px solid #22314a;
+    border-radius: 13px;
+    padding: 12px
+}
+
+.stats small {
+    display: block;
+    font-size: 9px;
+    margin-bottom: 7px
+}
+
+.stats strong {
+    font: 500 20px 'DM Mono', monospace
+}
+
+aside {
+    display: flex;
+    flex-direction: column;
+    gap: 15px
+}
+
+.card h3 {
+    font-size: 17px;
+    margin: 7px 0 8px
+}
+
+.hint {
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--muted);
+    margin: 0 0 14px
+}
+
+.moves {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px
+}
+
+.moves button {
+    padding: 10px 6px;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 3px
+}
+
+.moves button b {
+    font-size: 16px
+}
+
+.moves button span {
+    font-size: 9px;
+    color: #aab8d0
+}
+
+.moves button em {
+    font-size: 9px;
+    font-style: normal;
+    color: var(--accent)
+}
+
+.keys {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 15px 0
+}
+
+.keys div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted)
+}
+
+kbd {
+    font: 12px 'DM Mono', monospace;
+    background: #263550;
+    color: #e9efff;
+    padding: 6px 9px;
+    border: 1px solid #354764;
+    border-radius: 7px
+}
+
+.mini {
+    display: flex;
+    gap: 12px;
+    align-items: start;
+    padding: 16px
+}
+
+.spark {
+    background: #263550;
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 10px
+}
+
+.mini p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 4px 0 0
+}
+
+footer {
+    text-align: center;
+    color: #63738f;
+    font-size: 11px;
+    padding: 22px 4px
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    transform: none
+}
+
+@media(max-width:850px) {
+    main {
+        grid-template-columns: 1fr
+    }
+
+    .stage-card {
+        min-width: 0
+    }
+
+    aside {
+        display: grid;
+        grid-template-columns: 1fr 1fr
+    }
+
+    .mini {
+        grid-column: 1/-1
+    }
+}
+
+@media(max-width:560px) {
+    .app {
+        padding: 14px 11px
+    }
+
+    header {
+        margin-bottom: 15px
+    }
+
+    .pill {
+        display: none
+    }
+
+    .stage-card,
+    .card {
+        padding: 16px;
+        border-radius: 18px
+    }
+
+    #stage {
+        height: 380px
+    }
+
+    .stage-head h2 {
+        font-size: 18px
+    }
+
+    .stage-foot {
+        font-size: 10px
+    }
+
+    .actions button {
+        padding: 10px 11px;
+        font-size: 12px
+    }
+
+    .stats {
+        gap: 6px
+    }
+
+    .stats>div {
+        padding: 10px 8px
+    }
+
+    .stats strong {
+        font-size: 17px
+    }
+
+    aside {
+        display: flex
+    }
+}

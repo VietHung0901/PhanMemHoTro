@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEMORY MATCH - Trò Chơi Lật Thẻ Ghi Nhớ Giáo Dục</title>
+    <!-- Tải Google Fonts: Nunito & Quicksand hỗ trợ tiếng Việt đẹp, tròn trịa thân thiện với học sinh tiểu học -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           1. BIẾN MÀU SẮC & THIẾT LẬP CHUNG (CSS VARIABLES & RESET)
+           ========================================================================== */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #fce7f3 100%);
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #f59e0b;
+            --secondary-dark: #d97706;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --purple: #8b5cf6;
+            --pink: #ec4899;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --card-back-bg: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+            --card-front-bg: #ffffff;
+            --surface: rgba(255, 255, 255, 0.92);
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 35px -10px rgba(37, 99, 235, 0.18);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Nunito', 'Quicksand', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 12px;
+        }
+
+        /* ==========================================================================
+           2. THANH CÔNG CỤ TRÊN CÙNG (HEADER & GLOBAL CONTROLS)
+           ========================================================================== */
+        .app-header {
+            width: 100%;
+            max-width: 1180px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 18px;
+            background: var(--surface);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #f59e0b, #ec4899);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 4px 10px rgba(236, 72, 153, 0.3);
+            animation: floatLogo 3s ease-in-out infinite;
+        }
+
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-3px) rotate(4deg); }
+        }
+
+        .brand-title h1 {
+            font-size: 1.35rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, #2563eb, #9333ea, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+        }
+
+        .brand-title span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .high-score-pill {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 2px solid #f59e0b;
+            color: #92400e;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.2);
+        }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            color: var(--text-main);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .icon-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        .icon-btn.active-state {
+            background: #eff6ff;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .icon-btn.muted {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #dc2626;
+        }
+
+        /* ==========================================================================
+           3. QUẢN LÝ MÀN HÌNH (SCREEN CONTAINERS)
+           ========================================================================== */
+        .screen {
+            width: 100%;
+            max-width: 1180px;
+            display: none;
+            animation: fadeInScale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ==========================================================================
+           4. MÀN HÌNH BẮT ĐẦU (START SCREEN)
+           ========================================================================== */
+        .start-card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border-radius: var(--radius-lg);
+            padding: 24px 28px;
+            box-shadow: var(--shadow-lg);
+            border: 3px solid rgba(255, 255, 255, 0.9);
+        }
+
+        .welcome-banner {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px dashed #e2e8f0;
+        }
+
+        .welcome-banner h2 {
+            font-size: 1.85rem;
+            font-weight: 900;
+            color: #1e3a8a;
+            margin-bottom: 6px;
+        }
+
+        .welcome-banner p {
+            color: #475569;
+            font-size: 1rem;
+            font-weight: 700;
+            max-width: 720px;
+            margin: 0 auto;
+            line-height: 1.45;
+        }
+
+        .setup-section {
+            margin-bottom: 20px;
+        }
+
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .section-badge {
+            background: var(--primary);
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 900;
+        }
+
+        /* Lưới chọn chủ đề */
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .choice-card {
+            background: white;
+            border: 2.5px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 12px 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+        }
+
+        .choice-card:hover {
+            transform: translateY(-3px);
+            border-color: #93c5fd;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .choice-card.selected {
+            border-color: var(--primary);
+            background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+            box-shadow: 0 6px 15px rgba(59, 130, 246, 0.22);
+            transform: translateY(-2px);
+        }
+
+        .choice-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.75rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .topic-icon {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .topic-name {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #1e293b;
+        }
+
+        /* Lưới chọn chế độ chơi */
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .mode-card {
+            text-align: left;
+            align-items: flex-start;
+            padding: 12px;
+        }
+
+        .mode-tag {
+            font-size: 0.75rem;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .mode-card.selected .mode-tag {
+            background: var(--primary);
+            color: white;
+        }
+
+        .mode-title {
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: #0f172a;
+            line-height: 1.25;
+        }
+
+        .mode-desc {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        /* Hàng chọn cấp độ và tùy chọn nâng cao */
+        .setup-bottom-row {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .level-card {
+            padding: 10px 6px;
+        }
+
+        .level-name {
+            font-weight: 900;
+            font-size: 0.95rem;
+        }
+
+        .level-pairs {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            background: rgba(59, 130, 246, 0.12);
+            padding: 2px 8px;
+            border-radius: 99px;
+        }
+
+        .options-box {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .option-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .option-info strong {
+            display: block;
+            font-size: 0.9rem;
+            color: #1e293b;
+        }
+
+        .option-info small {
+            font-size: 0.76rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Nút gạt Toggle & Segmented */
+        .segmented-control {
+            display: inline-flex;
+            background: #e2e8f0;
+            padding: 3px;
+            border-radius: 12px;
+        }
+
+        .seg-btn {
+            border: none;
+            background: transparent;
+            padding: 6px 10px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.8rem;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .seg-btn.active {
+            background: white;
+            color: var(--primary-dark);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #cbd5e1;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+
+        .slider::before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .slider::before {
+            transform: translateX(22px);
+        }
+
+        /* Nút BẮT ĐẦU */
+        .start-action {
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-primary-giant {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            font-family: inherit;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4), inset 0 2px 0 rgba(255,255,255,0.3);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 0.8px;
+        }
+
+        .btn-primary-giant:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 14px 30px rgba(16, 185, 129, 0.5);
+        }
+
+        .btn-primary-giant:active {
+            transform: scale(0.97);
+        }
+
+        /* ==========================================================================
+           5. MÀN HÌNH CHƠI GAME (GAME SCREEN & HUD)
+           ========================================================================== */
+        .hud-bar {
+            background: var(--surface);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-md);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            flex-wrap: wrap;
+        }
+
+        .hud-stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 96px;
+        }
+
+        .stat-icon {
+            font-size: 1.25rem;
+        }
+
+        .stat-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            line-height: 1;
+        }
+
+        .stat-value {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .stat-pill.timer-warning {
+            border-color: var(--danger);
+            background: #fef2f2;
+            animation: pulseWarning 0.8s infinite;
+        }
+
+        .stat-pill.timer-warning .stat-value {
+            color: var(--danger);
+        }
+
+        @keyframes pulseWarning {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .combo-badge {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            font-weight: 900;
+            font-size: 0.88rem;
+            padding: 6px 12px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+            opacity: 0;
+            transform: scale(0.7);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .combo-badge.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .hud-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-hud {
+            border: 2px solid #e2e8f0;
+            background: white;
+            color: #334155;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-hud:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #f8fafc;
+        }
+
+        /* Thanh hướng dẫn / Chuỗi ghi nhớ cho Chế độ E hoặc Thông báo trạng thái */
+        .mode-banner {
+            background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+            border: 2px solid #c7d2fe;
+            border-radius: var(--radius-md);
+            padding: 10px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mode-banner-text {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #1e3a8a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sequence-tracker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .seq-slot {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: white;
+            border: 2.5px dashed #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 900;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .seq-slot.revealed {
+            border-style: solid;
+            border-color: var(--primary);
+            background: #eff6ff;
+            transform: scale(1.05);
+        }
+
+        .seq-slot.current-target {
+            border-style: solid;
+            border-color: #f59e0b;
+            background: #fef3c7;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+        }
+
+        .seq-slot.completed {
+            border-style: solid;
+            border-color: var(--success);
+            background: var(--success-light);
+        }
+
+        .seq-num {
+            position: absolute;
+            top: -7px;
+            left: -7px;
+            width: 18px;
+            height: 18px;
+            background: #334155;
+            color: white;
+            font-size: 0.68rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==========================================================================
+           6. BÀN CHƠI & HIỆU ỨNG THẺ 3D (CARD GRID & 3D FLIP)
+           ========================================================================== */
+        .board-wrapper {
+            position: relative;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+        }
+
+        .card-grid {
+            display: grid;
+            gap: 12px;
+            width: 100%;
+            margin: 0 auto;
+            perspective: 1200px;
+        }
+
+        /* Bố cục lưới linh hoạt theo số lượng thẻ */
+        .card-grid.grid-8  { grid-template-columns: repeat(4, 1fr); max-width: 680px; }
+        .card-grid.grid-16 { grid-template-columns: repeat(4, 1fr); max-width: 720px; }
+        .card-grid.grid-24 { grid-template-columns: repeat(6, 1fr); max-width: 960px; }
+        .card-grid.grid-36 { grid-template-columns: repeat(6, 1fr); max-width: 980px; }
+
+        .memory-card {
+            aspect-ratio: 4 / 3.3;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.52s cubic-bezier(0.34, 1.45, 0.64, 1);
+            border-radius: var(--radius-md);
+        }
+
+        .memory-card.grid-36-card {
+            aspect-ratio: 4 / 3;
+        }
+
+        .memory-card.flipped,
+        .memory-card.matched {
+            transform: rotateY(180deg);
+        }
+
+        .memory-card.matched {
+            cursor: default;
+        }
+
+        /* Hiệu ứng phát sáng khi ghép đúng */
+        .memory-card.matched .card-front {
+            border-color: var(--success);
+            background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%);
+            animation: matchGlow 0.9s ease-out forwards;
+        }
+
+        @keyframes matchGlow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+                transform: rotateY(180deg) scale(1);
+            }
+            45% {
+                box-shadow: 0 0 25px 8px rgba(16, 185, 129, 0.55);
+                transform: rotateY(180deg) scale(1.05);
+            }
+            100% {
+                box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+                transform: rotateY(180deg) scale(1);
+            }
+        }
+
+        /* Hiệu ứng rung nhẹ khi chọn sai */
+        .memory-card.wrong-shake {
+            animation: wrongShake 0.48s ease-in-out;
+        }
+
+        .memory-card.wrong-shake .card-front {
+            border-color: var(--danger);
+            background: #fef2f2;
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            20% { transform: rotateY(180deg) translateX(-7px) rotateZ(-2deg); }
+            40% { transform: rotateY(180deg) translateX(7px) rotateZ(2deg); }
+            60% { transform: rotateY(180deg) translateX(-5px); }
+            80% { transform: rotateY(180deg) translateX(5px); }
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: var(--radius-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        /* Mặt sau của thẻ (khi úp) */
+        .card-back {
+            background: var(--card-back-bg);
+            border: 3px solid rgba(255, 255, 255, 0.85);
+            color: white;
+        }
+
+        .card-back::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 2px dashed rgba(255, 255, 255, 0.35);
+            border-radius: 11px;
+            pointer-events: none;
+        }
+
+        .card-back-icon {
+            font-size: 1.9rem;
+            opacity: 0.9;
+            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.2));
+            transition: transform 0.2s;
+        }
+
+        .memory-card:not(.flipped):not(.matched):hover .card-back-icon {
+            transform: scale(1.15) rotate(8deg);
+        }
+
+        .card-back-num {
+            position: absolute;
+            bottom: 6px;
+            right: 9px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            opacity: 0.65;
+        }
+
+        /* Mặt trước của thẻ (khi lật mở) */
+        .card-front {
+            background: var(--card-front-bg);
+            border: 3px solid #cbd5e1;
+            transform: rotateY(180deg);
+            text-align: center;
+            gap: 4px;
+        }
+
+        .card-type-pill {
+            position: absolute;
+            top: 5px;
+            left: 6px;
+            font-size: 0.62rem;
+            font-weight: 900;
+            padding: 1px 6px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .pill-img { background: #dbeafe; color: #1d4ed8; }
+        .pill-text { background: #fef3c7; color: #b45309; }
+        .pill-q { background: #f3e8ff; color: #7e22ce; }
+        .pill-a { background: #d1fae5; color: #047857; }
+        .pill-dev { background: #e0f2fe; color: #0369a1; }
+        .pill-fn { background: #fce7f3; color: #be185d; }
+
+        .card-emoji {
+            font-size: clamp(2rem, 4.2vw, 3.1rem);
+            line-height: 1.05;
+        }
+
+        .card-sub-emoji {
+            font-size: 1.45rem;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        .card-text {
+            font-weight: 800;
+            color: #0f172a;
+            font-size: clamp(0.82rem, 1.35vw, 1.02rem);
+            line-height: 1.22;
+            word-break: break-word;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            padding: 0 2px;
+        }
+
+        .card-text.large-word {
+            font-size: clamp(0.95rem, 1.6vw, 1.22rem);
+            color: #1e3a8a;
+        }
+
+        .matched-check {
+            position: absolute;
+            top: 5px;
+            right: 6px;
+            width: 20px;
+            height: 20px;
+            background: var(--success);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.72rem;
+            font-weight: 900;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(16, 185, 129, 0.4);
+        }
+
+        .memory-card.matched .matched-check {
+            display: flex;
+        }
+
+        /* Lớp phủ khi Tạm dừng (Pause Overlay) */
+        .pause-overlay {
+            position: absolute;
+            inset: -6px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            z-index: 30;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 24px;
+            gap: 16px;
+        }
+
+        .pause-overlay.active {
+            display: flex;
+            animation: fadeInScale 0.25s ease-out;
+        }
+
+        .pause-overlay h3 {
+            font-size: 2rem;
+            font-weight: 900;
+        }
+
+        /* ==========================================================================
+           7. MÀN HÌNH CHIẾN THẮNG / KẾT THÚC (VICTORY & SUMMARY SCREEN)
+           ========================================================================== */
+        .result-card {
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            border-radius: var(--radius-lg);
+            padding: 30px 26px;
+            max-width: 680px;
+            margin: 10px auto;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            border: 3px solid rgba(255, 255, 255, 0.95);
+            position: relative;
+            z-index: 10;
+        }
+
+        .result-trophy {
+            font-size: 4.5rem;
+            line-height: 1;
+            margin-bottom: 10px;
+            animation: bounceTrophy 1.2s ease infinite;
+        }
+
+        @keyframes bounceTrophy {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.08); }
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #1e3a8a;
+            margin-bottom: 6px;
+        }
+
+        .result-subtitle {
+            font-size: 1.05rem;
+            color: #475569;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .new-record-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f59e0b, #ec4899);
+            color: white;
+            font-weight: 900;
+            font-size: 0.9rem;
+            padding: 6px 18px;
+            border-radius: 999px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.35);
+            animation: pulseWarning 1s infinite;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .summary-item {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 12px 10px;
+        }
+
+        .summary-item.highlight {
+            background: linear-gradient(180deg, #eff6ff, #dbeafe);
+            border-color: var(--primary);
+        }
+
+        .summary-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .summary-val {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+
+        .summary-item.highlight .summary-val {
+            color: var(--primary-dark);
+            font-size: 1.55rem;
+        }
+
+        .result-actions {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 14px 28px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 900;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-replay {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-menu {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        /* Canvas pháo giấy ăn mừng */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* ==========================================================================
+           8. THIẾT KẾ RESPONSIVE (TABLET & ĐIỆN THOẠI)
+           ========================================================================== */
+        @media (max-width: 960px) {
+            .topic-grid { grid-template-columns: repeat(4, 1fr); }
+            .mode-grid { grid-template-columns: repeat(3, 1fr); }
+            .setup-bottom-row { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 680px) {
+            body { padding: 8px; }
+            .app-header { padding: 8px 12px; }
+            .brand-title h1 { font-size: 1.1rem; }
+            .start-card { padding: 16px 14px; }
+            .welcome-banner h2 { font-size: 1.4rem; }
+            .topic-grid { grid-template-columns: repeat(2, 1fr); }
+            .mode-grid { grid-template-columns: repeat(2, 1fr); }
+            .level-grid { grid-template-columns: repeat(2, 1fr); }
+
+            .card-grid { gap: 7px; }
+            .card-grid.grid-8  { grid-template-columns: repeat(2, 1fr); max-width: 360px; }
+            .card-grid.grid-16 { grid-template-columns: repeat(4, 1fr); }
+            .card-grid.grid-24 { grid-template-columns: repeat(4, 1fr); }
+            .card-grid.grid-36 { grid-template-columns: repeat(4, 1fr); }
+
+            .memory-card { aspect-ratio: 1 / 1; }
+            .card-face { padding: 5px; border-radius: 12px; }
+            .card-type-pill { display: none; }
+            .card-text { font-size: 0.76rem; -webkit-line-clamp: 3; }
+
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+            .stat-pill { min-width: auto; padding: 5px 9px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas hiệu ứng pháo giấy khi chiến thắng -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ======================================================================
+         HEADER CHUNG (LOGO, ĐIỂM CAO NHẤT, ÂM THANH, TOÀN MÀN HÌNH)
+         ====================================================================== -->
+    <header class="app-header">
+        <div class="brand">
+            <div class="brand-logo" aria-hidden="true">🧠</div>
+            <div class="brand-title">
+                <h1>MEMORY MATCH</h1>
+                <span>Trò chơi Lật Thẻ Ghi Nhớ Giáo Dục</span>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <div class="high-score-pill" title="Điểm cao nhất đã lưu trên máy này">
+                <span>🏆 Kỷ lục:</span>
+                <span id="global-high-score">0</span>
+            </div>
+            <button id="btn-sound" class="icon-btn active-state" title="Bật / Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">
+                🔊
+            </button>
+            <button id="btn-fullscreen" class="icon-btn" title="Toàn màn hình (Trình chiếu lớp học)" aria-label="Chế độ toàn màn hình">
+                ⛶
+            </button>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         MÀN HÌNH 1: MÀN HÌNH BẮT ĐẦU (START SCREEN)
+         ====================================================================== -->
+    <main id="screen-start" class="screen active">
+        <div class="start-card">
+            <div class="welcome-banner">
+                <h2>🌟 Chào mừng các em đến với MEMORY MATCH! 🌟</h2>
+                <p>Hãy lật mở các thẻ bài, ghi nhớ vị trí và tìm ra những cặp thẻ tương ứng thật nhanh để rèn luyện trí nhớ siêu phàm nhé!</p>
+            </div>
+
+            <!-- Bước 1: Chọn chủ đề -->
+            <section class="setup-section">
+                <div class="section-label">
+                    <span class="section-badge">1</span>
+                    <span>Chọn chủ đề học tập:</span>
+                </div>
+                <div id="topic-selector" class="topic-grid"></div>
+            </section>
+
+            <!-- Bước 2: Chọn chế độ chơi -->
+            <section class="setup-section">
+                <div class="section-label">
+                    <span class="section-badge">2</span>
+                    <span>Chọn chế độ chơi:</span>
+                </div>
+                <div id="mode-selector" class="mode-grid"></div>
+            </section>
+
+            <!-- Bước 3 & 4: Cấp độ & Tùy chọn nâng cao -->
+            <div class="setup-bottom-row">
+                <section>
+                    <div class="section-label">
+                        <span class="section-badge">3</span>
+                        <span>Chọn cấp độ thử thách:</span>
+                    </div>
+                    <div id="level-selector" class="level-grid"></div>
+                </section>
+
+                <section>
+                    <div class="section-label">
+                        <span class="section-badge">4</span>
+                        <span>Tùy chọn lớp học:</span>
+                    </div>
+                    <div class="options-box">
+                        <div class="option-row">
+                            <div class="option-info">
+                                <strong>⏱️ Chế độ thời gian</strong>
+                                <small id="time-mode-desc">Đếm xuôi tự do, không áp lực</small>
+                            </div>
+                            <div class="segmented-control" id="time-mode-control">
+                                <button type="button" class="seg-btn active" data-timemode="unlimited">Tự do</button>
+                                <button type="button" class="seg-btn" data-timemode="countdown">Tính giờ</button>
+                            </div>
+                        </div>
+
+                        <div class="option-row">
+                            <div class="option-info">
+                                <strong>👀 Ghi nhớ nhanh (3.5 giây)</strong>
+                                <small>Mở toàn bộ thẻ lúc đầu để quan sát</small>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-quick-peek">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="start-action">
+                <button id="btn-start-game" class="btn-primary-giant">
+                    <span>🚀 BẮT ĐẦU CHƠI NGAY</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======================================================================
+         MÀN HÌNH 2: MÀN HÌNH CHƠI GAME (GAMEPLAY SCREEN)
+         ====================================================================== -->
+    <section id="screen-game" class="screen">
+        <!-- Bảng thông tin HUD -->
+        <div class="hud-bar">
+            <div class="hud-stats">
+                <div class="stat-pill" id="timer-pill">
+                    <span class="stat-icon">⏱️</span>
+                    <div class="stat-content">
+                        <span class="stat-label" id="timer-label">Thời gian</span>
+                        <span class="stat-value" id="hud-time">00:00</span>
+                    </div>
+                </div>
+
+                <div class="stat-pill">
+                    <span class="stat-icon">⭐</span>
+                    <div class="stat-content">
+                        <span class="stat-label">Điểm số</span>
+                        <span class="stat-value" id="hud-score">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-pill">
+                    <span class="stat-icon">🧩</span>
+                    <div class="stat-content">
+                        <span class="stat-label">Đã tìm</span>
+                        <span class="stat-value"><span id="hud-matched">0</span>/<span id="hud-total">4</span></span>
+                    </div>
+                </div>
+
+                <div class="stat-pill">
+                    <span class="stat-icon">🔄</span>
+                    <div class="stat-content">
+                        <span class="stat-label">Lượt lật</span>
+                        <span class="stat-value" id="hud-flips">0</span>
+                    </div>
+                </div>
+
+                <div class="stat-pill">
+                    <span class="stat-icon">❌</span>
+                    <div class="stat-content">
+                        <span class="stat-label">Ghép sai</span>
+                        <span class="stat-value" id="hud-mistakes">0</span>
+                    </div>
+                </div>
+
+                <div id="hud-combo" class="combo-badge">🔥 Combo x2</div>
+            </div>
+
+            <div class="hud-controls">
+                <button id="btn-pause" class="btn-hud" title="Tạm dừng trò chơi">⏸️ Tạm dừng</button>
+                <button id="btn-restart-quick" class="btn-hud" title="Xáo trộn và chơi lại màn này">🔁 Chơi lại</button>
+                <button id="btn-back-menu" class="btn-hud" title="Quay về màn hình chọn chủ đề">🏠 Chủ đề</button>
+            </div>
+        </div>
+
+        <!-- Thanh hướng dẫn chế độ / Theo dõi chuỗi biểu tượng Chế độ E -->
+        <div class="mode-banner" id="mode-banner">
+            <div class="mode-banner-text" id="mode-instruction">
+                🎯 Hãy lật 2 thẻ có hình ảnh giống hệt nhau!
+            </div>
+            <div class="sequence-tracker" id="sequence-tracker"></div>
+        </div>
+
+        <!-- Khu vực bàn thẻ bài -->
+        <div class="board-wrapper">
+            <div id="card-grid" class="card-grid grid-8"></div>
+
+            <!-- Màn che khi tạm dừng -->
+            <div id="pause-overlay" class="pause-overlay">
+                <div style="font-size: 4rem;">⏸️</div>
+                <h3>Trò chơi đang tạm dừng</h3>
+                <p style="color: #cbd5e1; max-width: 400px;">Đồng hồ đã tạm dừng và các thẻ được ẩn đi để đảm bảo công bằng nhé!</p>
+                <button id="btn-resume" class="btn-primary-giant" style="padding: 12px 36px; font-size: 1.1rem;">
+                    ▶️ Tiếp tục chơi
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         MÀN HÌNH 3: MÀN HÌNH CHIẾN THẮNG / TỔNG KẾT (VICTORY SCREEN)
+         ====================================================================== -->
+    <section id="screen-result" class="screen">
+        <div class="result-card">
+            <div class="result-trophy" id="result-icon">🏆</div>
+            <h2 class="result-title" id="result-title">XUẤT SẮC! CHÚC MỪNG CHIẾN THẮNG!</h2>
+            <p class="result-subtitle" id="result-subtitle">Em đã hoàn thành xuất sắc thử thách ghi nhớ!</p>
+
+            <div id="new-record-banner" class="new-record-badge" style="display: none;">
+                🎉 KỶ LỤC ĐIỂM SỐ MỚI! 🎉
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-item highlight">
+                    <div class="summary-label">Tổng điểm</div>
+                    <div class="summary-val" id="res-score">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Kỷ lục cao nhất</div>
+                    <div class="summary-val" id="res-highscore">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Thời gian</div>
+                    <div class="summary-val" id="res-time">00:00</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Số lượt lật</div>
+                    <div class="summary-val" id="res-flips">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Số lần ghép sai</div>
+                    <div class="summary-val" id="res-mistakes">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Điểm thưởng</div>
+                    <div class="summary-val" id="res-bonus">+0</div>
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button id="btn-play-again" class="btn-action btn-replay">
+                    <span>🔄 Chơi lại màn này</span>
+                </button>
+                <button id="btn-choose-topic" class="btn-action btn-menu">
+                    <span>📚 Chọn chủ đề khác</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * ============================================================================
+         * PHẦN 1: QUẢN LÝ DỮ LIỆU TRÒ CHƠI (GAME_DATA) - DỄ DÀNG MỞ RỘNG CHO GIÁO VIÊN
+         * ============================================================================
+         * Hướng dẫn giáo viên thêm nội dung mới:
+         * Mỗi chủ đề gồm:
+         * - id: mã định danh duy nhất
+         * - name: Tên chủ đề hiển thị
+         * - icon: Biểu tượng đại diện
+         * - items: Danh sách ít nhất 18 mục dữ liệu để hỗ trợ mức Siêu khó (18 cặp).
+         *   Cấu trúc mỗi mục (item):
+         *   {
+         *     emoji: "🐶",                 // Hình ảnh minh họa (Mode A, B, E)
+         *     name: "Con chó",             // Tên gọi tương ứng với hình (Mode B)
+         *     question: "Loài vật giữ nhà trung thành?", // Câu hỏi/Đố vui/Phép tính (Mode C)
+         *     answer: "Con chó",           // Đáp án của câu hỏi (Mode C)
+         *     device: "Khứu giác nhạy",    // Thiết bị / Bộ phận / Công cụ (Mode D)
+         *     func: "Đánh hơi tìm dấu vết" // Chức năng / Công dụng tương ứng (Mode D)
+         *   }
+         */
+        const GAME_DATA = {
+            topics: [
+                {
+                    id: "animals",
+                    name: "Động vật",
+                    icon: "🦁",
+                    items: [
+                        { emoji: "🐶", name: "Con chó", question: "Con vật nào sủa gâu gâu và giữ nhà?", answer: "Con chó", device: "Mũi của chó", func: "Đánh hơi cực thính" },
+                        { emoji: "🐱", name: "Con mèo", question: "Con vật nào thích bắt chuột và kêu meo meo?", answer: "Con mèo", device: "Ria mép mèo", func: "Đo khoảng cách trong tối" },
+                        { emoji: "🐘", name: "Con voi", question: "Động vật trên cạn nào to lớn và có vòi dài?", answer: "Con voi", device: "Vòi của voi", func: "Hút nước và lấy thức ăn" },
+                        { emoji: "🦒", name: "Hươu cao cổ", question: "Con vật nào có chiếc cổ dài nhất thế giới?", answer: "Hươu cao cổ", device: "Cổ dài của hươu", func: "Ăn lá cây trên cao" },
+                        { emoji: "🐧", name: "Chim cánh cụt", question: "Loài chim nào sống ở Nam Cực, bơi giỏi nhưng không biết bay?", answer: "Chim cánh cụt", device: "Cánh chim cánh cụt", func: "Bơi lội dưới nước băng" },
+                        { emoji: "🐝", name: "Con ong", question: "Loài côn trùng nào chăm chỉ hút mật hoa?", answer: "Con ong", device: "Vòi hút của ong", func: "Thu thập mật hoa làm mật" },
+                        { emoji: "🐢", name: "Con rùa", question: "Con vật nào bò chậm và mang chiếc mai cứng trên lưng?", answer: "Con rùa", device: "Mai rùa cứng", func: "Bảo vệ cơ thể khỏi kẻ thù" },
+                        { emoji: "🐸", name: "Con ếch", question: "Con vật nào sống cả dưới nước và trên cạn, kêu ộp ộp?", answer: "Con ếch", device: "Lưỡi dài của ếch", func: "Phóng ra bắt côn trùng" },
+                        { emoji: "🦁", name: "Sư tử", question: "Con vật nào được mệnh danh là Chúa tể sơn lâm?", answer: "Sư tử", device: "Bờm sư tử đực", func: "Bảo vệ cổ và thị uy" },
+                        { emoji: "🐰", name: "Con thỏ", question: "Con vật nào có đôi tai dài và rất thích ăn cà rốt?", answer: "Con thỏ", device: "Đôi tai dài của thỏ", func: "Nghe tiếng động từ xa" },
+                        { emoji: "🐬", name: "Cá heo", question: "Loài vật thông minh nào sống ở biển và hay nhảy lên mặt nước?", answer: "Cá heo", device: "Sóng âm cá heo", func: "Định vị và giao tiếp dưới biển" },
+                        { emoji: "🦚", name: "Con công", question: "Loài chim nào có bộ đuôi xòe rộng sặc sỡ như chiếc quạt?", answer: "Con công", device: "Đuôi sặc sỡ của công", func: "Xòe rộng để khoe vẻ đẹp" },
+                        { emoji: "🐪", name: "Lạc đà", question: "Con vật nào đi trên sa mạc và có bướu trên lưng?", answer: "Lạc đà", device: "Bướu lạc đà", func: "Dự trữ mỡ tạo năng lượng" },
+                        { emoji: "🦉", name: "Chim cú mèo", question: "Loài chim nào thức vào ban đêm và có đôi mắt tròn to?", answer: "Chim cú mèo", device: "Mắt cú mèo", func: "Nhìn rõ trong đêm tối" },
+                        { emoji: "🐿️", name: "Con sóc", question: "Con vật nào có đuôi xù to và thích ăn hạt dẻ?", answer: "Con sóc", device: "Đuôi xù của sóc", func: "Giữ thăng bằng khi nhảy cây" },
+                        { emoji: "🦈", name: "Cá mập", question: "Loài cá săn mồi lớn ở đại dương có nhiều hàm răng sắc?", answer: "Cá mập", device: "Mang của cá mập", func: "Hô hấp lấy oxy trong nước" },
+                        { emoji: "🦋", name: "Con bướm", question: "Loài vật nào biến hóa từ kén sâu thành đôi cánh rực rỡ?", answer: "Con bướm", device: "Đôi cánh bướm", func: "Bay lượn và thụ phấn hoa" },
+                        { emoji: "🦘", name: "Chuột túi", question: "Con vật nào ở nước Úc nhảy bằng hai chân sau và có túi trước bụng?", answer: "Chuột túi", device: "Túi trước bụng", func: "Nuôi và giữ ấm cho con non" }
+                    ]
+                },
+                {
+                    id: "fruits",
+                    name: "Hoa quả",
+                    icon: "🍓",
+                    items: [
+                        { emoji: "🍎", name: "Quả táo", question: "Quả gì vỏ đỏ giòn ngọt, gắn với câu chuyện Nàng Bạch Tuyết?", answer: "Quả táo", device: "Vỏ quả táo", func: "Chứa nhiều chất xơ và vitamin" },
+                        { emoji: "🍌", name: "Quả chuối", question: "Quả gì cong cong màu vàng, khỉ rất thích ăn?", answer: "Quả chuối", device: "Quả chuối chín", func: "Cung cấp Kali giúp khỏe cơ bắp" },
+                        { emoji: "🍉", name: "Quả dưa hấu", question: "Quả gì vỏ xanh ruột đỏ, nhiều hạt đen, ăn rất mát mùa hè?", answer: "Quả dưa hấu", device: "Ruột dưa hấu", func: "Giải nhiệt và bù nước mùa hè" },
+                        { emoji: "🍊", name: "Quả cam", question: "Quả gì hình tròn màu cam, vắt nước uống giàu Vitamin C?", answer: "Quả cam", device: "Nước cam tươi", func: "Tăng cường sức đề kháng" },
+                        { emoji: "🍓", name: "Quả dâu tây", question: "Quả gì nhỏ màu đỏ hình trái tim, có nhiều hạt li ti bên ngoài?", answer: "Quả dâu tây", device: "Quả dâu tây", func: "Làm sinh tố và trang trí bánh" },
+                        { emoji: "🍍", name: "Quả dứa (thơm)", question: "Quả gì có nhiều mắt, vỏ gai và chùm lá nhọn trên đầu?", answer: "Quả dứa", device: "Mắt quả dứa", func: "Cần gọt sạch trước khi ăn" },
+                        { emoji: "🍇", name: "Chùm nho", question: "Quả gì mọc thành từng chùm tròn nhỏ màu tím hoặc xanh?", answer: "Chùm nho", device: "Quả nho khô", func: "Sấy từ nho tươi làm mứt" },
+                        { emoji: "🥭", name: "Quả xoài", question: "Quả gì khi xanh thì chua giòn, khi chín màu vàng thơm ngọt?", answer: "Quả xoài", device: "Hạt quả xoài", func: "Nằm dẹt lớn ở giữa quả" },
+                        { emoji: "🥥", name: "Quả dừa", question: "Quả gì vỏ cứng, bên trong có nước ngọt mát và cùi trắng?", answer: "Quả dừa", device: "Nước dừa tươi", func: "Thức uống giải khát tự nhiên" },
+                        { emoji: "🍋", name: "Quả chanh", question: "Quả gì nhỏ vị rất chua, thường dùng pha nước giải khát?", answer: "Quả chanh", device: "Nước cốt chanh", func: "Tạo vị chua và làm sạch" },
+                        { emoji: "🍑", name: "Quả đào", question: "Quả gì vỏ có lớp lông tơ mịn, màu hồng phớt rất thơm?", answer: "Quả đào", device: "Trà đào", func: "Thức uống thơm ngon từ quả đào" },
+                        { emoji: "🍒", name: "Quả anh đào", question: "Quả gì đỏ mọng nhỏ xinh thường mọc thành cặp đôi trên cành?", answer: "Quả anh đào", device: "Cuống anh đào", func: "Nối hai quả nhỏ xinh với nhau" },
+                        { emoji: "🥝", name: "Quả kiwi", question: "Quả gì vỏ nâu xù xì nhưng ruột xanh ngọc rất đẹp?", answer: "Quả kiwi", device: "Ruột quả kiwi", func: "Giàu vitamin C và chất chống oxy hóa" },
+                        { emoji: "🍐", name: "Quả lê", question: "Quả gì dáng thuôn trên nhỏ dưới to, ăn giòn và nhiều nước?", answer: "Quả lê", device: "Quả lê hấp", func: "Giúp dịu cổ họng khi ho" },
+                        { emoji: "🥑", name: "Quả bơ", question: "Quả gì ruột xanh mềm béo ngậy, bên trong có một hạt tròn to?", answer: "Quả bơ", device: "Thịt quả bơ", func: "Chứa chất béo tốt cho trí não" },
+                        { emoji: "🍈", name: "Quả dưa lưới", question: "Quả gì vỏ có đường vân như lưới đan, ruột ngọt thơm?", answer: "Quả dưa lưới", device: "Vỏ vân lưới", func: "Bảo vệ phần ruột ngọt bên trong" },
+                        { emoji: "🍏", name: "Táo xanh", question: "Loại táo nào có vỏ màu xanh lá, vị chua thanh giòn rụm?", answer: "Táo xanh", device: "Táo xanh tươi", func: "Giúp làm sạch răng miệng nhẹ" },
+                        { emoji: "🍅", name: "Quả cà chua", question: "Quả gì chín đỏ mọng thường dùng nấu canh và làm nước sốt?", answer: "Quả cà chua", device: "Sốt cà chua", func: "Tạo màu đỏ đẹp cho món ăn" }
+                    ]
+                },
+                {
+                    id: "vehicles",
+                    name: "Giao thông",
+                    icon: "🚀",
+                    items: [
+                        { emoji: "🚗", name: "Xe ô tô con", question: "Phương tiện 4 bánh chở gia đình đi trên đường bộ?", answer: "Xe ô tô con", device: "Vô lăng ô tô", func: "Điều khiển hướng rẽ của xe" },
+                        { emoji: "🚌", name: "Xe buýt", question: "Xe lớn chở nhiều hành khách theo tuyến cố định trong thành phố?", answer: "Xe buýt", device: "Trạm dừng xe buýt", func: "Nơi hành khách lên xuống xe" },
+                        { emoji: "🚑", name: "Xe cứu thương", question: "Xe chuyên dụng có còi hú ưu tiên chở người bệnh đi bệnh viện?", answer: "Xe cứu thương", device: "Còi và đèn ưu tiên", func: "Báo hiệu nhường đường khẩn cấp" },
+                        { emoji: "🚒", name: "Xe cứu hỏa", question: "Xe màu đỏ chở lính cứu hỏa và vòi rồng đi dập tắt đám cháy?", answer: "Xe cứu hỏa", device: "Vòi phun nước áp lực", func: "Dập tắt ngọn lửa từ xa" },
+                        { emoji: "🚓", name: "Xe cảnh sát", question: "Xe của các chú công an tuần tra giữ gìn trật tự an toàn?", answer: "Xe cảnh sát", device: "Bộ đàm cảnh sát", func: "Liên lạc chỉ huy nhanh chóng" },
+                        { emoji: "🚲", name: "Xe đạp", question: "Phương tiện 2 bánh không động cơ, dùng sức chân đạp để di chuyển?", answer: "Xe đạp", device: "Bàn đạp xe đạp", func: "Truyền lực chân làm quay bánh xe" },
+                        { emoji: "🏍️", name: "Xe máy", question: "Phương tiện 2 bánh chạy bằng động cơ xăng rất phổ biến ở Việt Nam?", answer: "Xe máy", device: "Mũ bảo hiểm", func: "Bảo vệ đầu người đi xe máy" },
+                        { emoji: "🚂", name: "Tàu hỏa", question: "Phương tiện gồm nhiều toa nối dài chạy trên đường ray sắt?", answer: "Tàu hỏa", device: "Đường ray tàu hỏa", func: "Dẫn hướng cho bánh tàu chạy" },
+                        { emoji: "✈️", name: "Máy bay", question: "Phương tiện có đôi cánh lớn bay trên bầu trời chở khách đi xa?", answer: "Máy bay", device: "Đôi cánh máy bay", func: "Tạo lực nâng giúp bay lên trời" },
+                        { emoji: "🚁", name: "Máy bay trực thăng", question: "Máy bay có cánh quạt lớn trên nóc, có thể cất cánh thẳng đứng?", answer: "Máy bay trực thăng", device: "Cánh quạt trên nóc", func: "Giúp bay lơ lửng và hạ cánh thẳng" },
+                        { emoji: "🚢", name: "Tàu thủy", question: "Phương tiện khổng lồ chở hàng hóa và hành khách vượt đại dương?", answer: "Tàu thủy", device: "Mỏ neo tàu thủy", func: "Giữ tàu đứng yên trên mặt nước" },
+                        { emoji: "🚀", name: "Tên lửa vũ trụ", question: "Phương tiện phóng mạnh mẽ đưa phi hành gia bay vào không gian?", answer: "Tên lửa vũ trụ", device: "Động cơ phản lực", func: "Đẩy tên lửa thoát khỏi lực hút" },
+                        { emoji: "🚜", name: "Máy cày", question: "Xe có bánh sau rất to giúp bác nông dân cày xới đất ruộng?", answer: "Máy cày", device: "Lưỡi cày phía sau", func: "Xới tơi đất để trồng trọt" },
+                        { emoji: "⛵", name: "Thuyền buồm", question: "Loại thuyền di chuyển trên mặt nước nhờ sức gió thổi vào cánh buồm?", answer: "Thuyền buồm", device: "Cánh buồm lớn", func: "Đón gió đẩy thuyền lướt đi" },
+                        { emoji: "🚇", name: "Tàu điện ngầm", question: "Đoàn tàu chạy nhanh trong đường hầm dưới lòng đất ở các đô thị lớn?", answer: "Tàu điện ngầm", device: "Đường hầm ngầm", func: "Giúp tàu chạy không lo tắc đường" },
+                        { emoji: "🚚", name: "Xe tải", question: "Xe có thùng lớn phía sau dùng để chở hàng hóa nặng đi khắp nơi?", answer: "Xe tải", device: "Thùng xe tải", func: "Chứa và bảo vệ hàng hóa" },
+                        { emoji: "🛴", name: "Xe trượt Scooter", question: "Xe nhỏ có tay cầm, một chân đứng trên ván và một chân đẩy?", answer: "Xe trượt Scooter", device: "Phanh chân bánh sau", func: "Giảm tốc độ và dừng xe an toàn" },
+                        { emoji: "🚦", name: "Đèn tín hiệu giao thông", question: "Cột đèn có 3 màu Đỏ - Vàng - Xanh điều tiết xe cộ trên đường?", answer: "Đèn giao thông", device: "Đèn màu đỏ", func: "Báo hiệu tất cả xe phải dừng lại" }
+                    ]
+                },
+                {
+                    id: "math",
+                    name: "Toán học",
+                    icon: "🔢",
+                    items: [
+                        { emoji: "➕", name: "Phép cộng", question: "25 + 15 = ?", answer: "40", device: "Dấu cộng (+)", func: "Gộp hai số lại với nhau" },
+                        { emoji: "➖", name: "Phép trừ", question: "50 - 18 = ?", answer: "32", device: "Dấu trừ (-)", func: "Tìm phần còn lại khi bớt đi" },
+                        { emoji: "✖️", name: "Phép nhân", question: "7 × 8 = ?", answer: "56", device: "Dấu nhân (×)", func: "Tính tổng nhiều số hạng bằng nhau" },
+                        { emoji: "➗", name: "Phép chia", question: "63 : 9 = ?", answer: "7", device: "Dấu chia (:)", func: "Chia đều thành các phần bằng nhau" },
+                        { emoji: "🔺", name: "Hình tam giác", question: "Hình có 3 cạnh và 3 góc gọi là hình gì?", answer: "Hình tam giác", device: "Ê-ke hình tam giác", func: "Kiểm tra và vẽ góc vuông" },
+                        { emoji: "🟦", name: "Hình vuông", question: "Hình có 4 góc vuông và 4 cạnh dài bằng nhau?", answer: "Hình vuông", device: "Công thức cạnh × 4", func: "Tính chu vi hình vuông" },
+                        { emoji: "🟠", name: "Hình tròn", question: "Hình khép kín không có góc cạnh, lăn tròn được?", answer: "Hình tròn", device: "Compa vẽ hình", func: "Vẽ đường tròn chính xác" },
+                        { emoji: "📏", name: "Thước kẻ", question: "1 mét bằng bao nhiêu xăng-ti-mét (cm)?", answer: "100 cm", device: "Thước kẻ chia vạch", func: "Đo độ dài đoạn thẳng" },
+                        { emoji: "⏰", name: "Đồng hồ", question: "1 giờ có bao nhiêu phút?", answer: "60 phút", device: "Kim ngắn đồng hồ", func: "Chỉ số giờ hiện tại" },
+                        { emoji: "⚖️", name: "Cái cân", question: "1 ki-lô-gam (kg) bằng bao nhiêu gam (g)?", answer: "1000 g", device: "Cân đĩa thăng bằng", func: "So sánh khối lượng hai vật" },
+                        { emoji: "💯", name: "Số 100", question: "Số tròn chục lớn nhất có hai chữ số cộng thêm 10 bằng mấy?", answer: "100", device: "Số 100", func: "Số tự nhiên nhỏ nhất có 3 chữ số" },
+                        { emoji: "📐", name: "Góc vuông", question: "Góc vuông có số đo bằng bao nhiêu độ?", answer: "90 độ", device: "Thước đo góc", func: "Đo số đo của các góc" },
+                        { emoji: "½", name: "Một phần hai", question: "Chia cái bánh thành 2 phần bằng nhau, lấy 1 phần gọi là gì?", answer: "Một nửa (1/2)", device: "Tử số và Mẫu số", func: "Cấu tạo nên một phân số" },
+                        { emoji: "📅", name: "Lịch năm", question: "Một năm thường có bao nhiêu tháng?", answer: "12 tháng", device: "Tờ lịch treo tường", func: "Xem ngày, thứ và tháng trong năm" },
+                        { emoji: "🎲", name: "Hình lập phương", question: "Khối rubik hoặc viên xúc xắc có dạng hình khối gì?", answer: "Hình lập phương", device: "6 mặt hình vuông", func: "Tạo thành khối lập phương" },
+                        { emoji: "🔟", name: "Số chẵn", question: "Số nào chia hết cho 2: 15, 23 hay 48?", answer: "48", device: "Chữ số tận cùng 0,2,4,6,8", func: "Dấu hiệu nhận biết số chẵn" },
+                        { emoji: "💰", name: "Tiền Việt Nam", question: "Hai tờ 5.000 đồng gộp lại bằng bao nhiêu đồng?", answer: "10.000 đồng", device: "Bảng giá siêu thị", func: "Giúp tính tiền khi mua sắm" },
+                        { emoji: "🧮", name: "Bàn tính", question: "Tìm x biết: x + 12 = 30", answer: "x = 18", device: "Bàn tính gảy hạt", func: "Hỗ trợ tính nhẩm nhanh" }
+                    ]
+                },
+                {
+                    id: "informatics",
+                    name: "Tin học",
+                    icon: "💻",
+                    items: [
+                        { emoji: "🖥️", name: "Màn hình máy tính", question: "Bộ phận nào hiển thị hình ảnh và văn bản cho người dùng xem?", answer: "Màn hình", device: "Màn hình máy tính", func: "Hiển thị hình ảnh, giao diện" },
+                        { emoji: "⌨️", name: "Bàn phím", question: "Bộ phận nào có nhiều phím chữ và số để gõ văn bản?", answer: "Bàn phím", device: "Bàn phím (Keyboard)", func: "Nhập chữ, số và ký tự vào máy" },
+                        { emoji: "🖱️", name: "Chuột máy tính", question: "Thiết bị cầm tay giúp di chuyển con trỏ trên màn hình?", answer: "Chuột máy tính", device: "Chuột máy tính (Mouse)", func: "Điều khiển con trỏ và chọn đối tượng" },
+                        { emoji: "💻", name: "Máy tính xách tay", question: "Loại máy tính nhỏ gọn có pin sạc, dễ mang theo khi đi học?", answer: "Laptop", device: "Bàn di chuột Touchpad", func: "Thay thế chuột rời trên Laptop" },
+                        { emoji: "🖨️", name: "Máy in", question: "Thiết bị giúp in bài làm từ máy tính ra trang giấy?", answer: "Máy in", device: "Máy in (Printer)", func: "Đưa văn bản, hình ảnh ra giấy" },
+                        { emoji: "🔊", name: "Loa máy tính", question: "Thiết bị nào phát ra âm thanh, bài hát từ máy tính?", answer: "Loa máy tính", device: "Loa (Speaker)", func: "Phát âm thanh ra bên ngoài" },
+                        { emoji: "💾", name: "Thẻ nhớ / USB", question: "Thiết bị nhỏ gọn dùng để lưu trữ và sao chép dữ liệu mang đi?", answer: "Ổ đĩa USB", device: "Ổ đĩa flash USB", func: "Lưu trữ và chuyển dữ liệu di động" },
+                        { emoji: "🌐", name: "Mạng Internet", question: "Mạng lưới kết nối hàng triệu máy tính trên toàn thế giới?", answer: "Internet", device: "Trình duyệt Web", func: "Truy cập và xem các trang web" },
+                        { emoji: "📁", name: "Thư mục (Folder)", question: "Biểu tượng chiếc cặp màu vàng dùng để sắp xếp các tệp tin?", answer: "Thư mục", device: "Thư mục (Folder)", func: "Chứa và phân loại các tệp tin" },
+                        { emoji: "🔒", name: "Mật khẩu", question: "Dãy ký tự bí mật giúp bảo vệ tài khoản cá nhân của em?", answer: "Mật khẩu", device: "Mật khẩu mạnh", func: "Bảo vệ tài khoản khỏi người lạ" },
+                        { emoji: "📷", name: "Webcam", question: "Camera nhỏ gắn trên máy tính giúp gọi video học trực tuyến?", answer: "Webcam", device: "Webcam", func: "Thu hình ảnh trực tiếp đưa vào máy" },
+                        { emoji: "🎧", name: "Tai nghe", question: "Thiết bị đeo lên tai để nghe âm thanh riêng tư không làm ồn?", answer: "Tai nghe", device: "Tai nghe có Mic", func: "Vừa nghe vừa nói chuyện trực tuyến" },
+                        { emoji: "🤖", name: "Lập trình Scratch", question: "Phần mềm dùng các khối lệnh đầy màu sắc để tạo trò chơi?", answer: "Scratch", device: "Khối lệnh lập trình", func: "Điều khiển nhân vật hoạt động" },
+                        { emoji: "📧", name: "Thư điện tử (Email)", question: "Dịch vụ gửi và nhận thư nhanh chóng qua mạng Internet?", answer: "Thư điện tử", device: "Hộp thư điện tử", func: "Gửi tin nhắn và tệp đính kèm" },
+                        { emoji: "🔋", name: "Pin sạc", question: "Bộ phận cung cấp điện năng cho điện thoại và laptop hoạt động?", answer: "Pin sạc", device: "Bộ sạc nguồn", func: "Nạp lại năng lượng điện cho thiết bị" },
+                        { emoji: "📶", name: "Sóng Wi-Fi", question: "Công nghệ kết nối thiết bị với Internet không cần dây cáp?", answer: "Wi-Fi", device: "Bộ phát Wi-Fi (Router)", func: "Phát sóng mạng không dây trong phòng" },
+                        { emoji: "🗑️", name: "Thùng rác (Recycle Bin)", question: "Nơi tạm chứa các tệp tin vừa bị xóa trên máy tính?", answer: "Thùng rác", device: "Recycle Bin", func: "Khôi phục lại tệp lỡ tay xóa" },
+                        { emoji: "📱", name: "Máy tính bảng", question: "Thiết bị màn hình cảm ứng lớn hơn điện thoại, dùng ngón tay chạm?", answer: "Máy tính bảng", device: "Màn hình cảm ứng", func: "Nhận thao tác chạm vuốt trực tiếp" }
+                    ]
+                },
+                {
+                    id: "science",
+                    name: "Khoa học",
+                    icon: "🔬",
+                    items: [
+                        { emoji: "☀️", name: "Mặt Trời", question: "Ngôi sao khổng lồ cung cấp ánh sáng và nhiệt cho Trái Đất?", answer: "Mặt Trời", device: "Pin năng lượng mặt trời", func: "Biến ánh sáng thành điện năng" },
+                        { emoji: "🌍", name: "Trái Đất", question: "Hành tinh xanh nơi loài người và muôn loài đang sinh sống?", answer: "Trái Đất", device: "Quả địa cầu", func: "Mô phỏng hình dạng Trái Đất" },
+                        { emoji: "🌙", name: "Mặt Trăng", question: "Vệ tinh tự nhiên quay quanh Trái Đất và tỏa sáng vào ban đêm?", answer: "Mặt Trăng", device: "Kính thiên văn", func: "Quan sát các hành tinh và sao" },
+                        { emoji: "🌱", name: "Cây xanh", question: "Quá trình cây xanh dùng ánh sáng tạo ra khí Oxy gọi là gì?", answer: "Quang hợp", device: "Rễ cây", func: "Hút nước và muối khoáng từ đất" },
+                        { emoji: "💧", name: "Nước", question: "Nước sôi ở nhiệt độ bao nhiêu độ C?", answer: "100°C", device: "Nhiệt kế", func: "Đo nhiệt độ cơ thể hoặc môi trường" },
+                        { emoji: "🧲", name: "Nam châm", question: "Vật nào có khả năng hút các đồ vật làm bằng sắt?", answer: "Nam châm", device: "La bàn từ tính", func: "Xác định phương hướng Bắc - Nam" },
+                        { emoji: "🌈", name: "Cầu vồng", question: "Hiện tượng 7 sắc màu xuất hiện trên trời sau cơn mưa nắng?", answer: "Cầu vồng", device: "Lăng kính thủy tinh", func: "Tách ánh sáng trắng thành 7 màu" },
+                        { emoji: "🔬", name: "Kính hiển vi", question: "Dụng cụ giúp các nhà khoa học nhìn thấy vi khuẩn siêu nhỏ?", answer: "Kính hiển vi", device: "Kính hiển vi", func: "Phóng đại vật thể siêu nhỏ" },
+                        { emoji: "🌋", name: "Núi lửa", question: "Hiện tượng dòng dung nham nóng chảy phun trào từ lòng đất?", answer: "Núi lửa", device: "Địa chấn kế", func: "Theo dõi rung chấn của vỏ Trái Đất" },
+                        { emoji: "💨", name: "Không khí", question: "Chất khí nào trong không khí rất cần thiết cho sự hô hấp?", answer: "Khí Oxy", device: "Lá phổi con người", func: "Trao đổi khí Oxy và Cacbonic" },
+                        { emoji: "⚡", name: "Điện năng", question: "Vật liệu nào dẫn điện tốt: Đồng, Nhựa hay Gỗ khô?", answer: "Đồng", device: "Vỏ bọc nhựa dây điện", func: "Cách điện bảo vệ an toàn" },
+                        { emoji: "❄️", name: "Nước đá", question: "Nước chuyển từ thể lỏng sang thể rắn (đóng băng) ở mấy độ C?", answer: "0°C", device: "Ngăn đá tủ lạnh", func: "Làm lạnh sâu để bảo quản thực phẩm" },
+                        { emoji: "🦴", name: "Bộ xương", question: "Hệ cơ quan nào nâng đỡ cơ thể và bảo vệ tim, phổi?", answer: "Bộ xương", device: "Hộp sọ", func: "Bảo vệ bộ não bên trong" },
+                        { emoji: "❤️", name: "Trái tim", question: "Cơ quan nào đập liên tục để bơm máu đi nuôi khắp cơ thể?", answer: "Trái tim", device: "Ống nghe bác sĩ", func: "Nghe nhịp đập tim và tiếng phổi" },
+                        { emoji: "🌪️", name: "Gió", question: "Sự chuyển động của không khí từ nơi lạnh sang nơi nóng tạo ra gì?", answer: "Gió", device: "Tua-bin gió", func: "Dùng sức gió quay cánh quạt phát điện" },
+                        { emoji: "♻️", name: "Tái chế", question: "Việc biến chai nhựa, giấy cũ thành đồ dùng mới gọi là gì?", answer: "Tái chế", device: "Thùng rác phân loại", func: "Tách riêng rác tái chế và rác hữu cơ" },
+                        { emoji: "🦕", name: "Khủng long", question: "Loài bò sát khổng lồ từng thống trị Trái Đất hàng triệu năm trước?", answer: "Khủng long", device: "Hóa thạch cổ sinh", func: "Dấu vết sinh vật cổ đại lưu trong đá" },
+                        { emoji: "🔍", name: "Kính lúp", question: "Thấu kính hội tụ cầm tay giúp phóng to chữ nhỏ hoặc côn trùng?", answer: "Kính lúp", device: "Kính lúp", func: "Phóng to vật thể nhỏ khi quan sát" }
+                    ]
+                },
+                {
+                    id: "vietnamese",
+                    name: "Tiếng Việt",
+                    icon: "📖",
+                    items: [
+                        { emoji: "📚", name: "Từ đồng nghĩa", question: "Tìm từ đồng nghĩa với từ 'Siêng năng'?", answer: "Chăm chỉ", device: "Từ điển Tiếng Việt", func: "Tra cứu nghĩa và cách dùng từ" },
+                        { emoji: "⚖️", name: "Từ trái nghĩa", question: "Tìm từ trái nghĩa với từ 'Dũng cảm'?", answer: "Nhút nhát", device: "Cặp từ trái nghĩa", func: "Tạo sự tương phản nổi bật ý" },
+                        { emoji: "❓", name: "Dấu chấm hỏi", question: "Cuối câu hỏi ta thường đặt dấu câu gì?", answer: "Dấu chấm hỏi (?)", device: "Dấu chấm hỏi (?)", func: "Kết thúc một câu nghi vấn" },
+                        { emoji: "❗", name: "Dấu chấm than", question: "Dấu câu nào dùng để bộc lộ cảm xúc ngạc nhiên, vui mừng?", answer: "Dấu chấm than (!)", device: "Dấu chấm than (!)", func: "Kết thúc câu cảm hoặc câu khiến" },
+                        { emoji: "🐢", name: "Thành ngữ", question: "Điền từ còn thiếu: 'Chậm như ...'?", answer: "Chậm như rùa", device: "Thành ngữ dân gian", func: "Ví von sinh động trong lời nói" },
+                        { emoji: "🐜", name: "Tục ngữ", question: "Điền tiếp câu tục ngữ: 'Kiến tha lâu cũng ...'?", answer: "Đầy tổ", device: "Tục ngữ Việt Nam", func: "Đúc kết kinh nghiệm sống quý báu" },
+                        { emoji: "🎋", name: "Truyện cổ tích", question: "Chú bé nào nhổ tre ngà đánh đuổi giặc Ân?", answer: "Thánh Gióng", device: "Truyện truyền thuyết", func: "Kể về anh hùng lịch sử dân tộc" },
+                        { emoji: "🍉", name: "Sự tích", question: "Nhân vật nào tìm ra giống dưa hấu đỏ ngoài đảo hoang?", answer: "Mai An Tiêm", device: "Sự tích Dưa hấu", func: "Ca ngợi tinh thần tự lực lao động" },
+                        { emoji: "🌸", name: "Từ láy", question: "Từ nào là từ láy: 'Lung linh', 'Bàn ghế' hay 'Sách vở'?", answer: "Lung linh", device: "Từ láy tượng hình", func: "Gợi tả hình ảnh đẹp đẽ sinh động" },
+                        { emoji: "✍️", name: "Tập làm văn", question: "Phần mở đầu của một bài văn được gọi là gì?", answer: "Mở bài", device: "Dàn ý bài văn", func: "Sắp xếp các ý chính theo trình tự" },
+                        { emoji: "🎭", name: "Biện pháp nhân hóa", question: "Gọi 'Chị Ong Nâu', 'Bác Gấu Đen' là biện pháp nghệ thuật gì?", answer: "Nhân hóa", device: "Biện pháp nhân hóa", func: "Làm loài vật trở nên gần gũi như người" },
+                        { emoji: "🌞", name: "Biện pháp so sánh", question: "'Mặt trời đỏ rực như hòn lửa' sử dụng biện pháp gì?", answer: "So sánh", device: "Từ so sánh 'như'", func: "Nối hai sự vật có nét tương đồng" },
+                        { emoji: "🏃", name: "Động từ", question: "Từ 'chạy, nhảy, học bài' thuộc loại từ nào?", answer: "Động từ", device: "Động từ chỉ hoạt động", func: "Nêu hoạt động của người và vật" },
+                        { emoji: "🎨", name: "Tính từ", question: "Từ 'xinh đẹp, cao lớn, thông minh' thuộc loại từ nào?", answer: "Tính từ", device: "Tính từ miêu tả", func: "Nêu đặc điểm, tính chất sự vật" },
+                        { emoji: "🏡", name: "Danh từ", question: "Từ 'ngôi nhà, quyển sách, cô giáo' thuộc loại từ nào?", answer: "Danh từ", device: "Danh từ chung", func: "Gọi tên các sự vật quanh ta" },
+                        { emoji: "🗣️", name: "Chính tả", question: "Điền s hay x: '...inh đẹp'?", answer: "Xinh đẹp", device: "Sổ tay chính tả", func: "Ghi nhớ các từ dễ viết nhầm" },
+                        { emoji: "📜", name: "Thơ lục bát", question: "Thể thơ truyền thống có một câu 6 chữ và một câu 8 chữ?", answer: "Thơ lục bát", device: "Vần điệu thơ ca", func: "Tạo nhịp điệu êm ái dễ thuộc" },
+                        { emoji: "🤝", name: "Ca dao", question: "Điền tiếp: 'Bầu ơi thương lấy ... cùng'?", answer: "Bí", device: "Ca dao yêu thương", func: "Khuyên nhủ mọi người đoàn kết" }
+                    ]
+                },
+                {
+                    id: "english",
+                    name: "Tiếng Anh",
+                    icon: "🔤",
+                    items: [
+                        { emoji: "🏫", name: "School", question: "What is 'Trường học' in English?", answer: "School", device: "School Bag", func: "Đựng sách vở đến trường" },
+                        { emoji: "👩‍🏫", name: "Teacher", question: "Who teaches students in the classroom?", answer: "Teacher", device: "Whiteboard", func: "Bảng trắng để viết bài giảng" },
+                        { emoji: "📚", name: "Library", question: "Where do you go to read many books quietly?", answer: "Library", device: "Bookshelf", func: "Kệ sắp xếp sách gọn gàng" },
+                        { emoji: "🐘", name: "Elephant", question: "Which big animal has a long trunk?", answer: "Elephant", device: "Dictionary", func: "Tra cứu nghĩa từ vựng tiếng Anh" },
+                        { emoji: "🌈", name: "Rainbow", question: "What has seven colors in the sky after rain?", answer: "Rainbow", device: "Umbrella", func: "Che mưa và che nắng" },
+                        { emoji: "☀️", name: "Sunny", question: "How is the weather when the sun shines brightly?", answer: "Sunny", device: "Sunglasses", func: "Bảo vệ mắt dưới trời nắng" },
+                        { emoji: "🎂", name: "Birthday", question: "What special day do we eat cake with candles?", answer: "Birthday", device: "Greeting Card", func: "Thiệp viết lời chúc mừng" },
+                        { emoji: "🍎", name: "Apple", question: "What fruit is red or green and starts with letter A?", answer: "Apple", device: "Lunch Box", func: "Hộp đựng bữa trưa mang đi học" },
+                        { emoji: "⏰", name: "Clock", question: "What tells us the time on the wall?", answer: "Clock", device: "Alarm Clock", func: "Báo thức dậy đúng giờ mỗi sáng" },
+                        { emoji: "🚲", name: "Bicycle", question: "What vehicle has two wheels and pedals?", answer: "Bicycle", device: "Helmet", func: "Mũ bảo hiểm bảo vệ an toàn" },
+                        { emoji: "✏️", name: "Pencil", question: "What do you use to write and erase easily?", answer: "Pencil", device: "Eraser (Rubber)", func: "Tẩy sạch nét bút chì viết sai" },
+                        { emoji: "🐶", name: "Puppy", question: "What do we call a baby dog in English?", answer: "Puppy", device: "Pet Bowl", func: "Bát đựng thức ăn cho thú cưng" },
+                        { emoji: "🌊", name: "Ocean", question: "What is a very large body of salt water?", answer: "Ocean", device: "Submarine", func: "Tàu ngầm lặn khám phá đại dương" },
+                        { emoji: "🎸", name: "Guitar", question: "What musical instrument has six strings?", answer: "Guitar", device: "Headphones", func: "Nghe nhạc và luyện nghe tiếng Anh" },
+                        { emoji: "🦋", name: "Butterfly", question: "What colorful insect flies from flower to flower?", answer: "Butterfly", device: "Camera", func: "Chụp ảnh lưu giữ khoảnh khắc đẹp" },
+                        { emoji: "🍕", name: "Pizza", question: "What round Italian food has cheese and tomatoes?", answer: "Pizza", device: "Fork and Knife", func: "Dụng cụ dùng để ăn món Âu" },
+                        { emoji: "👨‍👩‍👧‍👦", name: "Family", question: "Father, mother, brother, and sister make a...?", answer: "Family", device: "Photo Album", func: "Lưu giữ ảnh kỷ niệm gia đình" },
+                        { emoji: "⭐", name: "Star", question: "What shines brightly in the dark night sky?", answer: "Star", device: "Telescope", func: "Kính ngắm các ngôi sao trên trời" }
+                    ]
+                }
+            ],
+
+            modes: [
+                {
+                    id: "A",
+                    tag: "Chế độ A",
+                    title: "Tìm hai hình giống nhau",
+                    desc: "Lật 2 thẻ có biểu tượng giống hệt nhau."
+                },
+                {
+                    id: "B",
+                    tag: "Chế độ B",
+                    title: "Ghép hình ảnh với tên gọi",
+                    desc: "Nối thẻ hình minh họa với thẻ từ ngữ tương ứng."
+                },
+                {
+                    id: "C",
+                    tag: "Chế độ C",
+                    title: "Ghép câu hỏi với đáp án",
+                    desc: "Tìm câu trả lời chính xác cho câu đố / phép tính."
+                },
+                {
+                    id: "D",
+                    tag: "Chế độ D",
+                    title: "Ghép thiết bị với chức năng",
+                    desc: "Kết nối công cụ / bộ phận với công dụng đúng."
+                },
+                {
+                    id: "E",
+                    tag: "Chế độ E",
+                    title: "Ghi nhớ chuỗi biểu tượng",
+                    desc: "Ghi nhớ thứ tự chuỗi mẫu và lật thẻ đúng trình tự!"
+                }
+            ],
+
+            levels: [
+                { id: "easy",   name: "Dễ",         pairs: 4,  countdown: 60,  multiplier: 1.0, seqLen: 3 },
+                { id: "medium", name: "Trung bình", pairs: 8,  countdown: 110, multiplier: 1.5, seqLen: 4 },
+                { id: "hard",   name: "Khó",        pairs: 12, countdown: 160, multiplier: 2.0, seqLen: 5 },
+                { id: "expert", name: "Siêu khó",   pairs: 18, countdown: 240, multiplier: 2.5, seqLen: 6 }
+            ]
+        };
+
+        /**
+         * ============================================================================
+         * PHẦN 2: HỆ THỐNG ÂM THANH TỔNG HỢP WEB AUDIO API (KHÔNG CẦN FILE NGOÀI)
+         * ============================================================================
+         */
+        class SoundManager {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === "suspended") {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                if (this.enabled) {
+                    this.init();
+                    this.playTone(523.25, 0.08, "sine", 0.15);
+                }
+                return this.enabled;
+            }
+
+            playTone(freq, duration, type = "sine", volume = 0.2, delay = 0) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            }
+
+            // Âm thanh lật thẻ nhẹ nhàng
+            playFlip() {
+                this.playTone(380, 0.09, "triangle", 0.15, 0);
+                this.playTone(540, 0.08, "sine", 0.1, 0.03);
+            }
+
+            // Âm thanh ghép đúng cặp (và nâng cao độ theo chuỗi combo)
+            playMatch(combo = 1) {
+                const boost = Math.min(combo - 1, 6) * 35;
+                this.playTone(523.25 + boost, 0.14, "sine", 0.22, 0);
+                this.playTone(659.25 + boost, 0.14, "sine", 0.22, 0.09);
+                this.playTone(783.99 + boost, 0.22, "triangle", 0.24, 0.18);
+            }
+
+            // Âm thanh ghép sai nhẹ nhàng không gây giật mình
+            playWrong() {
+                this.playTone(250, 0.16, "sawtooth", 0.12, 0);
+                this.playTone(195, 0.22, "sawtooth", 0.12, 0.12);
+            }
+
+            // Âm thanh chiến thắng hoành tráng
+            playWin() {
+                const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+                const times = [0, 0.11, 0.22, 0.34, 0.50, 0.64];
+                const durs  = [0.12, 0.12, 0.12, 0.16, 0.14, 0.45];
+                notes.forEach((n, idx) => {
+                    this.playTone(n, durs[idx], "triangle", 0.25, times[idx]);
+                });
+            }
+
+            // Âm thanh hết giờ
+            playTimeout() {
+                this.playTone(330, 0.2, "triangle", 0.2, 0);
+                this.playTone(293.66, 0.2, "triangle", 0.2, 0.2);
+                this.playTone(261.63, 0.4, "triangle", 0.2, 0.4);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * PHẦN 3: BỘ QUẢN LÝ TRẠNG THÁI & LOGIC TRÒ CHƠI (MEMORY MATCH ENGINE)
+         * ============================================================================
+         */
+        class MemoryMatchGame {
+            constructor() {
+                this.sound = new SoundManager();
+
+                // Cấu hình người dùng chọn
+                this.config = {
+                    topicId: GAME_DATA.topics[0].id,
+                    modeId: "A",
+                    levelId: "easy",
+                    timeMode: "unlimited", // "unlimited" | "countdown"
+                    quickPeek: false
+                };
+
+                // Trạng thái ván chơi hiện tại
+                this.state = {
+                    cards: [],
+                    flippedIndices: [],
+                    matchedPairIds: new Set(),
+                    isLocked: false,
+                    isPaused: false,
+                    isPeeking: false,
+                    score: 0,
+                    combo: 0,
+                    flips: 0,
+                    mistakes: 0,
+                    matchedCount: 0,
+                    totalPairs: 4,
+                    elapsedSeconds: 0,
+                    remainingSeconds: 60,
+                    timerInterval: null,
+                    peekTimeout: null,
+                    flipBackTimeout: null,
+                    // Dành riêng cho Chế độ E (Ghi nhớ chuỗi biểu tượng)
+                    sequenceTarget: [], // Mảng các pairId theo thứ tự phải tìm
+                    sequenceStep: 0     // Bước hiện tại trong chuỗi
+                };
+
+                this.STORAGE_KEY = "memory_match_edu_highscores_v1";
+                this.highScores = this.loadHighScores();
+
+                this.cacheDOM();
+                this.renderSetupUI();
+                this.bindEvents();
+                this.updateHighScoreDisplay();
+            }
+
+            cacheDOM() {
+                // Screens
+                this.screens = {
+                    start: document.getElementById("screen-start"),
+                    game: document.getElementById("screen-game"),
+                    result: document.getElementById("screen-result")
+                };
+
+                // Header
+                this.elGlobalHighScore = document.getElementById("global-high-score");
+                this.btnSound = document.getElementById("btn-sound");
+                this.btnFullscreen = document.getElementById("btn-fullscreen");
+
+                // Setup containers
+                this.elTopicSelector = document.getElementById("topic-selector");
+                this.elModeSelector = document.getElementById("mode-selector");
+                this.elLevelSelector = document.getElementById("level-selector");
+                this.elTimeModeControl = document.getElementById("time-mode-control");
+                this.elTimeModeDesc = document.getElementById("time-mode-desc");
+                this.elToggleQuickPeek = document.getElementById("toggle-quick-peek");
+                this.btnStartGame = document.getElementById("btn-start-game");
+
+                // HUD & Gameplay
+                this.elTimerPill = document.getElementById("timer-pill");
+                this.elTimerLabel = document.getElementById("timer-label");
+                this.elHudTime = document.getElementById("hud-time");
+                this.elHudScore = document.getElementById("hud-score");
+                this.elHudMatched = document.getElementById("hud-matched");
+                this.elHudTotal = document.getElementById("hud-total");
+                this.elHudFlips = document.getElementById("hud-flips");
+                this.elHudMistakes = document.getElementById("hud-mistakes");
+                this.elHudCombo = document.getElementById("hud-combo");
+                this.elModeInstruction = document.getElementById("mode-instruction");
+                this.elSequenceTracker = document.getElementById("sequence-tracker");
+                this.elCardGrid = document.getElementById("card-grid");
+                this.elPauseOverlay = document.getElementById("pause-overlay");
+
+                // HUD Buttons
+                this.btnPause = document.getElementById("btn-pause");
+                this.btnResume = document.getElementById("btn-resume");
+                this.btnRestartQuick = document.getElementById("btn-restart-quick");
+                this.btnBackMenu = document.getElementById("btn-back-menu");
+
+                // Result Screen
+                this.elResultIcon = document.getElementById("result-icon");
+                this.elResultTitle = document.getElementById("result-title");
+                this.elResultSubtitle = document.getElementById("result-subtitle");
+                this.elNewRecordBanner = document.getElementById("new-record-banner");
+                this.elResScore = document.getElementById("res-score");
+                this.elResHighScore = document.getElementById("res-highscore");
+                this.elResTime = document.getElementById("res-time");
+                this.elResFlips = document.getElementById("res-flips");
+                this.elResMistakes = document.getElementById("res-mistakes");
+                this.elResBonus = document.getElementById("res-bonus");
+                this.btnPlayAgain = document.getElementById("btn-play-again");
+                this.btnChooseTopic = document.getElementById("btn-choose-topic");
+            }
+
+            /* ------------------------------------------------------------------------
+               LƯU TRỮ ĐIỂM CAO NHẤT BẰNG LOCALSTORAGE
+               ------------------------------------------------------------------------ */
+            loadHighScores() {
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : { globalMax: 0, byConfig: {} };
+                } catch (e) {
+                    return { globalMax: 0, byConfig: {} };
+                }
+            }
+
+            saveHighScore(score) {
+                const key = `${this.config.topicId}_${this.config.modeId}_${this.config.levelId}`;
+                const prevConfigBest = this.highScores.byConfig[key] || 0;
+                const isNewRecord = score > prevConfigBest && score > 0;
+
+                if (score > prevConfigBest) {
+                    this.highScores.byConfig[key] = score;
+                }
+                if (score > (this.highScores.globalMax || 0)) {
+                    this.highScores.globalMax = score;
+                }
+
+                try {
+                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.highScores));
+                } catch (e) {
+                    // Bỏ qua nếu trình duyệt chặn storage
+                }
+
+                this.updateHighScoreDisplay();
+                return {
+                    isNewRecord,
+                    configBest: this.highScores.byConfig[key] || 0
+                };
+            }
+
+            updateHighScoreDisplay() {
+                const key = `${this.config.topicId}_${this.config.modeId}_${this.config.levelId}`;
+                const currentBest = this.highScores.byConfig[key] || this.highScores.globalMax || 0;
+                this.elGlobalHighScore.textContent = currentBest.toLocaleString("vi-VN");
+            }
+
+            /* ------------------------------------------------------------------------
+               HIỂN THỊ GIAO DIỆN MÀN HÌNH BẮT ĐẦU
+               ------------------------------------------------------------------------ */
+            renderSetupUI() {
+                // Render 8 chủ đề
+                this.elTopicSelector.innerHTML = GAME_DATA.topics.map(t => `
+                    <div class="choice-card ${t.id === this.config.topicId ? "selected" : ""}" data-topic="${t.id}" role="button" tabindex="0">
+                        <span class="topic-icon">${t.icon}</span>
+                        <span class="topic-name">${t.name}</span>
+                    </div>
+                `).join("");
+
+                // Render 5 chế độ chơi
+                this.elModeSelector.innerHTML = GAME_DATA.modes.map(m => `
+                    <div class="choice-card mode-card ${m.id === this.config.modeId ? "selected" : ""}" data-mode="${m.id}" role="button" tabindex="0">
+                        <span class="mode-tag">${m.tag}</span>
+                        <div class="mode-title">${m.title}</div>
+                        <div class="mode-desc">${m.desc}</div>
+                    </div>
+                `).join("");
+
+                // Render 4 cấp độ
+                this.elLevelSelector.innerHTML = GAME_DATA.levels.map(l => `
+                    <div class="choice-card level-card ${l.id === this.config.levelId ? "selected" : ""}" data-level="${l.id}" role="button" tabindex="0">
+                        <span class="level-name">${l.name}</span>
+                        <span class="level-pairs">${l.pairs} cặp (${l.pairs * 2} thẻ)</span>
+                    </div>
+                `).join("");
+            }
+
+            bindEvents() {
+                // Chọn chủ đề
+                this.elTopicSelector.addEventListener("click", (e) => {
+                    const card = e.target.closest("[data-topic]");
+                    if (!card) return;
+                    this.config.topicId = card.dataset.topic;
+                    this.renderSetupUI();
+                    this.updateHighScoreDisplay();
+                    this.sound.playTone(440, 0.06, "sine", 0.12);
+                });
+
+                // Chọn chế độ
+                this.elModeSelector.addEventListener("click", (e) => {
+                    const card = e.target.closest("[data-mode]");
+                    if (!card) return;
+                    this.config.modeId = card.dataset.mode;
+                    this.renderSetupUI();
+                    this.updateHighScoreDisplay();
+                    this.sound.playTone(480, 0.06, "sine", 0.12);
+                });
+
+                // Chọn cấp độ
+                this.elLevelSelector.addEventListener("click", (e) => {
+                    const card = e.target.closest("[data-level]");
+                    if (!card) return;
+                    this.config.levelId = card.dataset.level;
+                    this.renderSetupUI();
+                    this.updateHighScoreDisplay();
+                    this.sound.playTone(520, 0.06, "sine", 0.12);
+                });
+
+                // Chế độ thời gian
+                this.elTimeModeControl.addEventListener("click", (e) => {
+                    const btn = e.target.closest("[data-timemode]");
+                    if (!btn) return;
+                    this.config.timeMode = btn.dataset.timemode;
+                    this.elTimeModeControl.querySelectorAll(".seg-btn").forEach(b => {
+                        b.classList.toggle("active", b === btn);
+                    });
+                    this.elTimeModeDesc.textContent = this.config.timeMode === "unlimited"
+                        ? "Đếm xuôi tự do, không áp lực"
+                        : "Đếm ngược kịch tính theo cấp độ";
+                    this.sound.playTone(500, 0.06, "sine", 0.12);
+                });
+
+                // Ghi nhớ nhanh
+                this.elToggleQuickPeek.addEventListener("change", (e) => {
+                    this.config.quickPeek = e.target.checked;
+                    this.sound.playTone(550, 0.06, "sine", 0.12);
+                });
+
+                // Nút Bắt đầu
+                this.btnStartGame.addEventListener("click", () => {
+                    this.sound.init();
+                    this.startNewGame();
+                });
+
+                // Nút Âm thanh
+                this.btnSound.addEventListener("click", () => {
+                    const isOn = this.sound.toggle();
+                    this.btnSound.textContent = isOn ? "🔊" : "🔇";
+                    this.btnSound.classList.toggle("active-state", isOn);
+                    this.btnSound.classList.toggle("muted", !isOn);
+                });
+
+                // Nút Toàn màn hình
+                this.btnFullscreen.addEventListener("click", () => {
+                    this.toggleFullscreen();
+                });
+
+                // Nút Tạm dừng / Tiếp tục
+                this.btnPause.addEventListener("click", () => this.togglePause(true));
+                this.btnResume.addEventListener("click", () => this.togglePause(false));
+
+                // Nút Chơi lại nhanh & Về Menu
+                this.btnRestartQuick.addEventListener("click", () => this.startNewGame());
+                this.btnBackMenu.addEventListener("click", () => this.returnToMenu());
+
+                // Màn hình kết quả
+                this.btnPlayAgain.addEventListener("click", () => this.startNewGame());
+                this.btnChooseTopic.addEventListener("click", () => this.returnToMenu());
+            }
+
+            toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+
+            switchScreen(screenName) {
+                Object.values(this.screens).forEach(s => s.classList.remove("active"));
+                this.screens[screenName].classList.add("active");
+            }
+
+            /* ------------------------------------------------------------------------
+               THUẬT TOÁN XÁO TRỘN NGẪU NHIÊN FISHER-YATES
+               ------------------------------------------------------------------------ */
+            shuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            /* ------------------------------------------------------------------------
+               KHỞI TẠO VÁN CHƠI MỚI & TẠO BỘ THẺ THEO CHẾ ĐỘ A, B, C, D, E
+               ------------------------------------------------------------------------ */
+            startNewGame() {
+                this.clearAllTimers();
+                stopConfetti();
+
+                const topic = GAME_DATA.topics.find(t => t.id === this.config.topicId) || GAME_DATA.topics[0];
+                const level = GAME_DATA.levels.find(l => l.id === this.config.levelId) || GAME_DATA.levels[0];
+
+                // Lấy ngẫu nhiên N mục dữ liệu không trùng lặp từ chủ đề
+                const selectedItems = this.shuffleArray(topic.items).slice(0, level.pairs);
+
+                // Reset trạng thái ván chơi
+                this.state = {
+                    cards: [],
+                    flippedIndices: [],
+                    matchedPairIds: new Set(),
+                    isLocked: false,
+                    isPaused: false,
+                    isPeeking: false,
+                    score: 0,
+                    combo: 0,
+                    flips: 0,
+                    mistakes: 0,
+                    matchedCount: 0,
+                    totalPairs: level.pairs,
+                    elapsedSeconds: 0,
+                    remainingSeconds: level.countdown,
+                    timerInterval: null,
+                    peekTimeout: null,
+                    flipBackTimeout: null,
+                    sequenceTarget: [],
+                    sequenceStep: 0
+                };
+
+                // Xây dựng danh sách 2 * N thẻ bài theo Chế độ chơi
+                const deck = [];
+                selectedItems.forEach((item, index) => {
+                    const pairId = `pair_${index}`;
+
+                    if (this.config.modeId === "A" || this.config.modeId === "E") {
+                        // Chế độ A & E: Hai thẻ hình ảnh giống nhau
+                        deck.push({
+                            pairId,
+                            emoji: item.emoji,
+                            subEmoji: "",
+                            text: "",
+                            badge: "",
+                            badgeClass: "",
+                            isLargeWord: false
+                        });
+                        deck.push({
+                            pairId,
+                            emoji: item.emoji,
+                            subEmoji: "",
+                            text: "",
+                            badge: "",
+                            badgeClass: "",
+                            isLargeWord: false
+                        });
+                    } else if (this.config.modeId === "B") {
+                        // Chế độ B: 1 thẻ hình ảnh lớn - 1 thẻ tên gọi
+                        deck.push({
+                            pairId,
+                            emoji: item.emoji,
+                            subEmoji: "",
+                            text: "",
+                            badge: "Hình ảnh",
+                            badgeClass: "pill-img",
+                            isLargeWord: false
+                        });
+                        deck.push({
+                            pairId,
+                            emoji: "",
+                            subEmoji: "",
+                            text: item.name,
+                            badge: "Tên gọi",
+                            badgeClass: "pill-text",
+                            isLargeWord: true
+                        });
+                    } else if (this.config.modeId === "C") {
+                        // Chế độ C: 1 thẻ câu hỏi - 1 thẻ đáp án
+                        deck.push({
+                            pairId,
+                            emoji: "",
+                            subEmoji: "❓",
+                            text: item.question,
+                            badge: "Câu hỏi",
+                            badgeClass: "pill-q",
+                            isLargeWord: false
+                        });
+                        deck.push({
+                            pairId,
+                            emoji: "",
+                            subEmoji: item.emoji,
+                            text: item.answer,
+                            badge: "Đáp án",
+                            badgeClass: "pill-a",
+                            isLargeWord: true
+                        });
+                    } else if (this.config.modeId === "D") {
+                        // Chế độ D: 1 thẻ thiết bị/bộ phận - 1 thẻ chức năng
+                        deck.push({
+                            pairId,
+                            emoji: "",
+                            subEmoji: item.emoji,
+                            text: item.device,
+                            badge: "Thiết bị",
+                            badgeClass: "pill-dev",
+                            isLargeWord: true
+                        });
+                        deck.push({
+                            pairId,
+                            emoji: "",
+                            subEmoji: "⚙️",
+                            text: item.func,
+                            badge: "Chức năng",
+                            badgeClass: "pill-fn",
+                            isLargeWord: false
+                        });
+                    }
+                });
+
+                // Xáo trộn toàn bộ bộ thẻ
+                this.state.cards = this.shuffleArray(deck);
+
+                // Nếu là Chế độ E: Tạo chuỗi biểu tượng cần ghi nhớ theo thứ tự
+                if (this.config.modeId === "E") {
+                    const seqItems = this.shuffleArray(
+                        selectedItems.map((it, idx) => ({ pairId: `pair_${idx}`, emoji: it.emoji }))
+                    ).slice(0, level.seqLen);
+                    this.state.sequenceTarget = seqItems;
+                    this.state.sequenceStep = 0;
+                }
+
+                // Cập nhật giao diện
+                this.elPauseOverlay.classList.remove("active");
+                this.elTimerPill.classList.remove("timer-warning");
+                this.updateHUD();
+                this.setupModeBanner();
+                this.renderBoard();
+                this.switchScreen("game");
+
+                // Xử lý Ghi nhớ nhanh (Quick Peek) hoặc Chế độ E xem chuỗi mẫu
+                if (this.config.modeId === "E") {
+                    this.runModeESequencePreview();
+                } else if (this.config.quickPeek) {
+                    this.runQuickPeek(3500);
+                } else {
+                    this.startTimer();
+                }
+            }
+
+            /* ------------------------------------------------------------------------
+               HIỂN THỊ THANH HƯỚNG DẪN CHẾ ĐỘ & LOGIC CHẾ ĐỘ E
+               ------------------------------------------------------------------------ */
+            setupModeBanner() {
+                this.elSequenceTracker.innerHTML = "";
+
+                if (this.config.modeId === "E") {
+                    this.elModeInstruction.innerHTML = `🧠 <strong>Chế độ E:</strong> Ghi nhớ chuỗi bên phải và tìm đúng cặp theo thứ tự từ 1 → ${this.state.sequenceTarget.length}!`;
+                    this.renderSequenceTracker(true);
+                } else {
+                    const modeObj = GAME_DATA.modes.find(m => m.id === this.config.modeId);
+                    const topicObj = GAME_DATA.topics.find(t => t.id === this.config.topicId);
+                    this.elModeInstruction.innerHTML = `${topicObj.icon} <strong>${topicObj.name}</strong> • ${modeObj.tag}: ${modeObj.desc}`;
+                }
+            }
+
+            renderSequenceTracker(showSymbols = false) {
+                if (this.config.modeId !== "E") return;
+
+                this.elSequenceTracker.innerHTML = this.state.sequenceTarget.map((item, idx) => {
+                    const isCompleted = idx < this.state.sequenceStep;
+                    const isCurrent = idx === this.state.sequenceStep && !showSymbols;
+                    const displayChar = (showSymbols || isCompleted) ? item.emoji : "?";
+
+                    let cls = "seq-slot";
+                    if (showSymbols) cls += " revealed";
+                    if (isCompleted) cls += " completed";
+                    if (isCurrent) cls += " current-target";
+
+                    return `
+                        <div class="${cls}" title="Bước ${idx + 1}">
+                            <span class="seq-num">${idx + 1}</span>
+                            <span>${displayChar}</span>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            // Chế độ E: Cho học sinh xem chuỗi biểu tượng mẫu trong 4 giây trước khi ẩn chuỗi
+            runModeESequencePreview() {
+                this.state.isLocked = true;
+                this.elModeInstruction.innerHTML = `👀 <strong>Hãy ghi nhớ thứ tự chuỗi biểu tượng trong 4 giây...</strong>`;
+                this.renderSequenceTracker(true);
+
+                // Nếu bật thêm Ghi nhớ nhanh thì mở luôn cả bàn thẻ
+                if (this.config.quickPeek) {
+                    document.querySelectorAll(".memory-card").forEach(el => el.classList.add("flipped"));
+                }
+
+                this.state.peekTimeout = setTimeout(() => {
+                    if (this.config.quickPeek) {
+                        document.querySelectorAll(".memory-card").forEach(el => el.classList.remove("flipped"));
+                    }
+                    this.renderSequenceTracker(false);
+                    const targetNum = this.state.sequenceStep + 1;
+                    this.elModeInstruction.innerHTML = `🎯 Hãy tìm cặp thẻ cho <strong>vị trí số ${targetNum}</strong> trong chuỗi!`;
+                    this.state.isLocked = false;
+                    this.startTimer();
+                }, 4000);
+            }
+
+            // Tính năng Ghi nhớ nhanh: Mở toàn bộ mặt thẻ trong 3.5 giây rồi úp lại
+            runQuickPeek(durationMs = 3500) {
+                this.state.isLocked = true;
+                this.state.isPeeking = true;
+                const oldText = this.elModeInstruction.innerHTML;
+                this.elModeInstruction.innerHTML = `👀 <strong>Ghi nhớ nhanh!</strong> Quan sát vị trí các thẻ trong 3.5 giây...`;
+
+                const cardEls = document.querySelectorAll(".memory-card");
+                cardEls.forEach(el => el.classList.add("flipped"));
+
+                this.state.peekTimeout = setTimeout(() => {
+                    cardEls.forEach(el => el.classList.remove("flipped"));
+                    this.state.isLocked = false;
+                    this.state.isPeeking = false;
+                    this.elModeInstruction.innerHTML = oldText;
+                    this.startTimer();
+                }, durationMs);
+            }
+
+            /* ------------------------------------------------------------------------
+               DỰNG BÀN THẺ BÀI (CARD GRID)
+               ------------------------------------------------------------------------ */
+            renderBoard() {
+                const totalCards = this.state.cards.length;
+                this.elCardGrid.className = `card-grid grid-${totalCards}`;
+
+                this.elCardGrid.innerHTML = this.state.cards.map((card, index) => {
+                    const extraCardClass = totalCards === 36 ? "grid-36-card" : "";
+                    return `
+                        <div class="memory-card ${extraCardClass}" data-index="${index}" role="button" tabindex="0" aria-label="Thẻ số ${index + 1}">
+                            <div class="card-face card-back">
+                                <span class="card-back-icon">⭐</span>
+                                <span class="card-back-num">${index + 1}</span>
+                            </div>
+                            <div class="card-face card-front">
+                                ${card.badge ? `<span class="card-type-pill ${card.badgeClass}">${card.badge}</span>` : ""}
+                                <span class="matched-check">✓</span>
+                                ${card.emoji ? `<div class="card-emoji">${card.emoji}</div>` : ""}
+                                ${card.subEmoji ? `<div class="card-sub-emoji">${card.subEmoji}</div>` : ""}
+                                ${card.text ? `<div class="card-text ${card.isLargeWord ? "large-word" : ""}">${card.text}</div>` : ""}
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                // Gắn sự kiện click trực tiếp cho từng thẻ
+                this.elCardGrid.querySelectorAll(".memory-card").forEach(cardEl => {
+                    cardEl.addEventListener("click", () => {
+                        const idx = Number(cardEl.dataset.index);
+                        this.handleCardClick(idx);
+                    });
+                });
+            }
+
+            /* ------------------------------------------------------------------------
+               CƠ CHẾ LẬT THẺ & KIỂM TRA GHÉP CẶP CHẶT CHẼ
+               ------------------------------------------------------------------------ */
+            handleCardClick(index) {
+                // Chặn click khi đang khóa bảng, đang tạm dừng, hoặc đang xem trước
+                if (this.state.isLocked || this.state.isPaused || this.state.isPeeking) return;
+
+                const cardData = this.state.cards[index];
+                if (!cardData) return;
+
+                // Không cho phép lật lại thẻ đã ghép đúng hoặc thẻ đang mở ở lượt hiện tại
+                if (this.state.matchedPairIds.has(cardData.pairId)) return;
+                if (this.state.flippedIndices.includes(index)) return;
+
+                // Không bao giờ cho lật quá 2 thẻ
+                if (this.state.flippedIndices.length >= 2) return;
+
+                // Lật thẻ
+                const cardEl = this.elCardGrid.querySelector(`.memory-card[data-index="${index}"]`);
+                cardEl.classList.add("flipped");
+                this.state.flippedIndices.push(index);
+                this.sound.playFlip();
+
+                // Nếu mới lật thẻ thứ nhất thì chờ thẻ thứ hai
+                if (this.state.flippedIndices.length < 2) return;
+
+                // Đã lật đủ 2 thẻ -> Khóa bảng ngay lập tức để chống bấm thẻ thứ 3
+                this.state.isLocked = true;
+                this.state.flips += 1;
+                this.updateHUD();
+
+                const [idx1, idx2] = this.state.flippedIndices;
+                const card1 = this.state.cards[idx1];
+                const card2 = this.state.cards[idx2];
+
+                let isMatch = card1.pairId === card2.pairId;
+
+                // Kiểm tra thêm điều kiện thứ tự nếu đang ở Chế độ E
+                if (isMatch && this.config.modeId === "E") {
+                    const expectedTarget = this.state.sequenceTarget[this.state.sequenceStep];
+                    if (expectedTarget && card1.pairId !== expectedTarget.pairId) {
+                        isMatch = false;
+                        this.elModeInstruction.innerHTML = `⚠️ <strong>Chưa đúng thứ tự!</strong> Hãy tìm cặp cho <strong>ô số ${this.state.sequenceStep + 1}</strong> trước nhé!`;
+                    }
+                }
+
+                if (isMatch) {
+                    this.handleMatchSuccess(idx1, idx2, card1.pairId);
+                } else {
+                    this.handleMatchFail(idx1, idx2);
+                }
+            }
+
+            handleMatchSuccess(idx1, idx2, pairId) {
+                // Đánh dấu cặp đã hoàn thành để không bao giờ tính điểm 2 lần
+                this.state.matchedPairIds.add(pairId);
+                this.state.matchedCount += 1;
+                this.state.combo += 1;
+
+                // Tính điểm: +100 điểm cơ bản + thưởng combo liên tiếp
+                const comboBonus = this.state.combo > 1 ? (this.state.combo - 1) * 25 : 0;
+                this.state.score += 100 + comboBonus;
+
+                const el1 = this.elCardGrid.querySelector(`.memory-card[data-index="${idx1}"]`);
+                const el2 = this.elCardGrid.querySelector(`.memory-card[data-index="${idx2}"]`);
+                el1.classList.add("matched");
+                el2.classList.add("matched");
+
+                this.sound.playMatch(this.state.combo);
+
+                // Cập nhật tiến trình Chế độ E nếu có
+                if (this.config.modeId === "E") {
+                    this.state.sequenceStep += 1;
+                    this.renderSequenceTracker(false);
+
+                    if (this.state.sequenceStep >= this.state.sequenceTarget.length) {
+                        // Hoàn thành toàn bộ chuỗi mục tiêu của Chế độ E -> Chiến thắng!
+                        this.state.flippedIndices = [];
+                        this.state.isLocked = false;
+                        this.updateHUD();
+                        setTimeout(() => this.finishGame(true), 550);
+                        return;
+                    } else {
+                        this.elModeInstruction.innerHTML = `🎉 Tuyệt vời! Tiếp theo hãy tìm cặp cho <strong>vị trí số ${this.state.sequenceStep + 1}</strong>!`;
+                    }
+                }
+
+                this.state.flippedIndices = [];
+                this.state.isLocked = false;
+                this.updateHUD();
+
+                // Kiểm tra đã tìm hết tất cả các cặp chưa
+                if (this.state.matchedCount >= this.state.totalPairs) {
+                    setTimeout(() => this.finishGame(true), 550);
+                }
+            }
+
+            handleMatchFail(idx1, idx2) {
+                this.state.combo = 0;
+                this.state.mistakes += 1;
+                this.updateHUD();
+                this.sound.playWrong();
+
+                const el1 = this.elCardGrid.querySelector(`.memory-card[data-index="${idx1}"]`);
+                const el2 = this.elCardGrid.querySelector(`.memory-card[data-index="${idx2}"]`);
+
+                // Hiệu ứng rung nhẹ báo sai
+                el1.classList.add("wrong-shake");
+                el2.classList.add("wrong-shake");
+
+                // Sau 950ms tự động úp lại 2 thẻ và mở khóa bảng
+                this.state.flipBackTimeout = setTimeout(() => {
+                    el1.classList.remove("flipped", "wrong-shake");
+                    el2.classList.remove("flipped", "wrong-shake");
+                    this.state.flippedIndices = [];
+                    this.state.isLocked = false;
+                }, 950);
+            }
+
+            /* ------------------------------------------------------------------------
+               QUẢN LÝ ĐỒNG HỒ & TẠM DỪNG
+               ------------------------------------------------------------------------ */
+            startTimer() {
+                if (this.state.timerInterval) clearInterval(this.state.timerInterval);
+
+                this.state.timerInterval = setInterval(() => {
+                    if (this.state.isPaused) return;
+
+                    if (this.config.timeMode === "unlimited") {
+                        this.state.elapsedSeconds += 1;
+                    } else {
+                        this.state.elapsedSeconds += 1;
+                        this.state.remainingSeconds -= 1;
+
+                        if (this.state.remainingSeconds <= 10) {
+                            this.elTimerPill.classList.add("timer-warning");
+                        }
+
+                        if (this.state.remainingSeconds <= 0) {
+                            this.state.remainingSeconds = 0;
+                            this.updateHUD();
+                            this.finishGame(false);
+                            return;
+                        }
+                    }
+                    this.updateHUD();
+                }, 1000);
+            }
+
+            togglePause(pauseState) {
+                if (this.state.isPeeking) return;
+                this.state.isPaused = pauseState;
+                this.elPauseOverlay.classList.toggle("active", pauseState);
+                this.sound.playTone(pauseState ? 320 : 480, 0.08, "sine", 0.14);
+            }
+
+            clearAllTimers() {
+                if (this.state.timerInterval) clearInterval(this.state.timerInterval);
+                if (this.state.peekTimeout) clearTimeout(this.state.peekTimeout);
+                if (this.state.flipBackTimeout) clearTimeout(this.state.flipBackTimeout);
+                this.state.timerInterval = null;
+                this.state.peekTimeout = null;
+                this.state.flipBackTimeout = null;
+            }
+
+            formatTime(sec) {
+                const m = Math.floor(sec / 60).toString().padStart(2, "0");
+                const s = (sec % 60).toString().padStart(2, "0");
+                return `${m}:${s}`;
+            }
+
+            updateHUD() {
+                if (this.config.timeMode === "unlimited") {
+                    this.elTimerLabel.textContent = "Thời gian";
+                    this.elHudTime.textContent = this.formatTime(this.state.elapsedSeconds);
+                } else {
+                    this.elTimerLabel.textContent = "Còn lại";
+                    this.elHudTime.textContent = this.formatTime(this.state.remainingSeconds);
+                }
+
+                this.elHudScore.textContent = this.state.score.toLocaleString("vi-VN");
+                this.elHudMatched.textContent = this.config.modeId === "E"
+                    ? this.state.sequenceStep
+                    : this.state.matchedCount;
+                this.elHudTotal.textContent = this.config.modeId === "E"
+                    ? this.state.sequenceTarget.length
+                    : this.state.totalPairs;
+                this.elHudFlips.textContent = this.state.flips;
+                this.elHudMistakes.textContent = this.state.mistakes;
+
+                if (this.state.combo >= 2) {
+                    this.elHudCombo.textContent = `🔥 Combo x${this.state.combo}`;
+                    this.elHudCombo.classList.add("visible");
+                } else {
+                    this.elHudCombo.classList.remove("visible");
+                }
+            }
+
+            /* ------------------------------------------------------------------------
+               KẾT THÚC MÀN CHƠI & BẢNG TỔNG KẾT CHIẾN THẮNG
+               ------------------------------------------------------------------------ */
+            finishGame(isVictory) {
+                this.clearAllTimers();
+                this.state.isLocked = true;
+
+                const level = GAME_DATA.levels.find(l => l.id === this.config.levelId) || GAME_DATA.levels[0];
+                let bonusPoints = 0;
+
+                if (isVictory) {
+                    // Thưởng hoàn thành màn chơi + Thưởng tốc độ
+                    const completionBonus = Math.round(200 * level.multiplier);
+                    let speedBonus = 0;
+
+                    if (this.config.timeMode === "countdown") {
+                        speedBonus = this.state.remainingSeconds * 5;
+                    } else {
+                        const targetPar = level.pairs * 8;
+                        const savedSec = Math.max(0, targetPar - this.state.elapsedSeconds);
+                        speedBonus = savedSec * 5;
+                    }
+
+                    bonusPoints = completionBonus + speedBonus;
+                    this.state.score += bonusPoints;
+
+                    this.sound.playWin();
+                    startConfetti();
+
+                    this.elResultIcon.textContent = "🏆";
+                    this.elResultTitle.textContent = "XUẤT SẮC! CHÚC MỪNG CHIẾN THẮNG!";
+                    this.elResultSubtitle.textContent = "Trí nhớ của em thật tuyệt vời! Hãy tiếp tục chinh phục các thử thách nhé!";
+                } else {
+                    this.sound.playTimeout();
+                    this.elResultIcon.textContent = "⏰";
+                    this.elResultTitle.textContent = "HẾT GIỜ RỒI! CỐ GẮNG LẦN SAU NHÉ!";
+                    this.elResultSubtitle.textContent = "Đừng nản lòng, hãy thử lại để phá kỷ lục của chính mình nào!";
+                }
+
+                const { isNewRecord, configBest } = this.saveHighScore(this.state.score);
+
+                this.elNewRecordBanner.style.display = (isVictory && isNewRecord) ? "inline-block" : "none";
+                this.elResScore.textContent = this.state.score.toLocaleString("vi-VN");
+                this.elResHighScore.textContent = configBest.toLocaleString("vi-VN");
+                this.elResTime.textContent = this.formatTime(this.state.elapsedSeconds);
+                this.elResFlips.textContent = this.state.flips;
+                this.elResMistakes.textContent = this.state.mistakes;
+                this.elResBonus.textContent = `+${bonusPoints.toLocaleString("vi-VN")}`;
+
+                this.switchScreen("result");
+            }
+
+            returnToMenu() {
+                this.clearAllTimers();
+                stopConfetti();
+                this.updateHighScoreDisplay();
+                this.switchScreen("start");
+            }
+        }
+
+        /**
+         * ============================================================================
+         * PHẦN 4: HIỆU ỨNG PHÁO GIẤY ĂN MỪNG (CONFETTI CANVAS)
+         * ============================================================================
+         */
+        let confettiAnimId = null;
+
+        function startConfetti() {
+            const canvas = document.getElementById("confetti-canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ["#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#8b5cf6", "#ef4444"];
+            const pieces = Array.from({ length: 120 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 10 + 6,
+                h: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 3.5 + 2,
+                vx: Math.random() * 2 - 1,
+                rot: Math.random() * 360,
+                vRot: Math.random() * 8 - 4
+            }));
+
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.vRot;
+                    if (p.y > canvas.height) {
+                        p.y = -15;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                confettiAnimId = requestAnimationFrame(render);
+            }
+            render();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            const canvas = document.getElementById("confetti-canvas");
+            if (canvas) {
+                const ctx = canvas.getContext("2d");
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // Khởi chạy ứng dụng khi tải xong trang
+        window.addEventListener("DOMContentLoaded", () => {
+            window.memoryGame = new MemoryMatchGame();
+        });
+    </script>
+</body>
+</html>
