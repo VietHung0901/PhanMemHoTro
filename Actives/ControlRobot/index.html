@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ĐIỀU KHIỂN ROBOT - Phòng Thí Nghiệm Lập Trình Tiểu Học</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="lab-container">
+        <!-- THANH TIÊU ĐỀ & ĐIỀU KHIỂN CHUNG -->
+        <header class="lab-header">
+            <div class="brand">
+                <div class="brand-badge" aria-hidden="true">🤖</div>
+                <div>
+                    <h1>ĐIỀU KHIỂN ROBOT</h1>
+                    <p class="subtitle">Phòng Thí Nghiệm Thuật Toán &amp; Lập Trình Trực Quan</p>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <div class="level-picker">
+                    <label for="level-select">Màn chơi:</label>
+                    <select id="level-select" class="select-input"></select>
+                </div>
+                <button id="btn-sound" class="btn btn-purple" type="button">🔊 Âm thanh</button>
+                <button id="btn-guide" class="btn btn-sky" type="button">📖 Hướng dẫn</button>
+            </div>
+        </header>
+
+        <!-- THANH TRẠNG THÁI MÀN CHƠI & ĐIỂM SỐ -->
+        <section class="hud-bar" aria-label="Thông tin màn chơi">
+            <div class="hud-mission">
+                <span id="hud-mode-tag" class="mode-tag">Chế độ 1</span>
+                <strong id="hud-level-title">Màn 1: Bước chân đầu tiên</strong>
+                <span id="hud-goal-text" class="goal-text"></span>
+            </div>
+
+            <div class="hud-metrics">
+                <div class="metric-chip">
+                    <span>⭐ Điểm</span>
+                    <strong id="hud-score">0</strong>
+                </div>
+                <div class="metric-chip">
+                    <span>⚡ Năng lượng</span>
+                    <strong id="hud-energy">0/0</strong>
+                </div>
+                <div class="metric-chip">
+                    <span>🧩 Lệnh</span>
+                    <strong id="hud-blocks">0</strong>
+                </div>
+                <div class="metric-chip">
+                    <span>⚠️ Lỗi</span>
+                    <strong id="hud-errors">0</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- BỐ CỤC 3 KHU VỰC CHÍNH: A. BẢN ĐỒ | B. CÂU LỆNH | C. CHƯƠNG TRÌNH -->
+        <main class="workspace-3col">
+            <!-- A. KHU VỰC BẢN ĐỒ -->
+            <section class="panel map-panel" aria-label="Khu vực bản đồ mê cung">
+                <div class="panel-header">
+                    <h2>🗺️ A. Bản Đồ Mê Cung</h2>
+                    <span id="robot-dir-badge" class="dir-badge">Hướng: Đông →</span>
+                </div>
+
+                <div class="map-stage-wrapper">
+                    <div id="maze-board" class="maze-board">
+                        <div id="maze-grid" class="maze-grid"></div>
+                        <!-- Robot SVG nằm trên lớp phủ để di chuyển từng ô mượt mà -->
+                        <div id="robot-actor" class="robot-actor" aria-label="Robot">
+                            <svg viewBox="0 0 80 80" class="robot-svg">
+                                <!-- Ăng-ten -->
+                                <line x1="40" y1="8" x2="40" y2="20" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                                <circle cx="40" cy="7" r="5" fill="#f43f5e"/>
+                                <!-- Thân robot -->
+                                <rect x="16" y="20" width="48" height="44" rx="14" fill="#38bdf8" stroke="#0f172a" stroke-width="3.5"/>
+                                <!-- Màn hình mặt robot -->
+                                <rect x="22" y="26" width="36" height="22" rx="8" fill="#0f172a"/>
+                                <!-- Mắt robot -->
+                                <circle cx="33" cy="37" r="4.5" fill="#fde047"/>
+                                <circle cx="47" cy="37" r="4.5" fill="#fde047"/>
+                                <!-- Mũi tên chỉ hướng phía trước (đỉnh trên của SVG = hướng hiện tại) -->
+                                <polygon points="40,12 34,20 46,20" fill="#10b981" stroke="#0f172a" stroke-width="2"/>
+                                <!-- Tay hai bên -->
+                                <rect x="7" y="32" width="9" height="18" rx="4" fill="#fbbf24" stroke="#0f172a" stroke-width="3"/>
+                                <rect x="64" y="32" width="9" height="18" rx="4" fill="#fbbf24" stroke="#0f172a" stroke-width="3"/>
+                                <!-- Bánh xe / chân -->
+                                <rect x="24" y="64" width="12" height="8" rx="3" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>
+                                <rect x="44" y="64" width="12" height="8" rx="3" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chú thích các loại ô -->
+                <div class="legend-grid">
+                    <div class="legend-item"><span class="lg-icon">🚀</span><span>Xuất phát</span></div>
+                    <div class="legend-item"><span class="lg-icon">🏁</span><span>Đích đến</span></div>
+                    <div class="legend-item"><span class="lg-icon">🧱</span><span>Tường</span></div>
+                    <div class="legend-item"><span class="lg-icon">🔋</span><span>Năng lượng</span></div>
+                    <div class="legend-item"><span class="lg-icon">➡️</span><span>Băng chuyền</span></div>
+                    <div class="legend-item"><span class="lg-icon">🔘</span><span>Công tắc</span></div>
+                    <div class="legend-item"><span class="lg-icon">🚪</span><span>Cửa khóa</span></div>
+                </div>
+
+                <!-- Thông báo phản hồi / lỗi / gợi ý -->
+                <div id="status-banner" class="status-banner info">
+                    Kéo khối lệnh từ cột B sang cột C (hoặc bấm vào khối lệnh để thêm nhanh), sau đó bấm <strong>Chạy</strong>!
+                </div>
+                <div id="hint-panel" class="hint-panel hidden"></div>
+            </section>
+
+            <!-- B. KHU VỰC CÂU LỆNH -->
+            <section class="panel palette-panel" aria-label="Khu vực khối câu lệnh">
+                <div class="panel-header">
+                    <h2>🧩 B. Khối Câu Lệnh</h2>
+                    <span class="mini-note">Kéo hoặc bấm</span>
+                </div>
+                <p class="panel-desc">Chọn các câu lệnh thuật toán để điều khiển Robot:</p>
+                <div id="command-palette" class="command-palette"></div>
+            </section>
+
+            <!-- C. KHU VỰC CHƯƠNG TRÌNH -->
+            <section class="panel program-panel" aria-label="Khu vực chương trình của robot">
+                <div class="panel-header">
+                    <h2>📜 C. Chương Trình</h2>
+                    <button id="btn-hint" class="btn btn-amber btn-sm" type="button">💡 Gợi ý</button>
+                </div>
+
+                <div class="exec-toolbar">
+                    <button id="btn-run" class="btn btn-green" type="button">▶ Chạy</button>
+                    <button id="btn-pause" class="btn btn-amber hidden" type="button">⏸ Tạm dừng</button>
+                    <button id="btn-resume" class="btn btn-sky hidden" type="button">⏯ Chạy tiếp</button>
+                    <button id="btn-reset-run" class="btn btn-slate" type="button">↺ Chạy lại</button>
+                    <button id="btn-clear-prog" class="btn btn-red" type="button">🗑️ Xóa hết</button>
+                </div>
+
+                <!-- Vùng thả chương trình chính (hỗ trợ kéo thả chuột & cảm ứng Pointer Events) -->
+                <div id="program-dropzone" class="program-dropzone" data-container="root">
+                    <div id="empty-program-hint" class="empty-program-hint">
+                        Thả khối lệnh vào đây để lập trình cho Robot!
+                    </div>
+                    <div id="program-list" class="program-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- HỘP THOẠI HƯỚNG DẪN -->
+    <div id="modal-guide" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <h3>📖 Hướng Dẫn Điều Khiển Robot</h3>
+            <ul class="guide-list">
+                <li><strong>4 hướng của Robot:</strong> Bắc (↑), Đông (→), Nam (↓), Tây (←). Mũi tên xanh trên đầu Robot chỉ hướng mặt hiện tại.</li>
+                <li><strong>Các lệnh cơ bản:</strong> <em>Tiến lên</em> (đi 1 ô theo hướng mặt), <em>Lùi lại</em> (lùi 1 ô ngược hướng mặt), <em>Rẽ trái / Rẽ phải</em> (xoay 90° tại chỗ), <em>Thu thập</em> (nhặt pin năng lượng nếu đang đứng trên ô năng lượng), <em>Dừng</em> (kết thúc sớm chương trình).</li>
+                <li><strong>Khối Lặp lại:</strong> Cho phép chỉnh số lần lặp (2–6 lần) và kéo thả các lệnh khác vào <em>bên trong</em> khối lặp.</li>
+                <li><strong>Ô đặc biệt:</strong> <em>Băng chuyền</em> tự đẩy Robot 1 ô theo mũi tên sau khi Robot bước lên; <em>Công tắc</em> sẽ tự mở <em>Cửa khóa</em> liên kết khi Robot đi qua.</li>
+                <li><strong>Kéo thả:</strong> Kéo khối lệnh từ khu vực B vào khu vực C, kéo để đổi thứ tự, bấm nút nhân bản/xóa trên từng khối.</li>
+            </ul>
+            <div class="modal-actions">
+                <button id="btn-close-guide" class="btn btn-green" type="button">Đã hiểu!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH KẾT QUẢ MÀN CHƠI -->
+    <div id="modal-result" class="modal-backdrop hidden">
+        <div class="modal-card result-card">
+            <div id="result-stars" class="result-stars">⭐⭐⭐</div>
+            <h2 id="result-heading">HOÀN THÀNH MÀN CHƠI!</h2>
+            <p id="result-subtext">Robot đã về đích an toàn!</p>
+
+            <div class="result-stats-grid">
+                <div class="res-box">
+                    <span>Trạng thái đích</span>
+                    <strong id="res-goal-status">Đã đến đích</strong>
+                </div>
+                <div class="res-box">
+                    <span>Số câu lệnh</span>
+                    <strong id="res-blocks-used">0</strong>
+                </div>
+                <div class="res-box">
+                    <span>Số lần sai</span>
+                    <strong id="res-errors">0</strong>
+                </div>
+                <div class="res-box">
+                    <span>Điểm số</span>
+                    <strong id="res-score">0</strong>
+                </div>
+            </div>
+
+            <div class="modal-actions center">
+                <button id="btn-result-replay" class="btn btn-amber" type="button">↺ Chơi lại</button>
+                <button id="btn-result-next" class="btn btn-green" type="button">Màn tiếp theo ➔</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

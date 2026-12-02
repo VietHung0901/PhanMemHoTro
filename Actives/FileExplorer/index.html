@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THỬ TÀI QUẢN LÝ TỆP - Trò Chơi Tin Học Tiểu Học</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-shell">
+        <!-- A. THANH TIÊU ĐỀ -->
+        <header class="top-header">
+            <div class="brand-group">
+                <div class="brand-icon" aria-hidden="true">🗂️</div>
+                <div>
+                    <h1 class="brand-title">THỬ TÀI QUẢN LÝ TỆP</h1>
+                    <div id="header-stage-subtitle" class="brand-subtitle">Sẵn sàng dọn dẹp máy tính cùng em!</div>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <button id="btn-guide" class="btn btn-info" type="button" title="Xem hướng dẫn cách chơi">
+                    <span>📖 Hướng dẫn</span>
+                </button>
+                <button id="btn-sound" class="btn btn-purple" type="button" title="Bật hoặc tắt âm thanh">
+                    <span>🔊 Âm thanh</span>
+                </button>
+                <button id="btn-home" class="btn btn-secondary hidden" type="button" title="Về màn hình chính">
+                    <span>🏠 Trang chủ</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- B. THANH THÔNG TIN -->
+        <section class="status-bar" aria-label="Thông tin trò chơi">
+            <div class="status-metrics">
+                <div class="metric-card">
+                    <span class="metric-emoji">⭐</span>
+                    <div>
+                        <div class="metric-label">Điểm số</div>
+                        <div id="hud-score" class="metric-value">0</div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <span class="metric-emoji">⏱️</span>
+                    <div>
+                        <div class="metric-label">Thời gian</div>
+                        <div id="hud-time" class="metric-value">00:00</div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <span class="metric-emoji">✅</span>
+                    <div>
+                        <div class="metric-label">Nhiệm vụ xong</div>
+                        <div id="hud-tasks" class="metric-value">0/0</div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <span class="metric-emoji">⚠️</span>
+                    <div>
+                        <div class="metric-label">Thao tác sai</div>
+                        <div id="hud-errors" class="metric-value">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-wrapper">
+                <div class="progress-text-row">
+                    <span id="progress-stage-label">Màn chơi</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH CHÀO MỪNG & CHỌN MÀN CHƠI -->
+        <section id="screen-start" class="start-screen">
+            <div class="welcome-card">
+                <div class="welcome-hero">
+                    <div>
+                        <span class="pill-tag">MÔN TIN HỌC · TIỂU HỌC</span>
+                        <h2>Chào mừng "Quản lý Máy tính Nhí"!</h2>
+                        <p>
+                            Máy tính của bạn nhỏ đang có rất nhiều tệp bị sắp xếp lộn xộn. Hãy dùng kỹ năng
+                            <strong>kéo thả, tạo thư mục, nhận diện định dạng và đặt tên tệp</strong> để giúp máy tính gọn gàng, khoa học nhé!
+                        </p>
+                    </div>
+                    <div class="hero-actions">
+                        <button id="btn-start-journey" class="btn btn-success btn-xl" type="button">
+                            <span>🚀 Bắt đầu từ Màn 1</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stage-picker-section">
+                    <h3>Hoặc chọn nhanh một màn chơi theo độ khó:</h3>
+                    <div id="stage-cards-grid" class="stage-cards-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- KHU VỰC TRÒ CHƠI CHÍNH -->
+        <main id="screen-game" class="game-main hidden">
+            <!-- D. KHU VỰC NHIỆM VỤ -->
+            <section class="mission-panel" aria-label="Nhiệm vụ hiện tại">
+                <div class="mission-main">
+                    <div class="mission-header-row">
+                        <span id="mission-badge" class="mission-badge">NHIỆM VỤ 1</span>
+                        <span id="mission-mode-tag" class="mode-pill">Dọn dẹp máy tính</span>
+                    </div>
+                    <h2 id="mission-title" class="mission-title">Đang tải nhiệm vụ...</h2>
+                    <p id="mission-guide" class="mission-guide">Hướng dẫn thao tác sẽ hiển thị tại đây.</p>
+                    <div id="mission-hint-box" class="hint-callout hidden"></div>
+                    <div id="mission-feedback" class="feedback-strip">💡 Hãy bắt đầu thực hiện nhiệm vụ nhé!</div>
+                </div>
+
+                <div class="mission-side">
+                    <button id="btn-hint" class="btn btn-warning" type="button">
+                        <span>💡 Gợi ý</span>
+                    </button>
+                    <button id="btn-restart-stage" class="btn btn-secondary" type="button">
+                        <span>🔄 Làm lại màn</span>
+                    </button>
+                    <ul id="mission-checklist" class="mission-checklist"></ul>
+                </div>
+            </section>
+
+            <!-- C. KHU VỰC QUẢN LÝ TỆP (FILE EXPLORER) -->
+            <section class="explorer-shell" aria-label="Trình quản lý tệp mô phỏng">
+                <!-- Thanh công cụ Explorer -->
+                <div class="explorer-toolbar">
+                    <div class="nav-buttons">
+                        <button id="btn-back-folder" class="btn btn-sm btn-secondary" type="button" title="Quay lại thư mục trước">
+                            ⬅️ Lên trên
+                        </button>
+                        <button id="btn-new-folder" class="btn btn-sm btn-primary" type="button" title="Tạo thư mục mới trong thư mục hiện tại">
+                            📁+ Thư mục mới
+                        </button>
+                        <button id="btn-rename-item" class="btn btn-sm btn-info" type="button" disabled title="Chọn một tệp hoặc thư mục để đổi tên">
+                            ✏️ Đổi tên
+                        </button>
+                    </div>
+
+                    <div id="address-bar" class="address-bar" aria-label="Đường dẫn thư mục hiện tại"></div>
+                </div>
+
+                <!-- Khu vực tạo thư mục mới (ẩn/hiện gọn gàng) -->
+                <div id="new-folder-bar" class="inline-action-bar hidden">
+                    <label for="new-folder-input">Tên thư mục mới:</label>
+                    <input id="new-folder-input" type="text" class="inline-input" placeholder="Ví dụ: Hoc_Tap hoặc Toan" maxlength="30">
+                    <button id="btn-confirm-new-folder" class="btn btn-sm btn-success" type="button">Tạo ngay</button>
+                    <button id="btn-cancel-new-folder" class="btn btn-sm btn-secondary" type="button">Hủy</button>
+                </div>
+
+                <!-- Khu vực đổi tên tệp / thư mục -->
+                <div id="rename-bar" class="inline-action-bar hidden">
+                    <label id="rename-label" for="rename-input">Tên mới:</label>
+                    <input id="rename-input" type="text" class="inline-input" maxlength="45">
+                    <button id="btn-confirm-rename" class="btn btn-sm btn-success" type="button">Lưu tên</button>
+                    <button id="btn-cancel-rename" class="btn btn-sm btn-secondary" type="button">Hủy</button>
+                </div>
+
+                <!-- Khu vực phân loại định dạng (Chế độ 2) -->
+                <div id="type-classifier-panel" class="classifier-panel hidden">
+                    <div class="classifier-header">
+                        <span>🔎 Nhận diện loại dữ liệu cho tệp:</span>
+                        <strong id="classifier-target-name">—</strong>
+                    </div>
+                    <div id="type-options-grid" class="type-options-grid"></div>
+                    <div id="type-explanation" class="type-explanation hidden"></div>
+                </div>
+
+                <!-- 3 phần chính của Explorer: Cây bên trái | Danh sách giữa | Chi tiết dưới -->
+                <div class="explorer-body">
+                    <aside class="sidebar-tree" aria-label="Cây thư mục">
+                        <div class="panel-mini-title">🌲 Cây thư mục</div>
+                        <div id="folder-tree-list" class="folder-tree-list"></div>
+                    </aside>
+
+                    <div class="files-canvas-wrap">
+                        <div class="panel-mini-title">
+                            <span>📂 Nội dung thư mục</span>
+                            <span class="canvas-tip">Nhấp chọn · Nhấp đúp mở thư mục · Kéo tệp thả vào thư mục</span>
+                        </div>
+                        <div id="explorer-items-grid" class="explorer-items-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Thanh thông tin chi tiết bên dưới -->
+                <footer id="detail-footer" class="detail-footer">
+                    <span>📄 Chưa chọn tệp hoặc thư mục nào.</span>
+                    <span id="footer-item-count">0 mục</span>
+                </footer>
+            </section>
+        </main>
+
+        <!-- BẢNG TỔNG KẾT CUỐI TRÒ CHƠI -->
+        <section id="screen-summary" class="summary-screen hidden">
+            <div class="summary-card">
+                <div id="summary-badge-icon" class="summary-trophy">🏅</div>
+                <div id="summary-rank-pill" class="rank-pill">HUY CHƯƠNG VÀNG TIN HỌC</div>
+                <h2 id="summary-heading">CHÚC MỪNG EM ĐÃ DỌN GỌN MÁY TÍNH!</h2>
+                <p id="summary-subtext">Em đã hoàn thành xuất sắc tất cả các thử thách quản lý tệp và thư mục.</p>
+
+                <div class="summary-stats-grid">
+                    <div class="sum-box highlight">
+                        <span>⭐ Tổng điểm</span>
+                        <strong id="sum-score">0</strong>
+                    </div>
+                    <div class="sum-box">
+                        <span>⏱️ Tổng thời gian</span>
+                        <strong id="sum-time">00:00</strong>
+                    </div>
+                    <div class="sum-box">
+                        <span>✅ Nhiệm vụ hoàn thành</span>
+                        <strong id="sum-tasks">0/0</strong>
+                    </div>
+                    <div class="sum-box">
+                        <span>⚠️ Lượt thao tác sai</span>
+                        <strong id="sum-errors">0</strong>
+                    </div>
+                </div>
+
+                <div class="summary-actions">
+                    <button id="btn-play-all-again" class="btn btn-success btn-lg" type="button">
+                        <span>🔄 Chơi lại từ đầu</span>
+                    </button>
+                    <button id="btn-back-to-start" class="btn btn-primary btn-lg" type="button">
+                        <span>🏠 Về màn hình chính</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- HỘP THOẠI HƯỚNG DẪN CÁCH CHƠI -->
+    <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+        <div class="modal-card guide-modal-card">
+            <div class="modal-top">
+                <h2 id="guide-title">📖 Hướng dẫn chơi "Thử Tài Quản Lý Tệp"</h2>
+                <button id="btn-close-guide" class="btn btn-sm btn-secondary" type="button">✕ Đóng</button>
+            </div>
+            <div class="guide-content">
+                <div class="guide-step">
+                    <strong>1. Kéo thả tệp vào thư mục:</strong> Giữ chuột (hoặc kéo trên màn hình cảm ứng) vào tệp và thả vào thư mục đích để phân loại hoặc di chuyển.
+                </div>
+                <div class="guide-step">
+                    <strong>2. Tạo thư mục & Di chuyển trong cây thư mục:</strong> Nhấn <em>📁+ Thư mục mới</em> để tạo thư mục trong thư mục đang mở, nhấp đúp thư mục để mở, nhấn <em>⬅️ Lên trên</em> để quay lại.
+                </div>
+                <div class="guide-step">
+                    <strong>3. Nhận diện định dạng & Đặt tên thông minh:</strong> Chọn đúng loại dữ liệu cho phần mở rộng (<code>.jpg</code>, <code>.docx</code>, <code>.mp3</code>, <code>.mp4</code>, <code>.pptx</code>, <code>.xlsx</code>...) và đặt tên rõ ràng, giữ nguyên phần mở rộng, không dùng ký tự đặc biệt <code>\ / : * ? " &lt; &gt; |</code>.
+                </div>
+                <div class="guide-step">
+                    <strong>4. Quy tắc tính điểm:</strong> Phân loại đúng <strong>+10đ</strong> · Tạo thư mục đúng <strong>+20đ</strong> · Đổi tên đúng <strong>+15đ</strong> · Hoàn thành nhiệm vụ <strong>+30đ</strong>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

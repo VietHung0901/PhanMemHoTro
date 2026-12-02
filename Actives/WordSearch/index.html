@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SĂN TÌM TỪ KHÓA - Trò Chơi Giáo Dục Tiểu Học</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- A. PHẦN TIÊU ĐỀ -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo-badge" aria-hidden="true">🔍</div>
+                <div class="header-titles">
+                    <h1>SĂN TÌM TỪ KHÓA</h1>
+                    <p>Nhấn giữ và kéo qua các chữ cái theo 8 hướng (ngang, dọc, chéo) để tìm từ ẩn!</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <button id="btn-header-start" class="btn btn-primary btn-lg">
+                    <span>🚀 Bắt đầu chơi</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- MÀN HÌNH CÀI ĐẶT TRƯỚC KHI CHƠI -->
+        <section id="setup-panel" class="setup-panel">
+            <div class="setup-grid">
+                <!-- Chọn Chủ đề -->
+                <div class="setup-card">
+                    <h3><span class="step-num">1</span> Chọn chủ đề học tập</h3>
+                    <div id="topic-list" class="topic-grid"></div>
+
+                    <div class="custom-words-box">
+                        <label for="custom-words-input">
+                            <span>✏️ Hoặc giáo viên tự nhập từ khóa (cách nhau bởi dấu phẩy hoặc xuống dòng):</span>
+                        </label>
+                        <textarea id="custom-words-input" rows="2" placeholder="Ví dụ: BÀN HỌC, CÔ GIÁO, QUYỂN SÁCH, BÚT CHÌ, THƯỚC KẺ..."></textarea>
+                        <div class="custom-hint" id="custom-words-status">Để trống nếu dùng chủ đề có sẵn phía trên.</div>
+                    </div>
+                </div>
+
+                <!-- Chọn Cấp độ & Thời gian -->
+                <div class="setup-card">
+                    <h3><span class="step-num">2</span> Chọn kích thước bảng & Thời gian</h3>
+                    <div id="level-list" class="level-grid"></div>
+
+                    <div class="time-setting-box">
+                        <label for="time-limit-select">⏱️ Chế độ thời gian:</label>
+                        <select id="time-limit-select" class="form-select">
+                            <option value="0">Không giới hạn (Đếm xuôi tự do)</option>
+                            <option value="120">2 phút (120 giây)</option>
+                            <option value="180" selected>3 phút (180 giây)</option>
+                            <option value="300">5 phút (300 giây)</option>
+                            <option value="420">7 phút (420 giây)</option>
+                        </select>
+                    </div>
+
+                    <div class="setup-cta">
+                        <button id="btn-start-game" class="btn btn-success btn-xl">
+                            <span>🎮 TẠO BẢNG & BẮT ĐẦU</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- KHU VỰC TRÒ CHƠI CHÍNH -->
+        <main id="game-workspace" class="game-workspace hidden">
+            <!-- B. KHU VỰC THÔNG TIN & D. KHU VỰC ĐIỀU KHIỂN -->
+            <div class="top-toolbar">
+                <div class="stats-group">
+                    <div class="stat-box score-box">
+                        <span class="stat-icon">⭐</span>
+                        <div>
+                            <div class="stat-label">Điểm số</div>
+                            <div class="stat-value" id="hud-score">0</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-box time-box" id="hud-time-box">
+                        <span class="stat-icon">⏱️</span>
+                        <div>
+                            <div class="stat-label" id="hud-time-label">Thời gian</div>
+                            <div class="stat-value" id="hud-time">00:00</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-box progress-box">
+                        <span class="stat-icon">🎯</span>
+                        <div>
+                            <div class="stat-label">Đã tìm được</div>
+                            <div class="stat-value"><span id="hud-found">0</span> / <span id="hud-total">0</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- D. KHU VỰC ĐIỀU KHIỂN -->
+                <div class="controls-group">
+                    <button id="btn-hint" class="btn btn-warning" title="Gợi ý một từ chưa tìm thấy">
+                        <span>💡 Gợi ý (<span id="hint-count">3</span>)</span>
+                    </button>
+                    <button id="btn-pause" class="btn btn-info" title="Tạm dừng trò chơi">
+                        <span>⏸️ Tạm dừng</span>
+                    </button>
+                    <button id="btn-replay" class="btn btn-primary" title="Tạo bảng chữ cái mới">
+                        <span>🔄 Chơi lại</span>
+                    </button>
+                    <button id="btn-sound" class="btn btn-sound" title="Bật / Tắt âm thanh">
+                        <span>🔊 Âm thanh</span>
+                    </button>
+                    <button id="btn-change-topic" class="btn btn-secondary" title="Quay lại chọn chủ đề">
+                        <span>📚 Đổi chủ đề</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh trạng thái / Phản hồi nhanh -->
+            <div id="feedback-banner" class="feedback-banner">
+                ✨ Kéo chuột hoặc lướt ngón tay qua các chữ cái thẳng hàng để nối thành từ khóa!
+            </div>
+
+            <!-- C. KHU VỰC TRÒ CHƠI: BẢNG CHỮ CÁI + DANH SÁCH TỪ KHÓA -->
+            <div class="play-area">
+                <!-- Bảng chữ cái trung tâm -->
+                <div class="board-container">
+                    <div id="word-board" class="word-board" aria-label="Bảng chữ cái tìm từ">
+                        <svg id="selection-svg" class="selection-svg"></svg>
+                        <div id="grid-cells" class="grid-cells"></div>
+                    </div>
+
+                    <!-- Màn che khi tạm dừng -->
+                    <div id="pause-overlay" class="pause-overlay hidden">
+                        <div class="pause-box">
+                            <div class="pause-emoji">⏸️</div>
+                            <h2>TRÒ CHƠI ĐANG TẠM DỪNG</h2>
+                            <p>Đồng hồ đã dừng lại. Nhấn nút bên dưới để tiếp tục săn từ nhé!</p>
+                            <button id="btn-resume" class="btn btn-success btn-lg">▶️ Tiếp tục chơi</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Danh sách từ khóa cần tìm -->
+                <aside class="wordlist-panel">
+                    <div class="wordlist-header">
+                        <h2 id="current-topic-title">📖 Danh sách từ khóa</h2>
+                        <span class="badge-level" id="current-level-badge">8 × 8</span>
+                    </div>
+                    <ul id="word-list" class="word-list"></ul>
+                </aside>
+            </div>
+        </main>
+
+        <!-- BẢNG KẾT QUẢ CUỐI CÙNG (MODAL) -->
+        <div id="result-modal" class="modal-backdrop hidden">
+            <div class="modal-card">
+                <div class="result-emoji" id="result-emoji">🏆</div>
+                <h2 id="result-title">CHÚC MỪNG CHIẾN THẮNG!</h2>
+                <p id="result-message">Em thật tinh mắt! Đã tìm ra toàn bộ từ khóa bí mật!</p>
+
+                <div class="result-stats">
+                    <div class="res-stat">
+                        <span>⭐ Tổng điểm</span>
+                        <strong id="res-score">0</strong>
+                    </div>
+                    <div class="res-stat">
+                        <span>⏱️ Thời gian</span>
+                        <strong id="res-time">00:00</strong>
+                    </div>
+                    <div class="res-stat">
+                        <span>🎯 Số từ tìm được</span>
+                        <strong id="res-words">0/0</strong>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button id="btn-modal-replay" class="btn btn-success btn-lg">🔄 Chơi lại bảng mới</button>
+                    <button id="btn-modal-menu" class="btn btn-primary btn-lg">📚 Chọn chủ đề khác</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
