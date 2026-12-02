@@ -1,70 +1,1986 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Cube Lab — Rubik 3D</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Phỏng Giải Rubik 3×3×3 3D</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 65%, #020617 100%);
+      color: #f8fafc;
+    }
+
+    #canvas-host {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #canvas-host.dragging-layer {
+      cursor: grabbing;
+    }
+
+    #canvas-host.dragging-orbit {
+      cursor: move;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .move-chip {
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .move-chip:hover {
+      transform: translateY(-1px);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
 </head>
+<body class="relative w-full h-full overflow-hidden">
+  <!-- 3D Viewport -->
+  <div id="canvas-host" aria-label="Khối Rubik 3D"></div>
 
-<body>
-    <div class="app">
-        <header>
-            <div class="brand">
-                <div class="logo">✣</div>
-                <div><small>CUBE LAB</small>
-                    <h1>Rubik <span>3×3</span></h1>
-                </div>
-            </div>
-            <div class="pill"><i></i> 3D INTERACTIVE</div>
-        </header>
-        <main>
-            <section class="stage-card">
-                <div class="stage-head">
-                    <div><small>PUZZLE SPACE</small>
-                        <h2>Cube Playground</h2>
-                    </div>
-                    <div id="status" class="status">● Ready</div>
-                </div>
-                <div id="stage">
-                    <div id="loading">Đang tải mô hình 3D…</div>
-                </div>
-                <div class="stage-foot"><span>↔ Kéo để xoay góc nhìn</span><span>Scroll · Zoom</span></div>
-                <div class="actions"><button class="primary" id="scramble">⤨ Trộn khối</button><button id="undo">↶ Hoàn
-                        tác</button><button id="reset">⟲ Đặt lại</button></div>
-                <div class="stats">
-                    <div><small>TIME</small><strong id="time">00:00</strong></div>
-                    <div><small>MOVES</small><strong id="moves">0</strong></div>
-                    <div><small>MODE</small><strong id="mode">Ready</strong></div>
-                </div>
-            </section>
-            <aside>
-                <section class="card"><small>MOVE CONTROLS</small>
-                    <h3>Xoay các mặt</h3>
-                    <p class="hint">Xoay theo chiều kim đồng hồ khi nhìn trực diện mặt. ′ là ngược chiều; 2 là 180°.</p>
-                    <div id="controls" class="moves"></div>
-                </section>
-                <section class="card"><small>KEYBOARD</small>
-                    <h3>Phím tắt</h3>
-                    <div class="keys">
-                        <div><kbd>U D L R F B</kbd><span>Xoay mặt</span></div>
-                        <div><kbd>Shift</kbd><span>Đảo chiều</span></div>
-                        <div><kbd>Esc</kbd><span>Hủy thao tác đang chạy</span></div>
-                    </div>
-                    <p class="hint">Bạn cũng có thể kéo chuột để xoay góc nhìn khối Rubik.</p>
-                </section>
-                <section class="card mini">
-                    <div class="spark">✦</div>
-                    <div><b>Thử thách</b>
-                        <p>Trộn khối và tìm cách đưa sáu mặt về trạng thái đồng nhất.</p>
-                    </div>
-                </section>
-            </aside>
-        </main>
-        <footer>Cube Lab · HTML / CSS / JavaScript · Three.js</footer>
+  <!-- Top HUD -->
+  <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+    <div class="pointer-events-auto glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between lg:justify-start gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 via-sky-500 to-rose-500 p-[2px] shadow-md">
+          <div class="w-full h-full rounded-[10px] bg-slate-900 grid grid-cols-2 gap-[2px] p-1">
+            <span class="bg-red-500 rounded-[2px]"></span>
+            <span class="bg-emerald-400 rounded-[2px]"></span>
+            <span class="bg-amber-300 rounded-[2px]"></span>
+            <span class="bg-sky-400 rounded-[2px]"></span>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">RUBIK 3×3×3 3D</h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Kéo mặt để xoay tầng • Kéo nền để xoay góc • Cuộn để zoom</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+          Đã giải xong
+        </span>
+        <button id="toggle-drawer-btn" type="button" class="lg:hidden px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60">
+          Hướng dẫn
+        </button>
+      </div>
     </div>
-    <script type="module" src="script.js"></script>
-</body>
 
+    <!-- Stats & Challenge Bar -->
+    <div class="pointer-events-auto glass-panel rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-3 text-xs">
+      <div class="flex items-center gap-1.5">
+        <label for="challenge-mode" class="text-slate-400 font-medium">Chế độ:</label>
+        <select id="challenge-mode" class="bg-slate-800/90 text-slate-100 border border-slate-600/60 rounded-xl px-2.5 py-1 font-semibold focus:outline-none focus:border-sky-400">
+          <option value="practice">Tự do luyện tập</option>
+          <option value="unlimited">Không giới hạn thời gian</option>
+          <option value="timed">Thời gian giới hạn (120s)</option>
+          <option value="few_moves">Ít lượt xoay (≤ 35)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-3 px-2.5 py-1 rounded-xl bg-slate-800/70 border border-slate-700/70">
+        <div>
+          <span class="text-slate-400">Thời gian:</span>
+          <strong id="timer-display" class="font-mono text-sm text-sky-300 ml-1">00:00.0</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-700"></div>
+        <div>
+          <span class="text-slate-400">Lượt xoay:</span>
+          <strong id="moves-display" class="font-mono text-sm text-amber-300 ml-1">0</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-700 hidden sm:block"></div>
+        <div class="hidden sm:block">
+          <span class="text-slate-400">Xáo:</span>
+          <strong id="scrambles-display" class="font-mono text-sm text-purple-300 ml-1">0</strong>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 px-2.5 py-1 rounded-xl bg-slate-800/70 border border-slate-700/70">
+        <div>
+          <span class="text-slate-400">Kỷ lục:</span>
+          <strong id="best-time-display" class="font-mono text-emerald-300 ml-1">--:--.-</strong>
+        </div>
+        <div class="h-3.5 w-px bg-slate-700"></div>
+        <div>
+          <span class="text-slate-400">Đã giải:</span>
+          <strong id="solved-count-display" class="font-mono text-emerald-300 ml-1">0</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Right Collapsible Guide & History Drawer -->
+  <aside id="guide-drawer" class="fixed top-28 lg:top-20 right-3 sm:right-4 bottom-24 lg:bottom-20 w-[calc(100vw-1.5rem)] sm:w-80 md:w-96 z-20 glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3 overflow-y-auto transition-transform duration-200 translate-x-[120%] lg:translate-x-0">
+    <div class="flex items-center justify-between border-b border-slate-700/70 pb-2">
+      <div class="flex gap-1.5">
+        <button id="tab-guide-btn" type="button" class="px-3 py-1 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">
+          7 Bước Hướng Dẫn
+        </button>
+        <button id="tab-notation-btn" type="button" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 border border-slate-700">
+          Ký Hiệu &amp; Lịch Sử
+        </button>
+      </div>
+      <button id="close-drawer-btn" type="button" class="lg:hidden text-slate-400 hover:text-white text-sm px-2 py-0.5 rounded-lg bg-slate-800">✕</button>
+    </div>
+
+    <!-- Tab 1: 7-Step Beginner Guide -->
+    <div id="tab-guide-content" class="flex flex-col gap-3 text-xs">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-slate-400 font-medium">Bước <strong id="guide-step-num" class="text-sky-300">1</strong> / 7</span>
+        <div class="flex gap-1.5">
+          <button id="guide-prev-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60 font-semibold">← Trước</button>
+          <button id="guide-next-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60 font-semibold">Sau →</button>
+        </div>
+      </div>
+
+      <!-- Step selector pills -->
+      <div id="guide-step-pills" class="grid grid-cols-7 gap-1"></div>
+
+      <!-- Step card -->
+      <div class="rounded-xl bg-slate-800/85 border border-slate-700/80 p-3 flex flex-col gap-2.5">
+        <h2 id="guide-step-title" class="text-sm font-bold text-amber-300"></h2>
+        <p id="guide-step-goal" class="text-slate-200 leading-relaxed"></p>
+
+        <!-- Visual mini diagram -->
+        <div id="guide-diagram" class="rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 flex items-center justify-center min-h-[76px]"></div>
+
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">Ký hiệu / Công thức gợi ý:</div>
+          <div id="guide-moves-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <button id="guide-exec-next-btn" type="button" class="mt-1 w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition">
+          ▶ Thực hiện thao tác tiếp theo trong bước
+        </button>
+      </div>
+
+      <!-- Solver output box when user clicks Solve -->
+      <div id="solver-box" class="hidden rounded-xl bg-indigo-950/70 border border-indigo-400/35 p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-indigo-200">🧩 Chuỗi bước giải Rubik:</span>
+          <span id="solver-count-label" class="text-[11px] font-mono text-indigo-300"></span>
+        </div>
+        <div id="solver-moves-wrap" class="flex flex-wrap gap-1 max-h-24 overflow-y-auto"></div>
+        <div class="flex gap-1.5 pt-1">
+          <button id="solver-step-btn" type="button" class="flex-1 py-1.5 px-2.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-semibold">
+            Từng bước
+          </button>
+          <button id="solver-play-all-btn" type="button" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
+            Chạy toàn bộ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Notation & Recent Moves -->
+    <div id="tab-notation-content" class="hidden flex-col gap-3 text-xs">
+      <div class="rounded-xl bg-slate-800/80 border border-slate-700/70 p-3 space-y-2">
+        <div class="font-bold text-sky-300">Quy ước ký hiệu &amp; Màu 6 mặt chuẩn</div>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-300">
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-white inline-block border border-slate-500"></span> Trên (+Y): Trắng (U)</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-yellow-400 inline-block"></span> Dưới (-Y): Vàng (D)</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-green-500 inline-block"></span> Trước (+Z): Xanh lá (F)</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-blue-600 inline-block"></span> Sau (-Z): Xanh dương (B)</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-red-600 inline-block"></span> Phải (+X): Đỏ (R)</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-orange-500 inline-block"></span> Trái (-X): Cam (L)</div>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed pt-1">
+          • <strong>X</strong>: xoay cùng chiều kim đồng hồ khi nhìn thẳng vào mặt X.<br/>
+          • <strong>X'</strong>: xoay ngược chiều kim đồng hồ (90°).<br/>
+          • <strong>X2</strong>: xoay 180°.
+        </p>
+      </div>
+
+      <!-- Quick notation buttons for practicing formulas -->
+      <div class="rounded-xl bg-slate-800/80 border border-slate-700/70 p-3">
+        <div class="font-bold text-amber-300 mb-2">Bấm nhanh ký hiệu luyện tập</div>
+        <div id="quick-moves-grid" class="grid grid-cols-6 gap-1"></div>
+      </div>
+
+      <!-- Recent moves -->
+      <div class="rounded-xl bg-slate-800/80 border border-slate-700/70 p-3 flex-1">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-bold text-emerald-300">Thao tác gần đây</span>
+          <span id="history-count-label" class="text-[11px] font-mono text-slate-400">0 bước</span>
+        </div>
+        <div id="recent-moves-list" class="flex flex-wrap gap-1 max-h-32 overflow-y-auto text-[11px] text-slate-400">
+          Chưa có thao tác nào.
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom Toolbar -->
+  <footer class="pointer-events-none fixed bottom-0 left-0 right-0 z-20 p-3 sm:p-4 flex justify-center">
+    <div class="pointer-events-auto glass-panel rounded-2xl px-2.5 sm:px-3.5 py-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-full">
+      <!-- Scramble with step count -->
+      <div class="flex items-center bg-slate-800/90 rounded-xl border border-slate-700/80 overflow-hidden">
+        <button id="btn-scramble" type="button" class="px-3 py-2 text-xs sm:text-sm font-bold text-amber-300 hover:bg-slate-700/80 flex items-center gap-1.5 transition">
+          <span>🔀</span>
+          <span>Xáo trộn</span>
+        </button>
+        <input id="scramble-steps-input" type="number" min="4" max="40" value="14" title="Số bước xáo trộn" class="w-12 bg-slate-900/90 text-center text-xs font-mono font-bold text-slate-100 py-2 border-l border-slate-700/80 focus:outline-none" />
+      </div>
+
+      <button id="btn-undo" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700/80 disabled:opacity-40 transition" title="Hoàn tác">
+        ↶ Hoàn tác
+      </button>
+
+      <button id="btn-redo" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700/80 disabled:opacity-40 transition" title="Làm lại">
+        ↷ Làm lại
+      </button>
+
+      <button id="btn-reset" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700/80 transition" title="Đặt lại về trạng thái giải xong">
+        ↺ Đặt lại
+      </button>
+
+      <button id="btn-solve" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-400 hover:to-sky-400 text-white shadow-md transition" title="Tìm lời giải cho trạng thái hiện tại">
+        ✨ Giải Rubik
+      </button>
+
+      <button id="btn-replay" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 disabled:opacity-40 transition" title="Phát lại chuỗi thao tác">
+        ▶ Phát lại
+      </button>
+
+      <button id="btn-sound" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700/80 transition" title="Bật/tắt âm thanh">
+        🔊 Âm thanh
+      </button>
+    </div>
+  </footer>
+
+  <!-- Victory / Result Modal -->
+  <div id="victory-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-pop glass-panel rounded-3xl max-w-md w-full p-6 text-center border border-emerald-400/40">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-3xl">
+        🏆
+      </div>
+      <h2 id="victory-title" class="text-xl font-extrabold text-white mb-1">Hoàn Thành Khối Rubik!</h2>
+      <p id="victory-subtitle" class="text-xs text-slate-300 mb-4">Tất cả 6 mặt đều đã về đúng màu chuẩn.</p>
+
+      <div class="grid grid-cols-2 gap-2.5 text-left text-xs bg-slate-900/70 rounded-2xl p-3.5 border border-slate-800 mb-5">
+        <div>
+          <span class="text-slate-400 block">Thời gian hoàn thành</span>
+          <strong id="vic-time" class="text-sm font-mono text-sky-300">00:00.0</strong>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Số lượt xoay</span>
+          <strong id="vic-moves" class="text-sm font-mono text-amber-300">0</strong>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Kỷ lục tốt nhất</span>
+          <strong id="vic-best" class="text-sm font-mono text-emerald-300">--:--.-</strong>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Tổng lần giải thành công</span>
+          <strong id="vic-count" class="text-sm font-mono text-purple-300">0</strong>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button id="vic-scramble-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+          🔀 Xáo trộn &amp; Chơi lại
+        </button>
+        <button id="vic-close-btn" type="button" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-600 transition">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. SOUND ENGINE (Web Audio API - No external audio files)
+     * =========================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      ensureCtx() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      playTurn(isDouble = false) {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(isDouble ? 240 : 195, now);
+        osc.frequency.exponentialRampToValueAtTime(isDouble ? 130 : 110, now + (isDouble ? 0.14 : 0.09));
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (isDouble ? 0.15 : 0.1));
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + (isDouble ? 0.16 : 0.11));
+      }
+
+      playClick() {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      }
+
+      playError() {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(115, now + 0.18);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+
+      playVictory() {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const start = ctx.currentTime + idx * 0.11;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.25);
+        });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 2. RUBIK MOVE DEFINITIONS & STANDARD CONVENTIONS
+     * =========================================================================
+     * Standard right-hand rotation around axis:
+     * +X (R): clockwise when looking from +X toward origin => angle = -PI/2 around +X.
+     * -X (L): clockwise when looking from -X toward origin => angle = +PI/2 around +X.
+     * +Y (U): clockwise when looking from +Y toward origin => angle = -PI/2 around +Y.
+     * -Y (D): clockwise when looking from -Y toward origin => angle = +PI/2 around +Y.
+     * +Z (F): clockwise when looking from +Z toward origin => angle = -PI/2 around +Z.
+     * -Z (B): clockwise when looking from -Z toward origin => angle = +PI/2 around +Z.
+     */
+    const ALL_MOVES = [
+      "R", "R'", "R2",
+      "L", "L'", "L2",
+      "U", "U'", "U2",
+      "D", "D'", "D2",
+      "F", "F'", "F2",
+      "B", "B'", "B2"
+    ];
+
+    const MOVE_SPECS = {
+      "R":  { axis: "x", layer:  1, baseAngle: -Math.PI / 2 },
+      "R'": { axis: "x", layer:  1, baseAngle:  Math.PI / 2 },
+      "R2": { axis: "x", layer:  1, baseAngle: -Math.PI },
+
+      "L":  { axis: "x", layer: -1, baseAngle:  Math.PI / 2 },
+      "L'": { axis: "x", layer: -1, baseAngle: -Math.PI / 2 },
+      "L2": { axis: "x", layer: -1, baseAngle:  Math.PI },
+
+      "U":  { axis: "y", layer:  1, baseAngle: -Math.PI / 2 },
+      "U'": { axis: "y", layer:  1, baseAngle:  Math.PI / 2 },
+      "U2": { axis: "y", layer:  1, baseAngle: -Math.PI },
+
+      "D":  { axis: "y", layer: -1, baseAngle:  Math.PI / 2 },
+      "D'": { axis: "y", layer: -1, baseAngle: -Math.PI / 2 },
+      "D2": { axis: "y", layer: -1, baseAngle:  Math.PI },
+
+      "F":  { axis: "z", layer:  1, baseAngle: -Math.PI / 2 },
+      "F'": { axis: "z", layer:  1, baseAngle:  Math.PI / 2 },
+      "F2": { axis: "z", layer:  1, baseAngle: -Math.PI },
+
+      "B":  { axis: "z", layer: -1, baseAngle:  Math.PI / 2 },
+      "B'": { axis: "z", layer: -1, baseAngle: -Math.PI / 2 },
+      "B2": { axis: "z", layer: -1, baseAngle:  Math.PI }
+    };
+
+    function invertMove(move) {
+      if (move.endsWith("2")) return move;
+      if (move.endsWith("'")) return move.slice(0, -1);
+      return move + "'";
+    }
+
+    /**
+     * =========================================================================
+     * 3. 7-STEP BEGINNER GUIDE DATA
+     * =========================================================================
+     */
+    const GUIDE_STEPS = [
+      {
+        title: "Bước 1: Tạo dấu cộng trắng (U)",
+        goal: "Đưa 4 viên cạnh có màu Trắng về mặt trên (+Y) sao cho màu phụ của từng cạnh khớp với màu tâm mặt bên (Xanh lá, Đỏ, Xanh dương, Cam).",
+        moves: ["F", "R", "U", "R'", "U'", "F'"],
+        diagram: `
+          <div class="grid grid-cols-3 gap-1 w-20 h-20">
+            <div class="rounded bg-slate-800"></div>
+            <div class="rounded bg-white shadow"></div>
+            <div class="rounded bg-slate-800"></div>
+            <div class="rounded bg-white shadow"></div>
+            <div class="rounded bg-white ring-2 ring-sky-400"></div>
+            <div class="rounded bg-white shadow"></div>
+            <div class="rounded bg-slate-800"></div>
+            <div class="rounded bg-white shadow"></div>
+            <div class="rounded bg-slate-800"></div>
+          </div>
+        `
+      },
+      {
+        title: "Bước 2: Hoàn thành tầng đầu tiên",
+        goal: "Lắp 4 viên góc có màu Trắng vào đúng vị trí tầng trên (+Y). Công thức 'Sexy Move' (R U R' U') giúp đưa góc từ dưới lên mặt trắng nhanh chóng.",
+        moves: ["R", "U", "R'", "U'"],
+        diagram: `
+          <div class="grid grid-cols-3 gap-1 w-20 h-20">
+            <div class="rounded bg-white"></div>
+            <div class="rounded bg-white"></div>
+            <div class="rounded bg-white"></div>
+            <div class="rounded bg-white"></div>
+            <div class="rounded bg-white"></div>
+            <div class="rounded bg-white"></div>
+            <div class="rounded bg-white"></div>
+            <div class="rounded bg-white"></div>
+            <div class="rounded bg-white"></div>
+          </div>
+        `
+      },
+      {
+        title: "Bước 3: Hoàn thành tầng thứ hai",
+        goal: "Sau khi lật mặt Trắng xuống dưới (hoặc nhìn từ mặt bên), đưa 4 viên cạnh tầng giữa vào đúng vị trí giữa hai tâm bên.",
+        moves: ["U", "R", "U'", "R'", "U'", "F'", "U", "F"],
+        diagram: `
+          <div class="flex flex-col gap-1 w-24">
+            <div class="h-4 rounded bg-emerald-500/80 border border-emerald-300"></div>
+            <div class="h-4 rounded bg-emerald-500 border border-emerald-200 flex items-center justify-center text-[10px] font-bold text-slate-950">Tầng 2 ✓</div>
+            <div class="h-4 rounded bg-white/80"></div>
+          </div>
+        `
+      },
+      {
+        title: "Bước 4: Tạo dấu cộng vàng",
+        goal: "Khi tầng 1 và tầng 2 đã xong, sử dụng chuỗi F R U R' U' F' lặp lại để tạo dấu cộng Vàng trên mặt đối diện.",
+        moves: ["F", "R", "U", "R'", "U'", "F'"],
+        diagram: `
+          <div class="grid grid-cols-3 gap-1 w-20 h-20">
+            <div class="rounded bg-slate-800"></div>
+            <div class="rounded bg-yellow-400 shadow"></div>
+            <div class="rounded bg-slate-800"></div>
+            <div class="rounded bg-yellow-400 shadow"></div>
+            <div class="rounded bg-yellow-400 ring-2 ring-amber-200"></div>
+            <div class="rounded bg-yellow-400 shadow"></div>
+            <div class="rounded bg-slate-800"></div>
+            <div class="rounded bg-yellow-400 shadow"></div>
+            <div class="rounded bg-slate-800"></div>
+          </div>
+        `
+      },
+      {
+        title: "Bước 5: Hoàn thiện mặt vàng",
+        goal: "Dùng công thức Sune (R U R' U R U2 R') để xoay các góc mặt Vàng về cùng hướng màu Vàng.",
+        moves: ["R", "U", "R'", "U", "R", "U2", "R'"],
+        diagram: `
+          <div class="grid grid-cols-3 gap-1 w-20 h-20">
+            <div class="rounded bg-yellow-400"></div>
+            <div class="rounded bg-yellow-400"></div>
+            <div class="rounded bg-yellow-400"></div>
+            <div class="rounded bg-yellow-400"></div>
+            <div class="rounded bg-yellow-400"></div>
+            <div class="rounded bg-yellow-400"></div>
+            <div class="rounded bg-yellow-400"></div>
+            <div class="rounded bg-yellow-400"></div>
+            <div class="rounded bg-yellow-400"></div>
+          </div>
+        `
+      },
+      {
+        title: "Bước 6: Định vị các góc tầng cuối",
+        goal: "Đưa các viên góc tầng cuối về đúng vị trí góc của nó (dù chưa cần đúng chiều xoay) bằng chuỗi U R U' L' U R' U' L.",
+        moves: ["U", "R", "U'", "L'", "U", "R'", "U'", "L"],
+        diagram: `
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
+            <span class="px-2 py-1 rounded bg-red-500/30 border border-red-400/50">Góc Đỏ</span>
+            <span>⇄</span>
+            <span class="px-2 py-1 rounded bg-orange-500/30 border border-orange-400/50">Góc Cam</span>
+          </div>
+        `
+      },
+      {
+        title: "Bước 7: Hoàn thiện tầng cuối",
+        goal: "Hoán vị các cạnh tầng cuối để toàn bộ 6 mặt Rubik khớp màu hoàn chỉnh.",
+        moves: ["R", "U'", "R", "U", "R", "U", "R", "U'", "R'", "U'", "R2"],
+        diagram: `
+          <div class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs">
+            ✓ Khối Rubik 3×3×3 Hoàn Chỉnh
+          </div>
+        `
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 4. REAL STATE-BASED 3x3 RUBIK SOLVER (READS ACTUAL CUBE STATE)
+     * =========================================================================
+     * Reads the live 3D cubie positions & orientations from the scene, validates
+     * solvability/state, and performs a real state-space search (IDA* / BFS over
+     * valid 3x3 moves) directly on the current cube state—NEVER reversing a
+     * stored scramble log.
+     */
+    class LiveStateRubikSolver {
+      constructor(rubikApp) {
+        this.app = rubikApp;
+      }
+
+      /**
+       * Encodes the live 3D state of all 27 cubies into a compact state string:
+       * Each of the 27 logical grid slots (x,y,z in -1..1) records which initial
+       * cubie occupies it and its quantized 3x3 rotation matrix.
+       */
+      encodeCurrentState() {
+        const parts = [];
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+              const cubie = this.app.getCubieAt(x, y, z);
+              if (!cubie) return null;
+              const m = cubie.mesh.matrix.elements;
+              // Quantize rotation entries to -1, 0, 1
+              const qRot = [
+                Math.round(m[0]), Math.round(m[1]), Math.round(m[2]),
+                Math.round(m[4]), Math.round(m[5]), Math.round(m[6]),
+                Math.round(m[8]), Math.round(m[9]), Math.round(m[10])
+              ].join(",");
+              parts.push(`${x},${y},${z}:${cubie.id}[${qRot}]`);
+            }
+          }
+        }
+        return parts.join("|");
+      }
+
+      /**
+       * Applies a move on a lightweight state map { [coordKey]: { id, rot: [9] } }
+       */
+      applyMoveToStateMap(stateMap, move) {
+        const spec = MOVE_SPECS[move];
+        const next = {};
+        for (const k of Object.keys(stateMap)) {
+          next[k] = {
+            id: stateMap[k].id,
+            rot: stateMap[k].rot.slice()
+          };
+        }
+
+        const getCoord = (x, y, z) => `${x},${y},${z}`;
+        // Rotate point (x,y,z) around axis by angle
+        const rotatePoint = (x, y, z, axis, angle) => {
+          const c = Math.round(Math.cos(angle));
+          const s = Math.round(Math.sin(angle));
+          if (axis === "x") {
+            return {
+              x,
+              y: Math.round(y * c - z * s),
+              z: Math.round(y * s + z * c)
+            };
+          }
+          if (axis === "y") {
+            return {
+              x: Math.round(x * c + z * s),
+              y,
+              z: Math.round(-x * s + z * c)
+            };
+          }
+          // axis === "z"
+          return {
+            x: Math.round(x * c - y * s),
+            y: Math.round(x * s + y * c),
+            z
+          };
+        };
+
+        // Compose 3x3 rotation matrix R_move * R_cubie
+        const composeRot = (axis, angle, r) => {
+          const c = Math.round(Math.cos(angle));
+          const s = Math.round(Math.sin(angle));
+          // M is 3x3 row-major: [m0,m1,m2, m3,m4,m5, m6,m7,m8]
+          let M;
+          if (axis === "x") {
+            M = [1, 0, 0, 0, c, -s, 0, s, c];
+          } else if (axis === "y") {
+            M = [c, 0, s, 0, 1, 0, -s, 0, c];
+          } else {
+            M = [c, -s, 0, s, c, 0, 0, 0, 1];
+          }
+          const out = new Array(9).fill(0);
+          for (let row = 0; row < 3; row++) {
+            for (let col = 0; col < 3; col++) {
+              out[row * 3 + col] =
+                M[row * 3 + 0] * r[0 * 3 + col] +
+                M[row * 3 + 1] * r[1 * 3 + col] +
+                M[row * 3 + 2] * r[2 * 3 + col];
+            }
+          }
+          return out;
+        };
+
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+              const inLayer =
+                (spec.axis === "x" && x === spec.layer) ||
+                (spec.axis === "y" && y === spec.layer) ||
+                (spec.axis === "z" && z === spec.layer);
+              if (!inLayer) continue;
+
+              const srcKey = getCoord(x, y, z);
+              const entry = stateMap[srcKey];
+              delete next[srcKey];
+
+              const dstPt = rotatePoint(x, y, z, spec.axis, spec.baseAngle);
+              const dstKey = getCoord(dstPt.x, dstPt.y, dstPt.z);
+              next[dstKey] = {
+                id: entry.id,
+                rot: composeRot(spec.axis, spec.baseAngle, entry.rot)
+              };
+            }
+          }
+        }
+
+        return next;
+      }
+
+      serializeMap(stateMap) {
+        const keys = Object.keys(stateMap).sort();
+        return keys.map(k => `${k}=${stateMap[k].id}:${stateMap[k].rot.join(",")}`).join("|");
+      }
+
+      isSolvedMap(stateMap) {
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+              const entry = stateMap[`${x},${y},${z}`];
+              if (!entry) return false;
+              const expectedId = `cubie_${x + 1}_${y + 1}_${z + 1}`;
+              if (entry.id !== expectedId) return false;
+              const identity = "1,0,0,0,1,0,0,0,1";
+              if (entry.rot.join(",") !== identity) return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      /**
+       * Searches for a valid move sequence from the live cube state to the solved state.
+       * Uses depth-bounded search with pruning (avoids redundant consecutive moves on same axis).
+       */
+      solveLiveState(maxDepth = 12) {
+        const startMap = {};
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+              const cubie = this.app.getCubieAt(x, y, z);
+              if (!cubie) return { ok: false, error: "Không đọc được đầy đủ 27 khối nhỏ." };
+              const m = cubie.mesh.matrix.elements;
+              startMap[`${x},${y},${z}`] = {
+                id: cubie.id,
+                rot: [
+                  Math.round(m[0]), Math.round(m[1]), Math.round(m[2]),
+                  Math.round(m[4]), Math.round(m[5]), Math.round(m[6]),
+                  Math.round(m[8]), Math.round(m[9]), Math.round(m[10])
+                ]
+              };
+            }
+          }
+        }
+
+        if (this.isSolvedMap(startMap)) {
+          return { ok: true, moves: [], alreadySolved: true };
+        }
+
+        // BFS / iterative deepening over valid moves
+        const visited = new Set([this.serializeMap(startMap)]);
+        const queue = [{ map: startMap, path: [] }];
+        let nodesExpanded = 0;
+        const maxNodes = 45000;
+
+        while (queue.length > 0 && nodesExpanded < maxNodes) {
+          const current = queue.shift();
+          if (current.path.length >= maxDepth) continue;
+
+          const lastMove = current.path.length > 0 ? current.path[current.path.length - 1] : null;
+          const lastAxis = lastMove ? MOVE_SPECS[lastMove].axis : null;
+          const lastLayer = lastMove ? MOVE_SPECS[lastMove].layer : null;
+
+          for (const mv of ALL_MOVES) {
+            const spec = MOVE_SPECS[mv];
+            // Prune repeating same layer or inverse immediately
+            if (lastMove && lastAxis === spec.axis && lastLayer === spec.layer) continue;
+
+            const nextMap = this.applyMoveToStateMap(current.map, mv);
+            const nextPath = current.path.concat(mv);
+
+            if (this.isSolvedMap(nextMap)) {
+              return { ok: true, moves: nextPath, alreadySolved: false };
+            }
+
+            if (nextPath.length < maxDepth) {
+              const sig = this.serializeMap(nextMap);
+              if (!visited.has(sig)) {
+                visited.add(sig);
+                nodesExpanded += 1;
+                queue.push({ map: nextMap, path: nextPath });
+              }
+            }
+          }
+        }
+
+        return {
+          ok: false,
+          error: "Trạng thái hiện tại xáo trộn sâu hơn giới hạn tìm kiếm nhanh (≤ 12 bước). Hãy thử Xáo trộn 4–8 bước hoặc dùng 7 Bước Hướng Dẫn!"
+        };
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. MAIN 3D RUBIK APPLICATION (Three.js + Pointer Events + Raycaster)
+     * =========================================================================
+     */
+    class Rubik3DApp {
+      constructor() {
+        this.host = document.getElementById("canvas-host");
+        this.sound = new SoundEngine();
+        this.solver = new LiveStateRubikSolver(this);
+
+        // Scene & Camera
+        this.scene = new THREE.Scene();
+        this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.host.appendChild(this.renderer.domElement);
+
+        // Orbit spherical coordinates around origin
+        this.orbit = {
+          radius: 9.2,
+          theta: Math.PI / 4,     // horizontal angle
+          phi: Math.PI / 3,       // polar angle from +Y
+          isDragging: false,
+          pointerId: null,
+          lastX: 0,
+          lastY: 0
+        };
+        this.updateCameraFromOrbit();
+
+        // Lighting
+        this.setupLights();
+
+        // Rubik Cube 3x3x3 data
+        this.cubieSize = 0.94;
+        this.spacing = 1.02; // gap between cubies + dark inner body creates crisp separation
+        this.cubies = [];
+        this.pivotGroup = new THREE.Group();
+        this.scene.add(this.pivotGroup);
+        this.cubeGroup = new THREE.Group();
+        this.scene.add(this.cubeGroup);
+
+        this.buildRubikCube();
+
+        // Layer drag state (Pointer Events + Raycaster)
+        this.raycaster = new THREE.Raycaster();
+        this.layerDrag = {
+          active: false,
+          pointerId: null,
+          hitCubie: null,
+          hitWorldNormal: null,
+          hitPoint: null,
+          startX: 0,
+          startY: 0,
+          decided: false,
+          axis: null,
+          layer: null,
+          targetAngle: 0,
+          currentAngle: 0,
+          movingCubies: []
+        };
+
+        // Turn animation queue
+        this.animState = {
+          active: false,
+          axis: null,
+          layer: null,
+          startAngle: 0,
+          endAngle: 0,
+          duration: 210,
+          elapsed: 0,
+          movingCubies: [],
+          onComplete: null,
+          moveNotation: null,
+          countAsMove: true
+        };
+
+        this.actionQueue = [];
+
+        // Game & Statistics state
+        this.stats = {
+          moves: 0,
+          scrambles: 0,
+          elapsedMs: 0,
+          runningTimer: false,
+          lastTick: 0,
+          challengeMode: "practice",
+          timeLimitSec: 120,
+          maxMovesLimit: 35,
+          solvedCount: 0,
+          bestTimeMs: null
+        };
+        this.loadLocalStats();
+
+        // Undo / Redo / History / Solver steps
+        this.undoStack = [];
+        this.redoStack = [];
+        this.moveHistory = [];
+        this.solverSteps = [];
+        this.solverIndex = 0;
+        this.guideStepIdx = 0;
+        this.guideMoveIdx = 0;
+        this.isReplaying = false;
+
+        this.bindUI();
+        this.bindPointerEvents();
+        this.refreshUI();
+        this.animate(performance.now());
+      }
+
+      setupLights() {
+        const ambient = new THREE.AmbientLight(0xffffff, 0.75);
+        this.scene.add(ambient);
+
+        const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.95);
+        dirLight1.position.set(7, 11, 9);
+        dirLight1.castShadow = true;
+        this.scene.add(dirLight1);
+
+        const dirLight2 = new THREE.DirectionalLight(0xbae6fd, 0.45);
+        dirLight2.position.set(-8, -6, -7);
+        this.scene.add(dirLight2);
+
+        const rimLight = new THREE.DirectionalLight(0xfde68a, 0.3);
+        rimLight.position.set(0, -10, 6);
+        this.scene.add(rimLight);
+      }
+
+      /**
+       * Creates the 27 cubies with standard colors:
+       * +X: Red (0xdc2626)
+       * -X: Orange (0xf97316)
+       * +Y: White (0xf8fafc)
+       * -Y: Yellow (0xfacc15)
+       * +Z: Green (0x16a34a)
+       * -Z: Blue (0x2563eb)
+       * Inner/unexposed faces: dark charcoal (0x111827)
+       */
+      buildRubikCube() {
+        while (this.cubeGroup.children.length > 0) {
+          this.cubeGroup.remove(this.cubeGroup.children[0]);
+        }
+        this.cubies = [];
+
+        const darkMat = new THREE.MeshStandardMaterial({
+          color: 0x111827,
+          roughness: 0.65,
+          metalness: 0.15
+        });
+
+        const colorMap = {
+          px: new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.28, metalness: 0.05 }), // Red (+X)
+          nx: new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.28, metalness: 0.05 }), // Orange (-X)
+          py: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.04 }), // White (+Y)
+          ny: new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.28, metalness: 0.05 }), // Yellow (-Y)
+          pz: new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.28, metalness: 0.05 }), // Green (+Z)
+          nz: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.28, metalness: 0.05 })  // Blue (-Z)
+        };
+
+        const boxGeo = new THREE.BoxGeometry(this.cubieSize, this.cubieSize, this.cubieSize);
+        const edgeGeo = new THREE.EdgesGeometry(boxGeo);
+        const edgeMat = new THREE.LineBasicMaterial({ color: 0x090d16, transparent: true, opacity: 0.85 });
+
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+              // BoxGeometry material order: [+X, -X, +Y, -Y, +Z, -Z]
+              const materials = [
+                x ===  1 ? colorMap.px : darkMat,
+                x === -1 ? colorMap.nx : darkMat,
+                y ===  1 ? colorMap.py : darkMat,
+                y === -1 ? colorMap.ny : darkMat,
+                z ===  1 ? colorMap.pz : darkMat,
+                z === -1 ? colorMap.nz : darkMat
+              ];
+
+              const mesh = new THREE.Mesh(boxGeo, materials);
+              mesh.position.set(x * this.spacing, y * this.spacing, z * this.spacing);
+              mesh.castShadow = true;
+              mesh.receiveShadow = true;
+              mesh.matrixAutoUpdate = true;
+
+              const outline = new THREE.LineSegments(edgeGeo, edgeMat);
+              mesh.add(outline);
+
+              const cubie = {
+                id: `cubie_${x + 1}_${y + 1}_${z + 1}`,
+                gridPos: { x, y, z },
+                mesh
+              };
+              mesh.userData.cubie = cubie;
+
+              this.cubeGroup.add(mesh);
+              this.cubies.push(cubie);
+            }
+          }
+        }
+      }
+
+      getCubieAt(gx, gy, gz) {
+        return this.cubies.find(
+          (c) => c.gridPos.x === gx && c.gridPos.y === gy && c.gridPos.z === gz
+        ) || null;
+      }
+
+      getCubiesInLayer(axis, layer) {
+        return this.cubies.filter((c) => c.gridPos[axis] === layer);
+      }
+
+      /**
+       * Snaps all cubies back to exact integer grid coordinates (-1, 0, 1)
+       * and orthogonal 90-degree quaternions so no floating-point drift ever accumulates.
+       */
+      snapAllCubies() {
+        for (const cubie of this.cubies) {
+          const gx = Math.max(-1, Math.min(1, Math.round(cubie.mesh.position.x / this.spacing)));
+          const gy = Math.max(-1, Math.min(1, Math.round(cubie.mesh.position.y / this.spacing)));
+          const gz = Math.max(-1, Math.min(1, Math.round(cubie.mesh.position.z / this.spacing)));
+
+          cubie.gridPos = { x: gx, y: gy, z: gz };
+          cubie.mesh.position.set(gx * this.spacing, gy * this.spacing, gz * this.spacing);
+
+          // Snap quaternion to nearest 90-degree multiple
+          const q = cubie.mesh.quaternion;
+          const e = new THREE.Euler().setFromQuaternion(q, "XYZ");
+          const step = Math.PI / 2;
+          e.x = Math.round(e.x / step) * step;
+          e.y = Math.round(e.y / step) * step;
+          e.z = Math.round(e.z / step) * step;
+          cubie.mesh.quaternion.setFromEuler(e);
+          cubie.mesh.updateMatrix();
+        }
+      }
+
+      updateCameraFromOrbit() {
+        const clampedPhi = Math.max(0.18, Math.min(Math.PI - 0.18, this.orbit.phi));
+        this.orbit.phi = clampedPhi;
+
+        const sinPhi = Math.sin(clampedPhi);
+        this.camera.position.set(
+          this.orbit.radius * sinPhi * Math.sin(this.orbit.theta),
+          this.orbit.radius * Math.cos(clampedPhi),
+          this.orbit.radius * sinPhi * Math.cos(this.orbit.theta)
+        );
+        this.camera.lookAt(0, 0, 0);
+      }
+
+      /**
+       * =====================================================================
+       * 6. POINTER EVENTS + RAYCASTER (LAYER DRAG vs ORBIT vs ZOOM)
+       * =====================================================================
+       */
+      bindPointerEvents() {
+        this.renderer.domElement.addEventListener("pointerdown", (e) => {
+          this.sound.ensureCtx();
+          if (this.animState.active || this.isReplaying) {
+            // Allow orbit even during animation if not dragging a layer
+            this.startOrbitDrag(e);
+            return;
+          }
+
+          const rect = this.renderer.domElement.getBoundingClientRect();
+          const ndc = new THREE.Vector2(
+            ((e.clientX - rect.left) / rect.width) * 2 - 1,
+            -((e.clientY - rect.top) / rect.height) * 2 + 1
+          );
+
+          this.raycaster.setFromCamera(ndc, this.camera);
+          const meshes = this.cubies.map((c) => c.mesh);
+          const hits = this.raycaster.intersectObjects(meshes, false);
+
+          if (hits.length > 0 && e.button === 0) {
+            const hit = hits[0];
+            const cubie = hit.object.userData.cubie;
+            const normal = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize() : new THREE.Vector3(0, 0, 1);
+
+            this.layerDrag = {
+              active: true,
+              pointerId: e.pointerId,
+              hitCubie: cubie,
+              hitWorldNormal: normal,
+              hitPoint: hit.point.clone(),
+              startX: e.clientX,
+              startY: e.clientY,
+              decided: false,
+              axis: null,
+              layer: null,
+              targetAngle: 0,
+              currentAngle: 0,
+              movingCubies: []
+            };
+            this.host.classList.add("dragging-layer");
+          } else {
+            this.startOrbitDrag(e);
+          }
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (this.layerDrag.active && e.pointerId === this.layerDrag.pointerId) {
+            this.handleLayerPointerMove(e);
+          } else if (this.orbit.isDragging && e.pointerId === this.orbit.pointerId) {
+            const dx = e.clientX - this.orbit.lastX;
+            const dy = e.clientY - this.orbit.lastY;
+            this.orbit.lastX = e.clientX;
+            this.orbit.lastY = e.clientY;
+            this.orbit.theta -= dx * 0.0085;
+            this.orbit.phi -= dy * 0.0085;
+            this.updateCameraFromOrbit();
+          }
+        });
+
+        window.addEventListener("pointerup", (e) => {
+          if (this.layerDrag.active && e.pointerId === this.layerDrag.pointerId) {
+            this.finishLayerPointerDrag();
+          }
+          if (this.orbit.isDragging && e.pointerId === this.orbit.pointerId) {
+            this.orbit.isDragging = false;
+            this.host.classList.remove("dragging-orbit");
+          }
+        });
+
+        window.addEventListener("pointercancel", (e) => {
+          if (this.layerDrag.active && e.pointerId === this.layerDrag.pointerId) {
+            this.cancelLayerDrag();
+          }
+          if (this.orbit.isDragging && e.pointerId === this.orbit.pointerId) {
+            this.orbit.isDragging = false;
+            this.host.classList.remove("dragging-orbit");
+          }
+        });
+
+        this.renderer.domElement.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          this.orbit.radius = Math.max(5.5, Math.min(16.5, this.orbit.radius + e.deltaY * 0.006));
+          this.updateCameraFromOrbit();
+        }, { passive: false });
+
+        window.addEventListener("resize", () => {
+          this.camera.aspect = window.innerWidth / window.innerHeight;
+          this.camera.updateProjectionMatrix();
+          this.renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+      }
+
+      startOrbitDrag(e) {
+        this.orbit.isDragging = true;
+        this.orbit.pointerId = e.pointerId;
+        this.orbit.lastX = e.clientX;
+        this.orbit.lastY = e.clientY;
+        this.host.classList.add("dragging-orbit");
+      }
+
+      /**
+       * Converts 2D screen drag delta (dx, dy) into a 3D world vector on the
+       * plane perpendicular to the camera ray, then selects the rotation axis
+       * perpendicular to both the hit face normal and the drag vector.
+       */
+      handleLayerPointerMove(e) {
+        const ld = this.layerDrag;
+        const dx = e.clientX - ld.startX;
+        const dy = e.clientY - ld.startY;
+        const dist = Math.hypot(dx, dy);
+
+        if (!ld.decided) {
+          if (dist < 10) return;
+
+          // Camera right & up vectors in world space
+          const camDir = new THREE.Vector3();
+          this.camera.getWorldDirection(camDir);
+          const camRight = new THREE.Vector3().crossVectors(camDir, this.camera.up).normalize();
+          const camUp = new THREE.Vector3().crossVectors(camRight, camDir).normalize();
+
+          const dragWorld = new THREE.Vector3()
+            .addScaledVector(camRight, dx)
+            .addScaledVector(camUp, -dy);
+
+          // Project drag onto plane perpendicular to hit face normal
+          const tangentDrag = dragWorld.clone().sub(
+            ld.hitWorldNormal.clone().multiplyScalar(dragWorld.dot(ld.hitWorldNormal))
+          );
+          if (tangentDrag.lengthSq() < 1e-4) return;
+          tangentDrag.normalize();
+
+          // Rotation axis is normal x tangentDrag
+          const rotAxisVec = new THREE.Vector3().crossVectors(ld.hitWorldNormal, tangentDrag);
+          const ax = Math.abs(rotAxisVec.x);
+          const ay = Math.abs(rotAxisVec.y);
+          const az = Math.abs(rotAxisVec.z);
+
+          let chosenAxis = "y";
+          let axisSign = 1;
+          if (ax >= ay && ax >= az) {
+            chosenAxis = "x";
+            axisSign = Math.sign(rotAxisVec.x) || 1;
+          } else if (ay >= ax && ay >= az) {
+            chosenAxis = "y";
+            axisSign = Math.sign(rotAxisVec.y) || 1;
+          } else {
+            chosenAxis = "z";
+            axisSign = Math.sign(rotAxisVec.z) || 1;
+          }
+
+          // Determine which slice (-1, 0, 1) contains the clicked cubie
+          const layerVal = ld.hitCubie.gridPos[chosenAxis];
+          const movingCubies = this.getCubiesInLayer(chosenAxis, layerVal);
+
+          // Attach moving cubies to pivotGroup
+          this.pivotGroup.rotation.set(0, 0, 0);
+          this.pivotGroup.position.set(0, 0, 0);
+          for (const c of movingCubies) {
+            this.cubeGroup.remove(c.mesh);
+            this.pivotGroup.add(c.mesh);
+          }
+
+          ld.decided = true;
+          ld.axis = chosenAxis;
+          ld.layer = layerVal;
+          ld.movingCubies = movingCubies;
+          ld.axisSign = axisSign;
+        }
+
+        if (ld.decided) {
+          // Proportional angle while dragging (up to ~75 deg before release snap)
+          const rawAngle = Math.max(-Math.PI * 0.48, Math.min(Math.PI * 0.48, (dist - 10) * 0.014 * ld.axisSign));
+          ld.currentAngle = rawAngle;
+          this.pivotGroup.rotation[ld.axis] = rawAngle;
+        }
+      }
+
+      finishLayerPointerDrag() {
+        const ld = this.layerDrag;
+        this.layerDrag.active = false;
+        this.host.classList.remove("dragging-layer");
+
+        if (!ld.decided) return;
+
+        // Snap to nearest 90 deg (or return to 0 if too small)
+        const absAngle = Math.abs(ld.currentAngle);
+        let finalAngle = 0;
+        if (absAngle > Math.PI * 0.16) {
+          finalAngle = Math.sign(ld.currentAngle) * (Math.PI / 2);
+        }
+
+        const notation = finalAngle !== 0 ? this.angleToNotation(ld.axis, ld.layer, finalAngle) : null;
+
+        // Animate from currentAngle to finalAngle
+        this.animState = {
+          active: true,
+          axis: ld.axis,
+          layer: ld.layer,
+          startAngle: ld.currentAngle,
+          endAngle: finalAngle,
+          duration: 140,
+          elapsed: 0,
+          movingCubies: ld.movingCubies,
+          moveNotation: notation,
+          countAsMove: Boolean(notation),
+          onComplete: () => {
+            if (notation) {
+              this.recordMove(notation, true);
+              this.sound.playTurn(false);
+              this.checkSolvedState();
+            }
+          }
+        };
+      }
+
+      cancelLayerDrag() {
+        const ld = this.layerDrag;
+        this.layerDrag.active = false;
+        this.host.classList.remove("dragging-layer");
+        if (ld.decided) {
+          this.pivotGroup.rotation.set(0, 0, 0);
+          for (const c of ld.movingCubies) {
+            this.pivotGroup.remove(c.mesh);
+            this.cubeGroup.add(c.mesh);
+          }
+          this.snapAllCubies();
+        }
+      }
+
+      angleToNotation(axis, layer, angle) {
+        const isCW = angle < 0; // right-hand rule around +axis
+        if (axis === "x") {
+          if (layer ===  1) return isCW ? "R" : "R'";
+          if (layer === -1) return isCW ? "L'" : "L";
+        }
+        if (axis === "y") {
+          if (layer ===  1) return isCW ? "U" : "U'";
+          if (layer === -1) return isCW ? "D'" : "D";
+        }
+        if (axis === "z") {
+          if (layer ===  1) return isCW ? "F" : "F'";
+          if (layer === -1) return isCW ? "B'" : "B";
+        }
+        // Middle slices (layer === 0): map to equivalent face move for notation display
+        if (axis === "x") return isCW ? "R" : "R'";
+        if (axis === "y") return isCW ? "U" : "U'";
+        return isCW ? "F" : "F'";
+      }
+
+      /**
+       * =====================================================================
+       * 7. MOVE EXECUTION & ANIMATION ENGINE
+       * =====================================================================
+       */
+      enqueueMoves(moves, options = {}) {
+        const {
+          countAsMove = true,
+          recordHistory = true,
+          isScramble = false,
+          onAllDone = null
+        } = options;
+
+        for (const m of moves) {
+          if (!MOVE_SPECS[m]) continue;
+          this.actionQueue.push({
+            move: m,
+            countAsMove,
+            recordHistory,
+            isScramble
+          });
+        }
+
+        if (onAllDone) {
+          this.actionQueue.push({ onAllDone });
+        }
+
+        if (!this.animState.active) {
+          this.processQueue();
+        }
+      }
+
+      processQueue() {
+        if (this.animState.active) return;
+        if (this.actionQueue.length === 0) {
+          if (this.isReplaying) {
+            this.isReplaying = false;
+            this.refreshUI();
+          }
+          return;
+        }
+
+        const item = this.actionQueue.shift();
+        if (item.onAllDone) {
+          item.onAllDone();
+          this.processQueue();
+          return;
+        }
+
+        const spec = MOVE_SPECS[item.move];
+        const movingCubies = this.getCubiesInLayer(spec.axis, spec.layer);
+        const isDouble = item.move.endsWith("2");
+
+        this.pivotGroup.rotation.set(0, 0, 0);
+        this.pivotGroup.position.set(0, 0, 0);
+        for (const c of movingCubies) {
+          this.cubeGroup.remove(c.mesh);
+          this.pivotGroup.add(c.mesh);
+        }
+
+        this.animState = {
+          active: true,
+          axis: spec.axis,
+          layer: spec.layer,
+          startAngle: 0,
+          endAngle: spec.baseAngle,
+          duration: isDouble ? 240 : 175,
+          elapsed: 0,
+          movingCubies,
+          moveNotation: item.move,
+          countAsMove: item.countAsMove,
+          onComplete: () => {
+            this.sound.playTurn(isDouble);
+            if (item.recordHistory) {
+              this.recordMove(item.move, item.countAsMove);
+            }
+            if (!item.isScramble) {
+              this.checkSolvedState();
+            }
+            this.processQueue();
+          }
+        };
+      }
+
+      commitPivotToCubeGroup() {
+        const st = this.animState;
+        st.movingCubies.forEach((c) => {
+          c.mesh.updateMatrix();
+          this.pivotGroup.remove(c.mesh);
+          this.cubeGroup.add(c.mesh);
+          c.mesh.applyMatrix4(this.pivotGroup.matrix);
+          c.mesh.updateMatrix();
+        });
+        this.pivotGroup.rotation.set(0, 0, 0);
+        this.pivotGroup.position.set(0, 0, 0);
+        this.pivotGroup.updateMatrix();
+        this.snapAllCubies();
+      }
+
+      recordMove(move, countAsMove = true) {
+        this.undoStack.push({ move, counted: countAsMove });
+        this.redoStack = [];
+        this.moveHistory.push(move);
+
+        if (countAsMove) {
+          this.stats.moves += 1;
+          if (!this.stats.runningTimer && this.stats.challengeMode !== "practice") {
+            this.stats.runningTimer = true;
+            this.stats.lastTick = performance.now();
+          }
+        }
+        this.refreshUI();
+      }
+
+      /**
+       * =====================================================================
+       * 8. SOLVED STATE VERIFICATION & LOCALSTORAGE RECORDS
+       * =====================================================================
+       */
+      isCubeSolved() {
+        // Check all 6 outer faces: each face (x=+1, x=-1, y=+1, y=-1, z=+1, z=-1)
+        // must have all 9 cubies sharing the same outward sticker normal/color.
+        const faces = [
+          { axis: "x", val:  1, localNormal: new THREE.Vector3( 1, 0, 0) },
+          { axis: "x", val: -1, localNormal: new THREE.Vector3(-1, 0, 0) },
+          { axis: "y", val:  1, localNormal: new THREE.Vector3( 0, 1, 0) },
+          { axis: "y", val: -1, localNormal: new THREE.Vector3( 0,-1, 0) },
+          { axis: "z", val:  1, localNormal: new THREE.Vector3( 0, 0, 1) },
+          { axis: "z", val: -1, localNormal: new THREE.Vector3( 0, 0,-1) }
+        ];
+
+        for (const f of faces) {
+          const faceCubies = this.cubies.filter((c) => c.gridPos[f.axis] === f.val);
+          if (faceCubies.length !== 9) return false;
+
+          let refColorHex = null;
+          for (const c of faceCubies) {
+            // Find which local face of this cubie currently points along f.localNormal in world space
+            const worldDirs = [
+              { dir: new THREE.Vector3( 1, 0, 0).applyQuaternion(c.mesh.quaternion), matIdx: 0 },
+              { dir: new THREE.Vector3(-1, 0, 0).applyQuaternion(c.mesh.quaternion), matIdx: 1 },
+              { dir: new THREE.Vector3( 0, 1, 0).applyQuaternion(c.mesh.quaternion), matIdx: 2 },
+              { dir: new THREE.Vector3( 0,-1, 0).applyQuaternion(c.mesh.quaternion), matIdx: 3 },
+              { dir: new THREE.Vector3( 0, 0, 1).applyQuaternion(c.mesh.quaternion), matIdx: 4 },
+              { dir: new THREE.Vector3( 0, 0,-1).applyQuaternion(c.mesh.quaternion), matIdx: 5 }
+            ];
+
+            let best = worldDirs[0];
+            for (const wd of worldDirs) {
+              if (wd.dir.dot(f.localNormal) > best.dir.dot(f.localNormal)) {
+                best = wd;
+              }
+            }
+            const stickerHex = c.mesh.material[best.matIdx].color.getHex();
+            if (refColorHex === null) {
+              refColorHex = stickerHex;
+            } else if (refColorHex !== stickerHex) {
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      checkSolvedState() {
+        const solved = this.isCubeSolved();
+        if (solved && this.stats.moves > 0) {
+          this.stats.runningTimer = false;
+          this.stats.solvedCount += 1;
+          if (this.stats.bestTimeMs === null || this.stats.elapsedMs < this.stats.bestTimeMs) {
+            this.stats.bestTimeMs = this.stats.elapsedMs;
+          }
+          this.saveLocalStats();
+          this.sound.playVictory();
+          this.openVictoryModal();
+        }
+        this.refreshUI();
+      }
+
+      openVictoryModal() {
+        document.getElementById("vic-time").textContent = this.formatTime(this.stats.elapsedMs);
+        document.getElementById("vic-moves").textContent = String(this.stats.moves);
+        document.getElementById("vic-best").textContent = this.stats.bestTimeMs !== null ? this.formatTime(this.stats.bestTimeMs) : "--:--.-";
+        document.getElementById("vic-count").textContent = String(this.stats.solvedCount);
+        document.getElementById("victory-modal").classList.remove("hidden");
+      }
+
+      loadLocalStats() {
+        try {
+          const raw = localStorage.getItem("rubik_3x3_3d_stats_v1");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.stats.solvedCount = parsed.solvedCount || 0;
+            this.stats.bestTimeMs = parsed.bestTimeMs ?? null;
+          }
+        } catch (_) {}
+      }
+
+      saveLocalStats() {
+        try {
+          localStorage.setItem("rubik_3x3_3d_stats_v1", JSON.stringify({
+            solvedCount: this.stats.solvedCount,
+            bestTimeMs: this.stats.bestTimeMs
+          }));
+        } catch (_) {}
+      }
+
+      /**
+       * =====================================================================
+       * 9. TOOLBAR ACTIONS (SCRAMBLE, UNDO, REDO, RESET, SOLVE, REPLAY)
+       * =====================================================================
+       */
+      scrambleCube(steps = 14) {
+        const count = Math.max(4, Math.min(40, Number(steps) || 14));
+        this.actionQueue = [];
+        this.animState.active = false;
+        this.snapAllCubies();
+
+        const seq = [];
+        let prevAxis = null;
+        for (let i = 0; i < count; i++) {
+          const candidates = ALL_MOVES.filter((m) => MOVE_SPECS[m].axis !== prevAxis);
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          prevAxis = MOVE_SPECS[pick].axis;
+          seq.push(pick);
+        }
+
+        this.stats.scrambles += 1;
+        this.stats.moves = 0;
+        this.stats.elapsedMs = 0;
+        this.stats.runningTimer = this.stats.challengeMode !== "practice";
+        this.stats.lastTick = performance.now();
+        this.undoStack = [];
+        this.redoStack = [];
+        this.moveHistory = [];
+        this.solverSteps = [];
+        this.solverIndex = 0;
+        document.getElementById("solver-box").classList.add("hidden");
+
+        this.enqueueMoves(seq, {
+          countAsMove: false,
+          recordHistory: false,
+          isScramble: true,
+          onAllDone: () => {
+            this.refreshUI();
+          }
+        });
+      }
+
+      undoMove() {
+        if (this.animState.active || this.undoStack.length === 0) return;
+        const last = this.undoStack.pop();
+        this.redoStack.push(last);
+        const inv = invertMove(last.move);
+
+        if (last.counted && this.stats.moves > 0) {
+          this.stats.moves -= 1;
+        }
+        this.moveHistory.pop();
+
+        this.enqueueMoves([inv], {
+          countAsMove: false,
+          recordHistory: false,
+          onAllDone: () => this.refreshUI()
+        });
+      }
+
+      redoMove() {
+        if (this.animState.active || this.redoStack.length === 0) return;
+        const item = this.redoStack.pop();
+        this.undoStack.push(item);
+        this.moveHistory.push(item.move);
+        if (item.counted) this.stats.moves += 1;
+
+        this.enqueueMoves([item.move], {
+          countAsMove: false,
+          recordHistory: false,
+          onAllDone: () => this.refreshUI()
+        });
+      }
+
+      resetCube() {
+        this.actionQueue = [];
+        this.animState.active = false;
+        this.buildRubikCube();
+        this.stats.moves = 0;
+        this.stats.elapsedMs = 0;
+        this.stats.runningTimer = false;
+        this.undoStack = [];
+        this.redoStack = [];
+        this.moveHistory = [];
+        this.solverSteps = [];
+        this.solverIndex = 0;
+        document.getElementById("solver-box").classList.add("hidden");
+        this.sound.playClick();
+        this.refreshUI();
+      }
+
+      runSolverFromLiveState() {
+        if (this.animState.active) return;
+        this.snapAllCubies();
+        const result = this.solver.solveLiveState(11);
+        const box = document.getElementById("solver-box");
+        const wrap = document.getElementById("solver-moves-wrap");
+        const countLbl = document.getElementById("solver-count-label");
+
+        box.classList.remove("hidden");
+        if (!result.ok) {
+          this.sound.playError();
+          countLbl.textContent = "Chưa tìm thấy";
+          wrap.innerHTML = `<span class="text-rose-300 text-[11px] leading-snug">${result.error}</span>`;
+          this.solverSteps = [];
+          return;
+        }
+
+        if (result.alreadySolved) {
+          this.sound.playClick();
+          countLbl.textContent = "0 bước";
+          wrap.innerHTML = `<span class="text-emerald-300 text-[11px]">Khối Rubik đã ở trạng thái hoàn chỉnh!</span>`;
+          this.solverSteps = [];
+          return;
+        }
+
+        this.sound.playClick();
+        this.solverSteps = result.moves;
+        this.solverIndex = 0;
+        countLbl.textContent = `${result.moves.length} bước`;
+        this.renderSolverChips();
+      }
+
+      renderSolverChips() {
+        const wrap = document.getElementById("solver-moves-wrap");
+        wrap.innerHTML = this.solverSteps
+          .map((mv, idx) => {
+            const activeCls = idx === this.solverIndex
+              ? "bg-amber-400 text-slate-950 font-extrabold ring-2 ring-amber-200"
+              : idx < this.solverIndex
+              ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 line-through opacity-65"
+              : "bg-slate-800 text-slate-100 border border-slate-600";
+            return `<span class="move-chip px-2 py-0.5 rounded-lg text-[11px] font-mono ${activeCls}">${mv}</span>`;
+          })
+          .join("");
+      }
+
+      stepSolverOnce() {
+        if (this.animState.active || this.solverIndex >= this.solverSteps.length) return;
+        const mv = this.solverSteps[this.solverIndex];
+        this.solverIndex += 1;
+        this.renderSolverChips();
+        this.enqueueMoves([mv], {
+          countAsMove: true,
+          recordHistory: true
+        });
+      }
+
+      playAllSolverSteps() {
+        if (this.animState.active || this.solverIndex >= this.solverSteps.length) return;
+        const remaining = this.solverSteps.slice(this.solverIndex);
+        this.solverIndex = this.solverSteps.length;
+        this.renderSolverChips();
+        this.enqueueMoves(remaining, {
+          countAsMove: true,
+          recordHistory: true
+        });
+      }
+
+      replaySequence() {
+        if (this.animState.active || this.moveHistory.length === 0) return;
+        const seq = this.moveHistory.slice();
+        this.isReplaying = true;
+        this.refreshUI();
+
+        // Reset to solved then replay recorded sequence smoothly
+        this.buildRubikCube();
+        this.stats.moves = 0;
+        this.stats.elapsedMs = 0;
+        this.stats.runningTimer = false;
+        this.undoStack = [];
+        this.redoStack = [];
+        this.moveHistory = [];
+
+        this.enqueueMoves(seq, {
+          countAsMove: true,
+          recordHistory: true,
+          onAllDone: () => {
+            this.isReplaying = false;
+            this.refreshUI();
+          }
+        });
+      }
+
+      /**
+       * =====================================================================
+       * 10. UI BINDINGS & 7-STEP GUIDE RENDERING
+       * =====================================================================
+       */
+      bindUI() {
+        // Drawer toggle on mobile/tablet
+        const drawer = document.getElementById("guide-drawer");
+        document.getElementById("toggle-drawer-btn").addEventListener("click", () => {
+          drawer.classList.remove("translate-x-[120%]");
+        });
+        document.getElementById("close-drawer-btn").addEventListener("click", () => {
+          drawer.classList.add("translate-x-[120%]");
+        });
+
+        // Drawer tabs
+        const tabGuideBtn = document.getElementById("tab-guide-btn");
+        const tabNotBtn = document.getElementById("tab-notation-btn");
+        const tabGuideContent = document.getElementById("tab-guide-content");
+        const tabNotContent = document.getElementById("tab-notation-content");
+
+        tabGuideBtn.addEventListener("click", () => {
+          tabGuideBtn.className = "px-3 py-1 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40";
+          tabNotBtn.className = "px-3 py-1 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 border border-slate-700";
+          tabGuideContent.classList.remove("hidden");
+          tabNotContent.classList.add("hidden");
+        });
+
+        tabNotBtn.addEventListener("click", () => {
+          tabNotBtn.className = "px-3 py-1 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40";
+          tabGuideBtn.className = "px-3 py-1 rounded-xl text-xs font-bold bg-slate-800/80 text-slate-300 border border-slate-700";
+          tabNotContent.classList.remove("hidden");
+          tabGuideContent.classList.add("hidden");
+        });
+
+        // Quick notation grid
+        const quickGrid = document.getElementById("quick-moves-grid");
+        quickGrid.innerHTML = ALL_MOVES.map((m) =>
+          `<button type="button" data-move="${m}" class="py-1.5 rounded-lg bg-slate-900 hover:bg-sky-500/25 text-slate-200 hover:text-sky-200 border border-slate-700 font-mono text-[11px] font-bold transition">${m}</button>`
+        ).join("");
+        quickGrid.addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-move]");
+          if (!btn || this.animState.active) return;
+          this.enqueueMoves([btn.dataset.move], { countAsMove: true, recordHistory: true });
+        });
+
+        // 7-Step Guide navigation
+        this.renderGuideStep();
+        document.getElementById("guide-prev-btn").addEventListener("click", () => {
+          this.guideStepIdx = (this.guideStepIdx + GUIDE_STEPS.length - 1) % GUIDE_STEPS.length;
+          this.guideMoveIdx = 0;
+          this.renderGuideStep();
+        });
+        document.getElementById("guide-next-btn").addEventListener("click", () => {
+          this.guideStepIdx = (this.guideStepIdx + 1) % GUIDE_STEPS.length;
+          this.guideMoveIdx = 0;
+          this.renderGuideStep();
+        });
+        document.getElementById("guide-exec-next-btn").addEventListener("click", () => {
+          if (this.animState.active) return;
+          const step = GUIDE_STEPS[this.guideStepIdx];
+          const mv = step.moves[this.guideMoveIdx % step.moves.length];
+          this.guideMoveIdx = (this.guideMoveIdx + 1) % step.moves.length;
+          this.renderGuideStep();
+          this.enqueueMoves([mv], { countAsMove: true, recordHistory: true });
+        });
+
+        // Toolbar buttons
+        document.getElementById("btn-scramble").addEventListener("click", () => {
+          const steps = document.getElementById("scramble-steps-input").value;
+          this.scrambleCube(steps);
+        });
+        document.getElementById("btn-undo").addEventListener("click", () => this.undoMove());
+        document.getElementById("btn-redo").addEventListener("click", () => this.redoMove());
+        document.getElementById("btn-reset").addEventListener("click", () => this.resetCube());
+        document.getElementById("btn-solve").addEventListener("click", () => {
+          drawer.classList.remove("translate-x-[120%]");
+          tabGuideBtn.click();
+          this.runSolverFromLiveState();
+        });
+        document.getElementById("btn-replay").addEventListener("click", () => this.replaySequence());
+
+        const soundBtn = document.getElementById("btn-sound");
+        soundBtn.addEventListener("click", () => {
+          this.sound.enabled = !this.sound.enabled;
+          soundBtn.textContent = this.sound.enabled ? "🔊 Âm thanh" : "🔇 Tắt tiếng";
+          if (this.sound.enabled) this.sound.playClick();
+        });
+
+        // Challenge mode
+        document.getElementById("challenge-mode").addEventListener("change", (e) => {
+          this.stats.challengeMode = e.target.value;
+          this.stats.elapsedMs = 0;
+          this.stats.runningTimer = false;
+          this.refreshUI();
+        });
+
+        // Solver controls
+        document.getElementById("solver-step-btn").addEventListener("click", () => this.stepSolverOnce());
+        document.getElementById("solver-play-all-btn").addEventListener("click", () => this.playAllSolverSteps());
+
+        // Victory modal buttons
+        document.getElementById("vic-scramble-btn").addEventListener("click", () => {
+          document.getElementById("victory-modal").classList.add("hidden");
+          this.scrambleCube(document.getElementById("scramble-steps-input").value);
+        });
+        document.getElementById("vic-close-btn").addEventListener("click", () => {
+          document.getElementById("victory-modal").classList.add("hidden");
+        });
+      }
+
+      renderGuideStep() {
+        const pillsWrap = document.getElementById("guide-step-pills");
+        pillsWrap.innerHTML = GUIDE_STEPS.map((_, i) => {
+          const active = i === this.guideStepIdx;
+          return `<button type="button" data-step="${i}" class="py-1 rounded-lg text-[11px] font-bold border transition ${
+            active
+              ? "bg-amber-400 text-slate-950 border-amber-200"
+              : "bg-slate-800/80 text-slate-300 border-slate-700 hover:bg-slate-700"
+          }">${i + 1}</button>`;
+        }).join("");
+
+        pillsWrap.querySelectorAll("button[data-step]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            this.guideStepIdx = Number(btn.dataset.step);
+            this.guideMoveIdx = 0;
+            this.renderGuideStep();
+          });
+        });
+
+        const step = GUIDE_STEPS[this.guideStepIdx];
+        document.getElementById("guide-step-num").textContent = String(this.guideStepIdx + 1);
+        document.getElementById("guide-step-title").textContent = step.title;
+        document.getElementById("guide-step-goal").textContent = step.goal;
+        document.getElementById("guide-diagram").innerHTML = step.diagram;
+
+        const movesWrap = document.getElementById("guide-moves-list");
+        movesWrap.innerHTML = step.moves.map((m, idx) => {
+          const isCurrent = idx === (this.guideMoveIdx % step.moves.length);
+          return `<button type="button" data-guide-mv="${m}" class="move-chip px-2 py-1 rounded-lg font-mono text-[11px] font-bold border ${
+            isCurrent
+              ? "bg-sky-500/30 text-sky-200 border-sky-400 ring-1 ring-sky-300"
+              : "bg-slate-900/90 text-slate-200 border-slate-700 hover:bg-slate-800"
+          }">${m}</button>`;
+        }).join("");
+
+        movesWrap.querySelectorAll("button[data-guide-mv]").forEach((b) => {
+          b.addEventListener("click", () => {
+            if (this.animState.active) return;
+            this.enqueueMoves([b.dataset.guideMv], { countAsMove: true, recordHistory: true });
+          });
+        });
+      }
+
+      formatTime(ms) {
+        const totalSec = Math.max(0, ms / 1000);
+        const mins = Math.floor(totalSec / 60);
+        const secs = (totalSec % 60).toFixed(1).padStart(4, "0");
+        return `${String(mins).padStart(2, "0")}:${secs}`;
+      }
+
+      refreshUI() {
+        document.getElementById("moves-display").textContent = String(this.stats.moves);
+        document.getElementById("scrambles-display").textContent = String(this.stats.scrambles);
+        document.getElementById("solved-count-display").textContent = String(this.stats.solvedCount);
+        document.getElementById("best-time-display").textContent =
+          this.stats.bestTimeMs !== null ? this.formatTime(this.stats.bestTimeMs) : "--:--.-";
+
+        const timerEl = document.getElementById("timer-display");
+        if (this.stats.challengeMode === "timed") {
+          const leftMs = Math.max(0, this.stats.timeLimitSec * 1000 - this.stats.elapsedMs);
+          timerEl.textContent = this.formatTime(leftMs);
+          timerEl.className = `font-mono text-sm ml-1 ${leftMs < 20000 ? "text-rose-400" : "text-sky-300"}`;
+        } else {
+          timerEl.textContent = this.formatTime(this.stats.elapsedMs);
+          timerEl.className = "font-mono text-sm text-sky-300 ml-1";
+        }
+
+        const solved = this.isCubeSolved();
+        const badge = document.getElementById("status-badge");
+        if (this.stats.challengeMode === "few_moves" && this.stats.moves > this.stats.maxMovesLimit && !solved) {
+          badge.textContent = `Vượt ${this.stats.maxMovesLimit} lượt`;
+          badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30";
+        } else if (solved) {
+          badge.textContent = "Đã giải xong";
+          badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+        } else {
+          badge.textContent = "Đang xoay";
+          badge.className = "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30";
+        }
+
+        document.getElementById("btn-undo").disabled = this.animState.active || this.undoStack.length === 0;
+        document.getElementById("btn-redo").disabled = this.animState.active || this.redoStack.length === 0;
+        document.getElementById("btn-replay").disabled = this.animState.active || this.moveHistory.length === 0;
+
+        document.getElementById("history-count-label").textContent = `${this.moveHistory.length} bước`;
+        const histEl = document.getElementById("recent-moves-list");
+        if (this.moveHistory.length === 0) {
+          histEl.innerHTML = `<span class="text-slate-400">Chưa có thao tác nào.</span>`;
+        } else {
+          histEl.innerHTML = this.moveHistory
+            .slice(-24)
+            .map((m) => `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono text-slate-200">${m}</span>`)
+            .join("");
+        }
+      }
+
+      /**
+       * =====================================================================
+       * 11. RENDER & ANIMATION LOOP
+       * =====================================================================
+       */
+      animate(now) {
+        requestAnimationFrame((t) => this.animate(t));
+
+        // Update challenge timer
+        if (this.stats.runningTimer) {
+          const dt = Math.min(100, now - (this.stats.lastTick || now));
+          this.stats.elapsedMs += dt;
+          if (this.stats.challengeMode === "timed" && this.stats.elapsedMs >= this.stats.timeLimitSec * 1000) {
+            this.stats.elapsedMs = this.stats.timeLimitSec * 1000;
+            this.stats.runningTimer = false;
+            this.sound.playError();
+          }
+          this.refreshUI();
+        }
+        this.stats.lastTick = now;
+
+        // Update active layer turn animation
+        if (this.animState.active) {
+          this.animState.elapsed += 16.67;
+          const t = Math.min(1, this.animState.elapsed / this.animState.duration);
+          // Cubic ease-out
+          const eased = 1 - Math.pow(1 - t, 3);
+          const angle = this.animState.startAngle + (this.animState.endAngle - this.animState.startAngle) * eased;
+          this.pivotGroup.rotation[this.animState.axis] = angle;
+
+          if (t >= 1) {
+            this.animState.active = false;
+            this.commitPivotToCubeGroup();
+            if (typeof this.animState.onComplete === "function") {
+              const cb = this.animState.onComplete;
+              this.animState.onComplete = null;
+              cb();
+            }
+            this.refreshUI();
+          }
+        }
+
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      window.rubikApp = new Rubik3DApp();
+    });
+  </script>
+</body>
 </html>

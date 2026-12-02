@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBER HERO – Hóa Thân Hacker | Học Viện An Ninh Mạng</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="matrix-bg" aria-hidden="true"></canvas>
+
+  <div class="hud-app">
+    <header class="hud-topbar">
+      <div class="brand-mini">
+        <span class="pulse-dot"></span>
+        <span>CYBER CITY // SIMULATOR</span>
+      </div>
+      <div class="hud-stats-strip">
+        <div class="stat-chip"><span>NHÂN VẬT:</span> <strong id="hud-hero-name">WHITE HAT</strong></div>
+        <div class="stat-chip"><span>CẤP BẬC:</span> <strong id="hud-rank">Newbie Hacker</strong></div>
+        <div class="stat-chip"><span>XP:</span> <strong id="hud-xp">0</strong></div>
+        <div class="stat-chip"><span>TIẾN ĐỘ:</span> <strong id="hud-progress">0 / 30</strong></div>
+        <div class="stat-chip"><span>HUY HIỆU:</span> <strong id="hud-badges">0 / 6</strong></div>
+        <div class="stat-chip"><span>IQ / SEC / ETH / REP:</span> <strong id="hud-metrics">10 / 10 / 10 / 10</strong></div>
+      </div>
+    </header>
+
+    <!-- Màn hình chính -->
+    <main id="screen-home" class="screen active">
+      <section class="hero-banner">
+        <div class="tag-pill">HỌC VIỆN HACKER CYBER CITY • MÔ PHỎNG GIÁO DỤC</div>
+        <h1 class="glitch-logo" data-text="CYBER HERO">CYBER HERO</h1>
+        <p class="hero-story">
+          Chào mừng tân binh đến <strong>Cyber City</strong>! Thành phố đang đối mặt với email lừa đảo, rò rỉ dữ liệu cá nhân,
+          tin giả và lỗ hổng hệ thống. Hãy hóa thân thành Hacker có trách nhiệm để điều tra, giải mã và bảo vệ không gian mạng.
+        </p>
+
+        <div class="main-menu-grid">
+          <button id="btn-start" type="button" class="menu-btn primary">▶ BẮT ĐẦU</button>
+          <button id="btn-continue" type="button" class="menu-btn cyan">⏩ TIẾP TỤC</button>
+          <button id="btn-choose-hero" type="button" class="menu-btn purple">🎭 CHỌN NHÂN VẬT</button>
+          <button id="btn-map" type="button" class="menu-btn green">🗺️ BẢN ĐỒ NHIỆM VỤ</button>
+          <button id="btn-collection" type="button" class="menu-btn amber">🏅 BỘ SƯU TẬP</button>
+          <button id="btn-guide" type="button" class="menu-btn outline">📘 HƯỚNG DẪN</button>
+          <button id="btn-settings" type="button" class="menu-btn outline">⚙️ CÀI ĐẶT &amp; LƯU TRỮ</button>
+        </div>
+      </section>
+
+      <section class="hud-panel current-hero-preview">
+        <div class="panel-header">
+          <h2>NHÂN VẬT ĐANG KÍCH HOẠT</h2>
+          <span id="active-hero-status" class="status-badge">Tự động lưu LocalStorage</span>
+        </div>
+        <div id="active-hero-card" class="active-hero-box"></div>
+      </section>
+    </main>
+
+    <!-- Màn hình chọn nhân vật -->
+    <section id="screen-heroes" class="screen">
+      <div class="screen-head">
+        <h2>CHỌN NHÂN VẬT CYBER HERO</h2>
+        <button type="button" class="btn-back" data-target="screen-home">← Về màn hình chính</button>
+      </div>
+      <p class="screen-sub">
+        Mỗi nhân vật đại diện cho một vai trò và trách nhiệm trong môi trường mô phỏng an ninh mạng. Tích lũy XP để mở khóa nhân vật mới.
+      </p>
+      <div id="hero-list" class="hero-grid"></div>
+    </section>
+
+    <!-- Màn hình bản đồ 6 khu vực -->
+    <section id="screen-map" class="screen">
+      <div class="screen-head">
+        <h2>BẢN ĐỒ NHIỆM VỤ CYBER CITY (6 KHU VỰC • 30 NHIỆM VỤ)</h2>
+        <button type="button" class="btn-back" data-target="screen-home">← Về màn hình chính</button>
+      </div>
+      <p class="screen-sub">
+        Hoàn thành lần lượt các nhiệm vụ để mở khóa nhiệm vụ tiếp theo và mở cổng sang khu vực mới.
+      </p>
+
+      <div id="zones-grid" class="zones-grid"></div>
+
+      <section id="zone-missions-panel" class="hud-panel zone-missions-panel">
+        <div class="panel-header">
+          <div>
+            <h3 id="selected-zone-title">KHU VỰC 1: PHÒNG MÁY CHỦ</h3>
+            <p id="selected-zone-desc" class="muted-small"></p>
+          </div>
+          <span id="selected-zone-progress" class="status-badge">0 / 5 hoàn thành</span>
+        </div>
+        <div id="mission-list" class="mission-list"></div>
+      </section>
+    </section>
+
+    <!-- Màn hình thực thi nhiệm vụ -->
+    <section id="screen-mission" class="screen">
+      <div class="screen-head">
+        <h2 id="mission-screen-title">NHIỆM VỤ</h2>
+        <button type="button" class="btn-back" data-target="screen-map">← Quay lại bản đồ</button>
+      </div>
+      <div id="mission-runner" class="hud-panel mission-runner"></div>
+    </section>
+
+    <!-- Màn hình bộ sưu tập huy hiệu & chỉ số -->
+    <section id="screen-collection" class="screen">
+      <div class="screen-head">
+        <h2>BỘ SƯU TẬP HUY HIỆU, CẤP BẬC &amp; CHỈ SỐ</h2>
+        <button type="button" class="btn-back" data-target="screen-home">← Về màn hình chính</button>
+      </div>
+      <div id="collection-content"></div>
+    </section>
+
+    <!-- Màn hình hướng dẫn & cài đặt -->
+    <section id="screen-subview" class="screen">
+      <div class="screen-head">
+        <h2 id="subview-title">THÔNG TIN</h2>
+        <button type="button" class="btn-back" data-target="screen-home">← Về màn hình chính</button>
+      </div>
+      <div id="subview-content" class="hud-panel"></div>
+    </section>
+  </div>
+
+  <!-- Modal xác nhận đặt lại tiến trình -->
+  <div id="confirm-modal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h3>XÁC NHẬN ĐẶT LẠI TIẾN TRÌNH</h3>
+      <p class="muted-small" style="margin-top:8px;">
+        Hành động này sẽ xóa toàn bộ XP, chỉ số, huy hiệu và nhiệm vụ đã lưu trong LocalStorage và đưa trò chơi về trạng thái ban đầu. Bạn có chắc chắn không?
+      </p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
+        <button id="btn-cancel-reset" type="button" class="btn-back">Hủy</button>
+        <button id="btn-confirm-reset" type="button" class="btn-action danger">Xác nhận đặt lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

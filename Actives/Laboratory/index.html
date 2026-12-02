@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHÒNG THÍ NGHIỆM ẢO — Virtual Science Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: 'Fredoka', 'Nunito', sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: radial-gradient(circle at 15% 15%, #e0f2fe 0%, #f0fdf4 45%, #fef9c3 100%);
+      min-height: 100vh;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    .lab-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.12);
+      border-radius: 1.5rem;
+    }
+
+    .bench-surface {
+      background:
+        linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%),
+        repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.08) 0px, rgba(148, 163, 184, 0.08) 1px, transparent 1px, transparent 32px),
+        repeating-linear-gradient(0deg, rgba(148, 163, 184, 0.08) 0px, rgba(148, 163, 184, 0.08) 1px, transparent 1px, transparent 32px);
+      border: 2px dashed #38bdf8;
+      border-radius: 1.25rem;
+    }
+
+    .tool-chip {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      touch-action: none;
+    }
+    .tool-chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.18);
+    }
+    .tool-chip.selected {
+      border-color: #0284c7;
+      background-color: #e0f2fe;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .scientist-float {
+      animation: floatSoft 3.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    }
+    .glow-success {
+      animation: pulseGlow 1.6s infinite;
+    }
+
+    .sim-canvas {
+      width: 100%;
+      height: 300px;
+      border-radius: 1rem;
+      background: #0f172a;
+      display: block;
+      touch-action: none;
+    }
+    @media (min-width: 768px) {
+      .sim-canvas {
+        height: 330px;
+      }
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 lg:p-5">
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <div class="max-w-7xl mx-auto flex flex-col gap-3 sm:gap-4">
+    <!-- =====================================================================
+         A. KHU VỰC TIÊU ĐỀ (HEADER BAR)
+         ===================================================================== -->
+    <header class="lab-card px-4 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between sm:justify-start gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 via-teal-400 to-emerald-500 flex items-center justify-center text-2xl shadow-md">
+            🧪
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+              PHÒNG THÍ NGHIỆM ẢO
+            </h1>
+            <p class="text-xs font-semibold text-sky-700">Virtual Science Lab • Khám phá khoa học tiểu học</p>
+          </div>
+        </div>
+
+        <!-- Scientist Character & Editable Name -->
+        <div class="flex items-center gap-2 bg-sky-50/90 border border-sky-200 rounded-2xl px-3 py-1.5">
+          <span class="text-2xl scientist-float" title="Nhà khoa học nhí hướng dẫn">🧑‍🔬</span>
+          <div class="flex flex-col">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-600">Nhà khoa học</span>
+            <input
+              id="scientist-name-input"
+              type="text"
+              maxlength="24"
+              value="Bé Khoa Học"
+              aria-label="Tên nhà khoa học"
+              class="bg-transparent font-extrabold text-xs sm:text-sm text-slate-800 focus:outline-none focus:underline w-28 sm:w-36"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Score, Level, Mode & Utility Buttons -->
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+        <div class="flex items-center gap-2">
+          <div class="px-3 py-1.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+            <span>⭐</span>
+            <span>Điểm: <span id="hud-score">0</span></span>
+          </div>
+          <div class="px-3 py-1.5 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+            <span>🚀</span>
+            <span>Cấp <span id="hud-level">1</span></span>
+          </div>
+        </div>
+
+        <button
+          id="btn-mode-toggle"
+          type="button"
+          class="px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition cursor-pointer"
+        >
+          🧭 Chế độ: Nhiệm vụ
+        </button>
+
+        <button
+          id="btn-badges-modal"
+          type="button"
+          class="px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 shadow transition cursor-pointer"
+        >
+          🏅 Huy hiệu (<span id="hud-badges-count">0</span>/4)
+        </button>
+
+        <button
+          id="btn-teacher-modal"
+          type="button"
+          class="px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-purple-600 hover:bg-purple-500 text-white shadow transition cursor-pointer"
+        >
+          👩‍🏫 Giáo viên
+        </button>
+
+        <button
+          id="btn-sound-toggle"
+          type="button"
+          class="px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white shadow transition cursor-pointer"
+          aria-label="Bật hoặc tắt âm thanh"
+        >
+          🔊 Âm thanh
+        </button>
+      </div>
+    </header>
+
+    <!-- 5 Science Rooms Selector Strip -->
+    <nav id="rooms-nav" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" aria-label="Chọn phòng thí nghiệm"></nav>
+
+    <!-- =====================================================================
+         MAIN WORKSPACE: MISSION / ROOM SIDEBAR + LAB BENCH + RESULTS/QUIZ
+         ===================================================================== -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+      <!-- C. KHU VỰC NHIỆM VỤ & DANH SÁCH THÍ NGHIỆM (Left 4 cols on lg) -->
+      <section class="lg:col-span-4 flex flex-col gap-3">
+        <div class="lab-card p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="current-room-badge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800">
+              Phòng 1 • Hóa học
+            </span>
+            <span id="mode-indicator-pill" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-800">
+              6 Bước Nhiệm Vụ
+            </span>
+          </div>
+
+          <div>
+            <label for="mission-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              Chọn thí nghiệm / nhiệm vụ
+            </label>
+            <select
+              id="mission-select"
+              class="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-sky-500"
+            ></select>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-sky-50 to-emerald-50 border border-sky-200/80 p-3 flex flex-col gap-1.5">
+            <h2 id="mission-title" class="text-base font-bold text-slate-900"></h2>
+            <p id="mission-goal" class="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed"></p>
+            <p id="mission-guide" class="text-xs text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <!-- 6-Step Progress Bar (Hidden in Free Exploration Mode) -->
+          <div id="steps-tracker-box" class="flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs font-extrabold text-slate-700">
+              <span>Tiến trình thí nghiệm:</span>
+              <span id="step-counter-text" class="text-sky-700">Bước 1 / 6</span>
+            </div>
+            <div id="steps-pills" class="grid grid-cols-6 gap-1"></div>
+            <div id="step-instruction-card" class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-xs font-bold text-amber-950"></div>
+            <div class="flex gap-2">
+              <button
+                id="btn-step-action"
+                type="button"
+                class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow transition cursor-pointer"
+              >
+                ▶ Bắt đầu thí nghiệm
+              </button>
+              <button
+                id="btn-reset-exp"
+                type="button"
+                class="py-2 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition cursor-pointer"
+              >
+                ↺ Làm lại
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- D. KHU VỰC KẾT QUẢ, CÂU HỎI & GIẢI THÍCH KHOA HỌC -->
+        <div class="lab-card p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">🔬 Quan sát &amp; Kết quả</h3>
+            <span id="observation-status" class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              Chờ thao tác
+            </span>
+          </div>
+
+          <div id="phenomenon-readout" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Hãy chuẩn bị dụng cụ và thực hiện thí nghiệm trên bàn thí nghiệm để quan sát hiện tượng!
+          </div>
+
+          <div id="science-explanation-box" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 p-3 text-xs sm:text-sm text-emerald-950 leading-relaxed">
+            <div class="font-extrabold text-emerald-800 mb-1">💡 Giải thích khoa học:</div>
+            <div id="science-explanation-text"></div>
+          </div>
+
+          <!-- Step 5 Quiz Box -->
+          <div id="quiz-box" class="hidden rounded-2xl bg-indigo-50/90 border-2 border-indigo-200 p-3 flex flex-col gap-2.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+              ❓ Câu hỏi kiểm tra (+30 điểm)
+            </div>
+            <p id="quiz-question-text" class="text-xs sm:text-sm font-bold text-slate-900"></p>
+            <div id="quiz-options-list" class="flex flex-col gap-1.5"></div>
+            <div id="quiz-feedback" class="hidden text-xs font-bold rounded-xl p-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- B. KHU VỰC PHÒNG THÍ NGHIỆM (Center/Right 8 cols on lg) -->
+      <section class="lg:col-span-8 flex flex-col gap-3">
+        <div class="lab-card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">
+              🧫 Bàn Thí Nghiệm &amp; Khu Quan Sát Hiện Tượng
+            </h2>
+            <div id="bench-status-tags" class="flex flex-wrap gap-1.5 text-xs font-bold"></div>
+          </div>
+
+          <!-- Tools & Specimens Selector + Drag Drop Bench -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex flex-col gap-2">
+              <div class="text-xs font-extrabold text-slate-700 flex items-center justify-between">
+                <span>🧰 Dụng cụ &amp; mẫu vật (Bấm hoặc kéo vào bàn)</span>
+              </div>
+              <div id="tools-pool" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div
+              id="lab-bench-dropzone"
+              class="bench-surface p-3 flex flex-col justify-between min-h-[96px]"
+              aria-label="Bàn thí nghiệm - thả dụng cụ vào đây"
+            >
+              <div class="text-xs font-extrabold text-sky-900 flex items-center justify-between">
+                <span>⚗️ Trên bàn thí nghiệm:</span>
+                <button id="btn-clear-bench" type="button" class="text-[11px] underline text-sky-700 hover:text-sky-900 cursor-pointer">
+                  Dọn bàn
+                </button>
+              </div>
+              <div id="bench-items-list" class="flex flex-wrap gap-1.5 my-1.5 text-xs font-bold text-slate-600">
+                <span class="text-slate-400 italic">Chưa có dụng cụ nào trên bàn...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Controls Strip (Sliders / Toggles / Magnification / Planet / Waste) -->
+          <div id="interactive-controls-bar" class="rounded-2xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm"></div>
+
+          <!-- Simulation Stage (Canvas / 3D / Interactive Visual) -->
+          <div class="relative rounded-2xl overflow-hidden border-2 border-slate-800 shadow-inner bg-slate-900">
+            <canvas id="sim-canvas" class="sim-canvas"></canvas>
+            <div id="three-container" class="hidden w-full h-[300px] md:h-[330px] relative"></div>
+
+            <!-- Waste Sorting Quick Buttons / Drop Zones overlay helper when in waste mission -->
+            <div id="waste-bins-bar" class="hidden p-2.5 bg-slate-950/90 border-t border-slate-800 grid grid-cols-3 gap-2 text-xs">
+              <button type="button" data-bin="organic" class="waste-bin-btn py-2 px-2 rounded-xl bg-emerald-900/70 hover:bg-emerald-800 text-emerald-200 border border-emerald-500/40 font-extrabold cursor-pointer">
+                🥬 Rác hữu cơ
+              </button>
+              <button type="button" data-bin="recycle" class="waste-bin-btn py-2 px-2 rounded-xl bg-sky-900/70 hover:bg-sky-800 text-sky-200 border border-sky-500/40 font-extrabold cursor-pointer">
+                ♻️ Tái chế
+              </button>
+              <button type="button" data-bin="inorganic" class="waste-bin-btn py-2 px-2 rounded-xl bg-rose-900/70 hover:bg-rose-800 text-rose-200 border border-rose-500/40 font-extrabold cursor-pointer">
+                🗑️ Vô cơ / Khó phân hủy
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: HUY HIỆU & BẢNG THÀNH TÍCH
+       ===================================================================== -->
+  <div id="badges-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="lab-card max-w-lg w-full p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">🏅 Bảng Thành Tích &amp; Huy Hiệu</h2>
+        <button id="close-badges-modal" type="button" class="px-2.5 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center bg-sky-50 rounded-2xl p-3 border border-sky-200">
+        <div>
+          <div class="text-xs text-slate-500 font-bold">Tổng điểm</div>
+          <div id="modal-total-score" class="text-lg font-extrabold text-sky-700">0</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 font-bold">Nhiệm vụ xong</div>
+          <div id="modal-completed-count" class="text-lg font-extrabold text-emerald-700">0/25</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500 font-bold">Cấp độ</div>
+          <div id="modal-level" class="text-lg font-extrabold text-amber-700">1</div>
+        </div>
+      </div>
+      <div id="badges-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: CHẾ ĐỘ GIÁO VIÊN (TẠO NHIỆM VỤ MỚI LƯU LOCALSTORAGE)
+       ===================================================================== -->
+  <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="lab-card max-w-xl w-full p-5 flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">👩‍🏫 Chế Độ Giáo Viên — Tạo Nhiệm Vụ Mới</h2>
+        <button id="close-teacher-modal" type="button" class="px-2.5 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+
+      <form id="teacher-form" class="flex flex-col gap-2.5 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Phòng thí nghiệm</label>
+            <select id="t-room" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+              <option value="chem">Phòng 1: Hóa học</option>
+              <option value="phys">Phòng 2: Vật lý</option>
+              <option value="bio">Phòng 3: Sinh học</option>
+              <option value="space">Phòng 4: Khám phá Vũ trụ</option>
+              <option value="env">Phòng 5: Môi trường</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Mức độ khó</label>
+            <select id="t-difficulty" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+              <option value="Dễ">Dễ (Tiểu học 1–2)</option>
+              <option value="Trung bình">Trung bình (Tiểu học 3–4)</option>
+              <option value="Khó">Khó (Tiểu học 5)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tên nhiệm vụ / thí nghiệm</label>
+          <input id="t-title" type="text" required placeholder="VD: Khám phá độ nổi của quả táo và hòn đá" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Mục tiêu &amp; hướng dẫn</label>
+          <input id="t-goal" type="text" required placeholder="VD: Quan sát vật nào nổi hoặc chìm trong nước." class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Câu hỏi kiểm tra</label>
+          <input id="t-question" type="text" required placeholder="VD: Vì sao quả táo nổi trên mặt nước?" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="t-opt0" type="text" required placeholder="Phương án 1" class="rounded-xl border border-slate-300 px-2.5 py-1.5" />
+          <input id="t-opt1" type="text" required placeholder="Phương án 2" class="rounded-xl border border-slate-300 px-2.5 py-1.5" />
+          <input id="t-opt2" type="text" required placeholder="Phương án 3" class="rounded-xl border border-slate-300 px-2.5 py-1.5" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Đáp án đúng</label>
+            <select id="t-correct" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+              <option value="0">Phương án 1</option>
+              <option value="1">Phương án 2</option>
+              <option value="2">Phương án 3</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Giải thích khoa học</label>
+            <input id="t-explain" type="text" required placeholder="VD: Táo nhẹ hơn nước cùng thể tích nên nổi." class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold shadow cursor-pointer">
+            💾 Lưu nhiệm vụ
+          </button>
+        </div>
+      </form>
+
+      <div class="border-t border-slate-200 pt-3">
+        <div class="text-xs font-extrabold text-slate-600 mb-2">Nhiệm vụ giáo viên đã lưu (LocalStorage):</div>
+        <div id="custom-missions-list" class="flex flex-col gap-1.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. WEB AUDIO SOUND EFFECTS (No external audio files)
+     * =========================================================================
+     */
+    class LabSound {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+      tone(freq, dur, type = "sine", vol = 0.12, delay = 0) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+      selectTool() { this.tone(560, 0.07, "triangle", 0.11); }
+      doAction() { this.tone(420, 0.11, "sine", 0.13); this.tone(630, 0.11, "sine", 0.1, 0.07); }
+      rightAnswer() { this.tone(587.33, 0.12, "triangle", 0.14, 0); this.tone(880, 0.2, "triangle", 0.15, 0.1); }
+      wrongAnswer() { this.tone(210, 0.16, "sawtooth", 0.09, 0); this.tone(165, 0.2, "sawtooth", 0.09, 0.12); }
+      completeMission() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.18, "triangle", 0.15, i * 0.1));
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 2. ROOMS, BADGES & 25+ AGE-APPROPRIATE SCIENCE MISSIONS
+     * =========================================================================
+     */
+    const ROOMS = [
+      { id: "chem", name: "Hóa học", icon: "⚗️", badge: "Phòng 1 • Hóa học" },
+      { id: "phys", name: "Vật lý", icon: "🧲", badge: "Phòng 2 • Vật lý" },
+      { id: "bio", name: "Sinh học", icon: "🔬", badge: "Phòng 3 • Sinh học" },
+      { id: "space", name: "Khám phá Vũ trụ", icon: "🪐", badge: "Phòng 4 • Khám phá Vũ trụ" },
+      { id: "env", name: "Môi trường", icon: "🌱", badge: "Phòng 5 • Môi trường" }
+    ];
+
+    const BADGES = [
+      { id: "junior", name: "Nhà khoa học nhí", desc: "Hoàn thành ít nhất 1 nhiệm vụ đầu tiên.", reqCompleted: 1, icon: "🧒🏽‍🔬" },
+      { id: "explorer", name: "Nhà khám phá", desc: "Hoàn thành từ 6 nhiệm vụ trở lên.", reqCompleted: 6, icon: "🧭" },
+      { id: "expert", name: "Chuyên gia khoa học", desc: "Hoàn thành từ 14 nhiệm vụ trở lên.", reqCompleted: 14, icon: "🎓" },
+      { id: "master", name: "Bậc thầy thí nghiệm", desc: "Hoàn thành từ 22 nhiệm vụ trở lên.", reqCompleted: 22, icon: "🏆" }
+    ];
+
+    const DEFAULT_MISSIONS = [
+      // ---------------- ROOM 1: HÓA HỌC (5 missions) ----------------
+      {
+        id: "chem-1",
+        room: "chem",
+        simType: "dissolve",
+        title: "1. Sự hòa tan trong nước",
+        goal: "Khám phá chất nào tan trong nước và nhiệt độ ảnh hưởng ra sao.",
+        guide: "Chọn Cốc nước + Đường (hoặc Muối/Cát), sau đó điều chỉnh Nhiệt độ nước và khuấy!",
+        tools: [
+          { id: "beaker", label: "🥛 Cốc nước", good: true },
+          { id: "sugar", label: "🍬 Đường", good: true },
+          { id: "salt", label: "🧂 Muối ăn", good: true },
+          { id: "sand", label: "🏖️ Cát sạch", good: true }
+        ],
+        defaultSpecimen: "sugar",
+        specimens: [
+          { id: "sugar", label: "Đường" },
+          { id: "salt", label: "Muối" },
+          { id: "sand", label: "Cát" }
+        ],
+        sliderConfig: { label: "Nhiệt độ nước (°C)", min: 10, max: 80, value: 55, unit: "°C" },
+        question: "Chất nào KHÔNG tan trong nước và lắng xuống đáy cốc?",
+        options: ["Đường trắng", "Muối ăn", "Cát sạch"],
+        correctIndex: 2,
+        explanation: "Đường và muối tan trong nước tạo thành dung dịch trong suốt, còn cát không tan nên chìm xuống đáy. Nước ấm thường giúp đường/muối tan nhanh hơn."
+      },
+      {
+        id: "chem-2",
+        room: "chem",
+        simType: "colorChange",
+        title: "2. Đổi màu tự nhiên từ bắp cải tím",
+        goal: "Quan sát nước bắp cải tím đổi màu khi gặp các chất gia đình an toàn.",
+        guide: "Đưa Nước bắp cải tím và mẫu thử (Nước chanh, Xà phòng loãng, Nước lọc) lên bàn rồi thử nghiệm.",
+        tools: [
+          { id: "cabbage", label: "🥬 Nước bắp cải tím", good: true },
+          { id: "lemon", label: "🍋 Nước chanh", good: true },
+          { id: "soap", label: "🧼 Xà phòng loãng", good: true },
+          { id: "water", label: "💧 Nước lọc", good: true }
+        ],
+        defaultSpecimen: "lemon",
+        specimens: [
+          { id: "lemon", label: "Nước chanh" },
+          { id: "soap", label: "Xà phòng loãng" },
+          { id: "water", label: "Nước lọc" }
+        ],
+        sliderConfig: { label: "Số giọt chất thử", min: 1, max: 10, value: 6, unit: " giọt" },
+        question: "Nước bắp cải tím chuyển sang màu hồng/đỏ tươi khi gặp chất nào sau đây?",
+        options: ["Nước chanh", "Xà phòng loãng", "Cát trắng"],
+        correctIndex: 0,
+        explanation: "Sắc tố tự nhiên trong bắp cải tím đóng vai trò như chất chỉ thị an toàn: chuyển hồng/đỏ khi gặp nước chanh (môi trường chua nhẹ) và xanh ngọc khi gặp xà phòng loãng."
+      },
+      {
+        id: "chem-3",
+        room: "chem",
+        simType: "states",
+        title: "3. Trạng thái của nước (Rắn - Lỏng - Khí)",
+        goal: "Quan sát nước đá tan chảy thành nước lỏng và bay hơi khi tăng nhiệt độ.",
+        guide: "Đặt Khay thí nghiệm lên bàn, kéo thanh nhiệt độ từ dưới 0°C lên trên 100°C.",
+        tools: [
+          { id: "heater", label: "🌡️ Nhiệt kế & Khay", good: true },
+          { id: "ice", label: "🧊 Nước đá", good: true },
+          { id: "magnet_toy", label: "🧲 Nam châm", good: false }
+        ],
+        defaultSpecimen: "ice",
+        specimens: [
+          { id: "ice", label: "Nước đá" },
+          { id: "liquid_w", label: "Nước lỏng" },
+          { id: "steam", label: "Hơi nước" }
+        ],
+        sliderConfig: { label: "Nhiệt độ mô phỏng (°C)", min: -15, max: 115, value: 25, unit: "°C" },
+        question: "Khi nước lỏng được đun nóng đến 100°C, hiện tượng nào xảy ra?",
+        options: ["Đông đặc thành đá", "Sôi và hóa hơi", "Biến mất hoàn toàn"],
+        correctIndex: 1,
+        explanation: "Ở 0°C nước chuyển từ rắn sang lỏng (nóng chảy); ở 100°C nước sôi và chuyển từ lỏng sang thể khí (bay hơi)."
+      },
+      {
+        id: "chem-4",
+        room: "chem",
+        simType: "matterSort",
+        title: "4. Phân biệt chất rắn, lỏng và khí",
+        goal: "Nhận biết đặc điểm hình dạng và thể tích của chất rắn, chất lỏng và chất khí.",
+        guide: "Chọn vật thể mô phỏng (Viên gạch, Sữa trong bình, Không khí trong quả bóng) và thực hiện quan sát.",
+        tools: [
+          { id: "lens_chem", label: "🔍 Kính quan sát", good: true },
+          { id: "flask", label: "🫙 Bình chứa", good: true }
+        ],
+        defaultSpecimen: "gas",
+        specimens: [
+          { id: "solid", label: "Viên gạch (Rắn)" },
+          { id: "liquid", label: "Nước trái cây (Lỏng)" },
+          { id: "gas", label: "Khí trong bóng (Khí)" }
+        ],
+        sliderConfig: { label: "Áp suất / Nén nhẹ", min: 1, max: 5, value: 3, unit: " mức" },
+        question: "Đặc điểm nào đúng với CHẤT RẮN?",
+        options: ["Có hình dạng riêng cố định", "Chảy tràn và nhận dạng bình", "Dễ nén nhỏ lại nhiều nhất"],
+        correctIndex: 0,
+        explanation: "Chất rắn có hình dạng riêng ổn định; chất lỏng có thể tích riêng nhưng nhận hình dạng của bình chứa; chất khí lan tỏa khắp không gian."
+      },
+      {
+        id: "chem-5",
+        room: "chem",
+        simType: "dissolve",
+        title: "5. Tốc độ hòa tan và khuấy đều",
+        goal: "So sánh tốc độ hòa tan khi tăng nhiệt độ nước.",
+        guide: "Đưa Cốc nước và Đường vào bàn thí nghiệm, chỉnh nhiệt độ cao và bấm Thực hiện.",
+        tools: [
+          { id: "beaker", label: "🥛 Cốc nước", good: true },
+          { id: "sugar", label: "🍬 Đường", good: true },
+          { id: "spoon", label: "🥄 Thìa khuấy", good: true }
+        ],
+        defaultSpecimen: "sugar",
+        specimens: [
+          { id: "sugar", label: "Đường" },
+          { id: "salt", label: "Muối" }
+        ],
+        sliderConfig: { label: "Nhiệt độ nước (°C)", min: 10, max: 80, value: 70, unit: "°C" },
+        question: "Cách nào giúp đường tan trong nước nhanh hơn?",
+        options: ["Dùng nước ấm và khuấy đều", "Để yên trong tủ lạnh", "Thêm nhiều cát vào"],
+        correctIndex: 0,
+        explanation: "Nhiệt độ cao làm các hạt chuyển động nhanh hơn, kết hợp khuấy đều giúp các hạt đường phân tán vào nước nhanh hơn."
+      },
+
+      // ---------------- ROOM 2: VẬT LÝ (5 missions) ----------------
+      {
+        id: "phys-1",
+        room: "phys",
+        simType: "light",
+        title: "1. Ánh sáng và độ trong suốt",
+        goal: "Xác định vật liệu nào cho ánh sáng truyền qua rõ ràng nhất.",
+        guide: "Đưa Đèn pin và Tấm chắn lên bàn thí nghiệm, chọn mẫu vật (Kính trong, Giấy mờ, Gỗ) rồi bật đèn!",
+        tools: [
+          { id: "flashlight", label: "🔦 Đèn pin", good: true },
+          { id: "screen", label: "🪧 Tấm chắn sáng", good: true }
+        ],
+        defaultSpecimen: "glass",
+        specimens: [
+          { id: "glass", label: "Tấm kính (Trong suốt)" },
+          { id: "frosted", label: "Giấy mờ (Trong mờ)" },
+          { id: "wood", label: "Tấm gỗ (Không trong suốt)" }
+        ],
+        sliderConfig: { label: "Vị trí vật chắn (cm)", min: 10, max: 90, value: 45, unit: " cm" },
+        question: "Vật nào sau đây là vật KHÔNG TRONG SUỐT, tạo bóng tối rõ rệt?",
+        options: ["Tấm kính cửa sổ", "Tấm gỗ dày", "Không khí"],
+        correctIndex: 1,
+        explanation: "Tấm gỗ cản ánh sáng truyền qua nên tạo bóng tối rõ rệt phía sau; kính trong suốt cho phần lớn ánh sáng đi thẳng qua."
+      },
+      {
+        id: "phys-2",
+        room: "phys",
+        simType: "magnet",
+        title: "2. Khám phá nam châm và lực hút/đẩy",
+        goal: "Tìm hiểu vật nào bị nam châm hút và khi nào hai cực đẩy nhau.",
+        guide: "Đưa Nam châm thẳng vào bàn thí nghiệm, chọn vật (Đinh sắt, Nam châm khác, Nhựa) và thử nghiệm.",
+        tools: [
+          { id: "magnet", label: "🧲 Nam châm", good: true },
+          { id: "ruler", label: "📏 Thước đo", good: true }
+        ],
+        defaultSpecimen: "iron_nail",
+        specimens: [
+          { id: "iron_nail", label: "Đinh sắt" },
+          { id: "magnet_ns", label: "Nam châm (Đảo cực)" },
+          { id: "plastic_toy", label: "Khối nhựa" }
+        ],
+        sliderConfig: { label: "Khoảng cách (cm)", min: 2, max: 30, value: 8, unit: " cm" },
+        question: "Khi đưa hai cực CÙNG TÊN (N với N hoặc S với S) của hai nam châm lại gần nhau, hiện tượng gì xảy ra?",
+        options: ["Chúng đẩy nhau", "Chúng hút dính chặt", "Không có tương tác"],
+        correctIndex: 0,
+        explanation: "Hai cực cùng tên của nam châm đẩy nhau, còn hai cực khác tên (N - S) hút nhau. Nam châm hút các vật bằng sắt/thép, không hút nhựa hay gỗ."
+      },
+      {
+        id: "phys-3",
+        room: "phys",
+        simType: "sound",
+        title: "3. Âm thanh và sự rung động",
+        goal: "Nhận biết âm thanh được tạo ra khi vật dao động (rung).",
+        guide: "Đưa Âm thoa / Dây đàn lên bàn, điều chỉnh biên độ rung và thực hiện thí nghiệm.",
+        tools: [
+          { id: "hammer", label: "🥁 Dùi gõ", good: true },
+          { id: "tuning", label: "🎵 Dây rung", good: true }
+        ],
+        defaultSpecimen: "string_low",
+        specimens: [
+          { id: "string_low", label: "Dây dài (Âm trầm)" },
+          { id: "string_high", label: "Dây ngắn (Âm cao)" }
+        ],
+        sliderConfig: { label: "Mức độ rung", min: 1, max: 10, value: 6, unit: " mức" },
+        question: "Âm thanh phát ra khi nào?",
+        options: ["Khi vật dao động (rung)", "Khi vật đứng yên hoàn toàn", "Khi không có không khí và vật đều tĩnh"],
+        correctIndex: 0,
+        explanation: "Mọi âm thanh đều gắn liền với sự rung động của vật phát âm; độ rung lớn tạo âm thanh to hơn."
+      },
+      {
+        id: "phys-4",
+        room: "phys",
+        simType: "circuit",
+        title: "4. Mạch điện đơn giản bật bóng đèn LED",
+        goal: "Khám phá dòng điện chạy trong mạch kín làm sáng bóng đèn.",
+        guide: "Đưa Pin và Bóng đèn LED lên bàn, đóng công tắc mạch điện để thắp sáng đèn!",
+        tools: [
+          { id: "battery", label: "🔋 Nguồn pin", good: true },
+          { id: "led", label: "💡 Bóng đèn LED", good: true },
+          { id: "wire", label: "🔌 Dây dẫn", good: true }
+        ],
+        defaultSpecimen: "closed_switch",
+        specimens: [
+          { id: "closed_switch", label: "Công tắc ĐÓNG (Mạch kín)" },
+          { id: "open_switch", label: "Công tắc MỞ (Mạch hở)" }
+        ],
+        sliderConfig: { label: "Điện áp mô phỏng (V)", min: 1, max: 9, value: 5, unit: " V" },
+        question: "Bóng đèn LED trong mạch điện đơn giản sáng khi nào?",
+        options: ["Khi mạch điện khép kín", "Khi dây dẫn bị đứt hở", "Khi tháo hết pin"],
+        correctIndex: 0,
+        explanation: "Dòng điện chỉ chạy qua bóng đèn tạo ánh sáng khi mạch điện khép kín từ cực nguồn qua dây dẫn và bóng đèn."
+      },
+      {
+        id: "phys-5",
+        room: "phys",
+        simType: "light",
+        title: "5. Bóng tối thay đổi theo vị trí vật chắn",
+        goal: "Quan sát kích thước bóng của vật chắn sáng khi thay đổi vị trí.",
+        guide: "Chọn Đèn pin + Tấm chắn, kéo thanh vị trí vật chắn và bấm Thực hiện.",
+        tools: [
+          { id: "flashlight", label: "🔦 Đèn pin", good: true },
+          { id: "screen", label: "🪧 Tấm chắn sáng", good: true }
+        ],
+        defaultSpecimen: "wood",
+        specimens: [
+          { id: "wood", label: "Khối lập phương gỗ" },
+          { id: "frosted", label: "Tấm kính mờ" }
+        ],
+        sliderConfig: { label: "Vị trí vật chắn (cm)", min: 10, max: 90, value: 30, unit: " cm" },
+        question: "Khi vật chắn sáng ở gần nguồn sáng hơn (trong thí nghiệm chiếu lên màn), bóng của vật thường như thế nào?",
+        options: ["To hơn trên màn hứng", "Nhỏ xíu như dấu chấm", "Biến mất hoàn toàn"],
+        correctIndex: 0,
+        explanation: "Khi vật chắn đặt gần nguồn sáng hơn, nó chắn chùm tia sáng tỏa rộng hơn nên bóng trên màn hứng sẽ lớn hơn."
+      },
+
+      // ---------------- ROOM 3: SINH HỌC (5 missions) ----------------
+      {
+        id: "bio-1",
+        room: "bio",
+        simType: "microscope",
+        title: "1. Quan sát tế bào thực vật",
+        goal: "Đưa mẫu vật tế bào thực vật vào kính hiển vi ảo và phóng to quan sát.",
+        guide: "Chọn Kính hiển vi + Tiêu bản Tế bào thực vật, chỉnh độ phóng đại (1x, 4x, 10x) và quan sát.",
+        tools: [
+          { id: "microscope", label: "🔬 Kính hiển vi", good: true },
+          { id: "slide_cell", label: "🧫 Tiêu bản Tế bào thực vật", good: true }
+        ],
+        defaultSpecimen: "plant_cell",
+        specimens: [
+          { id: "plant_cell", label: "Tế bào thực vật" },
+          { id: "leaf_tissue", label: "Mô lá cây" }
+        ],
+        sliderConfig: { label: "Độ phóng đại", min: 1, max: 10, value: 10, unit: "x" },
+        question: "Thành phần nào giúp tế bào thực vật có hình dạng khá ổn định?",
+        options: ["Thành tế bào", "Đôi cánh", "Bánh xe"],
+        correctIndex: 0,
+        explanation: "Tế bào thực vật có thành tế bào bao bọc bên ngoài màng tế bào và lục lạp giúp thực hiện quang hợp."
+      },
+      {
+        id: "bio-2",
+        room: "bio",
+        simType: "microscope",
+        title: "2. Cấu tạo lá cây dưới kính hiển vi",
+        goal: "Khám phá gân lá và khí khổng giúp lá trao đổi khí và thoát hơi nước.",
+        guide: "Đưa Kính hiển vi + Mẫu lá cây lên bàn, phóng to để nhận diện cấu tạo.",
+        tools: [
+          { id: "microscope", label: "🔬 Kính hiển vi", good: true },
+          { id: "leaf_sample", label: "🍃 Mẫu lá cây", good: true }
+        ],
+        defaultSpecimen: "leaf_tissue",
+        specimens: [
+          { id: "leaf_tissue", label: "Cấu tạo lá & khí khổng" },
+          { id: "plant_cell", label: "Tế bào thực vật" }
+        ],
+        sliderConfig: { label: "Độ phóng đại", min: 1, max: 10, value: 8, unit: "x" },
+        question: "Khí khổng trên lá cây có vai trò gì quan trọng?",
+        options: ["Trao đổi khí và thoát hơi nước", "Tạo ra tiếng kêu", "Giúp cây chạy nhảy"],
+        correctIndex: 0,
+        explanation: "Khí khổng giúp lá trao đổi khí (nhận khí cacbonic, thải khí oxi) và thoát hơi nước để làm mát cây."
+      },
+      {
+        id: "bio-3",
+        room: "bio",
+        simType: "microscope",
+        title: "3. Các bộ phận chính của cây xanh",
+        goal: "Nhận diện Rễ, Thân, Lá và chức năng nâng đỡ, hút nước của cây.",
+        guide: "Chọn Kính hiển vi + Mẫu bộ phận cây, phóng to và quan sát.",
+        tools: [
+          { id: "microscope", label: "🔬 Kính hiển vi", good: true },
+          { id: "plant_parts", label: "🌿 Mẫu Rễ - Thân - Lá", good: true }
+        ],
+        defaultSpecimen: "plant_parts",
+        specimens: [
+          { id: "plant_parts", label: "Rễ - Thân - Lá" },
+          { id: "plant_growth", label: "Hạt nảy mầm" }
+        ],
+        sliderConfig: { label: "Độ phóng đại", min: 1, max: 10, value: 4, unit: "x" },
+        question: "Bộ phận nào của cây có nhiệm vụ hút nước và chất khoáng từ đất?",
+        options: ["Rễ cây", "Cánh hoa", "Quả chín"],
+        correctIndex: 0,
+        explanation: "Rễ hút nước và muối khoáng hòa tan trong đất, thân vận chuyển lên lá để lá chế tạo chất dinh dưỡng."
+      },
+      {
+        id: "bio-4",
+        room: "bio",
+        simType: "microscope",
+        title: "4. Khám phá cấu tạo động vật",
+        goal: "Quan sát mẫu tế bào động vật và so sánh sự khác biệt cơ bản với thực vật.",
+        guide: "Đưa Kính hiển vi + Tiêu bản Động vật lên bàn, phóng to và bấm Thực hiện.",
+        tools: [
+          { id: "microscope", label: "🔬 Kính hiển vi", good: true },
+          { id: "animal_slide", label: "🐾 Mẫu mô động vật", good: true }
+        ],
+        defaultSpecimen: "animal_cell",
+        specimens: [
+          { id: "animal_cell", label: "Tế bào động vật" },
+          { id: "plant_cell", label: "Tế bào thực vật" }
+        ],
+        sliderConfig: { label: "Độ phóng đại", min: 1, max: 10, value: 10, unit: "x" },
+        question: "Tế bào động vật KHÁC tế bào thực vật ở điểm nào dưới đây?",
+        options: ["Không có thành tế bào cứng và lục lạp", "Không có nhân tế bào", "Không cần nước"],
+        correctIndex: 0,
+        explanation: "Tế bào động vật không có thành tế bào và lục lạp như tế bào thực vật; động vật lấy dinh dưỡng từ thức ăn bên ngoài."
+      },
+      {
+        id: "bio-5",
+        room: "bio",
+        simType: "microscope",
+        title: "5. Quá trình phát triển của cây",
+        goal: "Quan sát sự lớn lên của cây từ hạt nảy mầm thành cây con.",
+        guide: "Chọn Kính hiển vi + Mẫu hạt nảy mầm, điều chỉnh mức phóng đại và quan sát.",
+        tools: [
+          { id: "microscope", label: "🔬 Kính hiển vi", good: true },
+          { id: "sprout_slide", label: "🌱 Mẫu hạt nảy mầm", good: true }
+        ],
+        defaultSpecimen: "plant_growth",
+        specimens: [
+          { id: "plant_growth", label: "Hạt nảy mầm -> Cây non" },
+          { id: "leaf_tissue", label: "Gân lá non" }
+        ],
+        sliderConfig: { label: "Độ phóng đại", min: 1, max: 10, value: 6, unit: "x" },
+        question: "Để hạt nảy mầm và phát triển thành cây khỏe mạnh cần điều kiện gì?",
+        options: ["Độ ẩm/nước, không khí và nhiệt độ phù hợp", "Cất trong hộp kín không có ánh sáng mãi mãi", "Không cần nước"],
+        correctIndex: 0,
+        explanation: "Hạt cần nước, không khí và nhiệt độ thích hợp để nảy mầm; khi có lá xanh, cây cần thêm ánh sáng để quang hợp và lớn lên."
+      },
+
+      // ---------------- ROOM 4: KHÁM PHÁ VŨ TRỤ (5 missions) ----------------
+      {
+        id: "space-1",
+        room: "space",
+        simType: "solar",
+        title: "1. Hệ Mặt Trời và thứ tự hành tinh",
+        goal: "Khám phá các hành tinh quay quanh Mặt Trời và thứ tự từ gần đến xa.",
+        guide: "Chọn Kính thiên văn ảo, chọn hành tinh (Sao Thủy, Trái Đất, Sao Hỏa, Sao Mộc) và bấm Thực hiện.",
+        tools: [
+          { id: "telescope", label: "🔭 Mô hình Hệ Mặt Trời", good: true },
+          { id: "star_chart", label: "🗺️ Bản đồ quỹ đạo", good: true }
+        ],
+        defaultSpecimen: "earth",
+        specimens: [
+          { id: "mercury", label: "1. Sao Thủy" },
+          { id: "earth", label: "3. Trái Đất" },
+          { id: "mars", label: "4. Sao Hỏa" },
+          { id: "jupiter", label: "5. Sao Mộc" }
+        ],
+        sliderConfig: { label: "Tốc độ quỹ đạo", min: 1, max: 10, value: 5, unit: "x" },
+        question: "Thứ tự đúng của các hành tinh này tính từ gần Mặt Trời ra xa là gì?",
+        options: ["Sao Thủy → Trái Đất → Sao Hỏa → Sao Mộc", "Sao Mộc → Trái Đất → Sao Thủy → Sao Hỏa", "Trái Đất → Sao Thủy → Sao Mộc → Sao Hỏa"],
+        correctIndex: 0,
+        explanation: "Tính từ Mặt Trời ra xa, thứ tự các hành tinh lớn: Sao Thủy, Sao Kim, Trái Đất, Sao Hỏa, Sao Mộc, Sao Thổ, Sao Thiên Vương, Sao Hải Vương."
+      },
+      {
+        id: "space-2",
+        room: "space",
+        simType: "solar",
+        title: "2. Chuyển động của Trái Đất quanh Mặt Trời",
+        goal: "Quan sát Trái Đất tự quay quanh trục và chuyển động trên quỹ đạo quanh Mặt Trời.",
+        guide: "Đưa Mô hình Hệ Mặt Trời lên bàn, chọn Trái Đất, chỉnh tốc độ mô phỏng và thực hiện.",
+        tools: [
+          { id: "telescope", label: "🔭 Mô hình 3D Vũ trụ", good: true }
+        ],
+        defaultSpecimen: "earth",
+        specimens: [
+          { id: "earth", label: "Trái Đất" },
+          { id: "mars", label: "Sao Hỏa" }
+        ],
+        sliderConfig: { label: "Tốc độ chuyển động", min: 1, max: 10, value: 6, unit: "x" },
+        question: "Một vòng Trái Đất chuyển động quanh Mặt Trời tương ứng khoảng bao lâu?",
+        options: ["Khoảng 1 năm (365 ngày)", "Khoảng 1 giờ", "Khoảng 1 phút"],
+        correctIndex: 0,
+        explanation: "Trái Đất mất khoảng 365 ngày (1 năm) để đi hết một vòng quanh Mặt Trời, đồng thời tự quay quanh trục mỗi ngày."
+      },
+      {
+        id: "space-3",
+        room: "space",
+        simType: "solar",
+        title: "3. Hiện tượng ngày và đêm",
+        goal: "Hiểu vì sao trên Trái Đất có ngày và đêm luân phiên.",
+        guide: "Chọn Mô hình 3D Vũ trụ & Trái Đất, quan sát phần được Mặt Trời chiếu sáng và phần tối.",
+        tools: [
+          { id: "telescope", label: "🔭 Mô hình Trái Đất & Mặt Trời", good: true }
+        ],
+        defaultSpecimen: "earth",
+        specimens: [
+          { id: "earth", label: "Trái Đất (Ngày & Đêm)" }
+        ],
+        sliderConfig: { label: "Tốc độ tự quay", min: 1, max: 10, value: 4, unit: "x" },
+        question: "Hiện tượng ngày và đêm trên Trái Đất chủ yếu do đâu?",
+        options: ["Trái Đất hình cầu và tự quay quanh trục trước ánh sáng Mặt Trời", "Mặt Trời tắt hẳn vào ban đêm", "Trái Đất đứng yên không quay"],
+        correctIndex: 0,
+        explanation: "Mặt Trời chiếu sáng một nửa Trái Đất (ban ngày), nửa kia khuất ánh sáng (ban đêm); Trái Đất tự quay nên ngày và đêm luân phiên."
+      },
+      {
+        id: "space-4",
+        room: "space",
+        simType: "solar",
+        title: "4. Các pha của Mặt Trăng",
+        goal: "Khám phá vì sao ta thấy hình dạng sáng của Mặt Trăng thay đổi theo chu kỳ.",
+        guide: "Chọn Mô hình Vũ trụ, chọn Mặt Trăng / Trái Đất và quan sát chuyển động.",
+        tools: [
+          { id: "telescope", label: "🔭 Mô hình Trái Đất - Mặt Trăng", good: true }
+        ],
+        defaultSpecimen: "moon",
+        specimens: [
+          { id: "moon", label: "Mặt Trăng" },
+          { id: "earth", label: "Trái Đất" }
+        ],
+        sliderConfig: { label: "Tốc độ chu kỳ", min: 1, max: 10, value: 5, unit: "x" },
+        question: "Mặt Trăng tự phát sáng hay phản chiếu ánh sáng Mặt Trời?",
+        options: ["Phản chiếu ánh sáng từ Mặt Trời", "Tự phát sáng mạnh như ngôi sao", "Phát sáng nhờ đại dương"],
+        correctIndex: 0,
+        explanation: "Mặt Trăng không tự phát sáng mà phản chiếu ánh sáng Mặt Trời; vị trí tương đối giữa Mặt Trời, Trái Đất và Mặt Trăng tạo nên các pha trăng."
+      },
+      {
+        id: "space-5",
+        room: "space",
+        simType: "solar",
+        title: "5. Khám phá Sao Hỏa và các hành tinh",
+        goal: "Tìm hiểu đặc điểm hành tinh đỏ Sao Hỏa trong Hệ Mặt Trời.",
+        guide: "Chọn Mô hình Hệ Mặt Trời, chọn Sao Hỏa và thực hiện quan sát.",
+        tools: [
+          { id: "telescope", label: "🔭 Mô hình Hệ Mặt Trời", good: true }
+        ],
+        defaultSpecimen: "mars",
+        specimens: [
+          { id: "mars", label: "Sao Hỏa" },
+          { id: "jupiter", label: "Sao Mộc" },
+          { id: "mercury", label: "Sao Thủy" }
+        ],
+        sliderConfig: { label: "Tốc độ quỹ đạo", min: 1, max: 10, value: 5, unit: "x" },
+        question: "Vì sao Sao Hỏa thường được gọi là 'Hành tinh Đỏ'?",
+        options: ["Bề mặt có nhiều bụi và đá giàu oxit sắt màu đỏ gạch", "Vì nó nóng hơn cả Mặt Trời", "Vì nó làm bằng lửa"],
+        correctIndex: 0,
+        explanation: "Bề mặt Sao Hỏa phủ nhiều đất đá chứa oxit sắt mang sắc đỏ cam đặc trưng."
+      },
+
+      // ---------------- ROOM 5: MÔI TRƯỜNG (5 missions) ----------------
+      {
+        id: "env-1",
+        room: "env",
+        simType: "waterCycle",
+        title: "1. Vòng tuần hoàn của nước",
+        goal: "Quan sát nước bay hơi dưới nắng, ngưng tụ thành mây, rơi mưa và tích tụ.",
+        guide: "Đưa Mô hình Vòng tuần hoàn nước lên bàn, chỉnh Cường độ nắng và thực hiện.",
+        tools: [
+          { id: "sun_model", label: "☀️ Mô hình Vòng tuần hoàn", good: true }
+        ],
+        defaultSpecimen: "evap_rain",
+        specimens: [
+          { id: "evap_rain", label: "Bay hơi → Mây → Mưa" }
+        ],
+        sliderConfig: { label: "Mức nắng Mặt Trời", min: 1, max: 10, value: 7, unit: " mức" },
+        question: "Khi nước từ sông hồ bốc lên cao gặp lạnh tạo thành các hạt nước nhỏ li ti hợp thành mây, gọi là gì?",
+        options: ["Ngưng tụ", "Đóng băng", "Nghiền nát"],
+        correctIndex: 0,
+        explanation: "Nước bay hơi lên cao, gặp nhiệt độ thấp hơn sẽ ngưng tụ thành mây; khi giọt nước nặng sẽ rơi xuống tạo mưa rồi chảy về nguồn."
+      },
+      {
+        id: "env-2",
+        room: "env",
+        simType: "waterFilter",
+        title: "2. Mô phỏng lọc nước nhiều tầng",
+        goal: "Quan sát các lớp Sỏi, Cát, Than hoạt tính, Bông lọc giúp nước đục trong hơn.",
+        guide: "Đưa Cột lọc nước + Nước đục lên bàn, chỉnh số lớp lọc và thực hiện.",
+        tools: [
+          { id: "filter_col", label: "🫗 Cột lọc nước", good: true },
+          { id: "dirty_water", label: "💧 Nước đục thí nghiệm", good: true }
+        ],
+        defaultSpecimen: "multi_layer",
+        specimens: [
+          { id: "multi_layer", label: "Sỏi + Cát + Than + Bông" }
+        ],
+        sliderConfig: { label: "Số lớp vật liệu lọc", min: 1, max: 4, value: 4, unit: " lớp" },
+        question: "Lưu ý quan trọng nào đúng khi làm thí nghiệm lọc nước?",
+        options: ["Nước sau lọc mô phỏng vẫn cần đun sôi/xử lý chuẩn mới uống", "Nước lọc qua cát luôn tinh khiết tuyệt đối như nước cất", "Không cần lớp giữ cặn"],
+        correctIndex: 0,
+        explanation: "Các lớp sỏi, cát, than hoạt tính, bông lọc giúp giữ lại cặn bẩn và giảm mùi/màu, nhưng không thay thế hoàn toàn quy trình xử lý nước uống an toàn."
+      },
+      {
+        id: "env-3",
+        room: "env",
+        simType: "wasteSort",
+        title: "3. Phân loại rác thải bảo vệ môi trường",
+        goal: "Phân loại các loại rác vào đúng thùng: Hữu cơ, Tái chế, hoặc Vô cơ/Khó phân hủy.",
+        guide: "Chọn mẫu rác và bấm vào thùng phân loại đúng bên dưới khung mô phỏng!",
+        tools: [
+          { id: "gloves", label: "🧤 Găng tay bảo hộ", good: true },
+          { id: "bins_set", label: "♻️ Bộ thùng phân loại", good: true }
+        ],
+        defaultSpecimen: "banana_peel",
+        specimens: [
+          { id: "banana_peel", label: "Vỏ chuối / Thức ăn thừa", bin: "organic" },
+          { id: "plastic_bottle", label: "Chai nhựa sạch / Giấy báo", bin: "recycle" },
+          { id: "broken_ceramic", label: "Mảnh gốm vỡ / Túi nilon bẩn", bin: "inorganic" }
+        ],
+        sliderConfig: { label: "Độ chi tiết phân loại", min: 1, max: 3, value: 2, unit: " mức" },
+        question: "Vỏ trái cây và thức ăn thừa nên cho vào nhóm rác nào?",
+        options: ["Rác hữu cơ", "Kim loại tái chế", "Pin/điện tử"],
+        correctIndex: 0,
+        explanation: "Vỏ trái cây và thức ăn thừa là rác hữu cơ dễ phân hủy, có thể ủ làm phân bón hữu cơ có ích."
+      },
+      {
+        id: "env-4",
+        room: "env",
+        simType: "plantCare",
+        title: "4. Vai trò của ánh sáng và nước với cây",
+        goal: "So sánh cây xanh khi có đủ ánh sáng & nước so với khi thiếu nước hoặc thiếu sáng.",
+        guide: "Đưa Chậu cây xanh lên bàn, điều chỉnh Lượng nước tưới và thực hiện.",
+        tools: [
+          { id: "watering_can", label: "🚿 Bình tưới nước", good: true },
+          { id: "pot_plant", label: "🪴 Chậu cây non", good: true }
+        ],
+        defaultSpecimen: "healthy_plant",
+        specimens: [
+          { id: "healthy_plant", label: "Đủ ánh sáng & nước" },
+          { id: "dry_plant", label: "Thiếu nước tưới" }
+        ],
+        sliderConfig: { label: "Lượng nước tưới", min: 0, max: 10, value: 7, unit: " mức" },
+        question: "Điều gì thường xảy ra nếu cây xanh bị thiếu nước trong nhiều ngày?",
+        options: ["Cây héo rũ và chậm phát triển", "Cây nở hoa rực rỡ ngay lập tức", "Cây biến thành đá"],
+        correctIndex: 0,
+        explanation: "Nước giúp duy trì độ trương của tế bào và vận chuyển chất dinh dưỡng; thiếu nước khiến cây héo và suy yếu."
+      },
+      {
+        id: "env-5",
+        room: "env",
+        simType: "plantCare",
+        title: "5. Chăm sóc cây xanh bền vững",
+        goal: "Cân bằng nước tưới hợp lý, tránh tưới quá nhiều gây úng.",
+        guide: "Chọn Bình tưới + Chậu cây, đặt lượng nước vừa phải (5–7 mức) và thực hiện.",
+        tools: [
+          { id: "watering_can", label: "🚿 Bình tưới nước", good: true },
+          { id: "pot_plant", label: "🪴 Chậu cây non", good: true }
+        ],
+        defaultSpecimen: "healthy_plant",
+        specimens: [
+          { id: "healthy_plant", label: "Tưới lượng vừa đủ" },
+          { id: "dry_plant", label: "Quá khô hạn" }
+        ],
+        sliderConfig: { label: "Lượng nước tưới", min: 0, max: 10, value: 6, unit: " mức" },
+        question: "Vì sao không nên tưới nước quá nhiều khiến đất ngập úng lâu ngày?",
+        options: ["Rễ cây thiếu không khí để hô hấp và dễ thối rễ", "Vì nước làm lá rụng hết màu xanh", "Vì cây sẽ bay lên cao"],
+        correctIndex: 0,
+        explanation: "Rễ cây cũng cần không khí trong khe đất để hô hấp; ngập úng kéo dài làm rễ thiếu oxy và dễ bị hư hại."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. MAIN VIRTUAL SCIENCE LAB APPLICATION
+     * =========================================================================
+     */
+    class VirtualScienceLab {
+      constructor() {
+        this.sound = new LabSound();
+        this.storageKey = "virtual_science_lab_v1";
+
+        this.state = {
+          scientistName: "Bé Khoa Học",
+          score: 0,
+          completedIds: [],
+          freeExplore: false,
+          currentRoom: "chem",
+          currentMissionId: DEFAULT_MISSIONS[0].id,
+          step: 1, // 1..6
+          benchTools: [],
+          selectedSpecimen: null,
+          sliderVal: 50,
+          actionDone: false,
+          observedDone: false,
+          quizAnswered: false,
+          rewardedSteps: {}, // { [missionId]: { tool: bool, action: bool, obs: bool, quiz: bool, complete: bool } }
+          customMissions: []
+        };
+
+        this.loadState();
+        this.canvas = document.getElementById("sim-canvas");
+        this.ctx = this.canvas.getContext("2d");
+        this.animTime = 0;
+
+        // Three.js solar system state
+        this.threeInitialized = false;
+        this.threeScene = null;
+        this.threeCamera = null;
+        this.threeRenderer = null;
+        this.planetMeshes = [];
+        this.threePointer = { down: false, x: 0, y: 0, rotX: 0.45, rotY: 0.2, zoom: 16 };
+
+        this.initThreeIfAvailable();
+        this.bindEvents();
+        this.renderAll();
+        this.loop(performance.now());
+      }
+
+      loadState() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            Object.assign(this.state, parsed);
+          }
+        } catch (_) {}
+      }
+
+      saveState() {
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+        } catch (_) {}
+      }
+
+      getAllMissions() {
+        return [...DEFAULT_MISSIONS, ...(this.state.customMissions || [])];
+      }
+
+      getRoomMissions(roomId = this.state.currentRoom) {
+        return this.getAllMissions().filter((m) => m.room === roomId);
+      }
+
+      getCurrentMission() {
+        const all = this.getAllMissions();
+        return all.find((m) => m.id === this.state.currentMissionId) || all[0];
+      }
+
+      getLevel() {
+        return Math.max(1, Math.floor(this.state.score / 120) + 1);
+      }
+
+      getMissionRewards(missionId) {
+        if (!this.state.rewardedSteps[missionId]) {
+          this.state.rewardedSteps[missionId] = {
+            tool: false,
+            action: false,
+            obs: false,
+            quiz: false,
+            complete: false
+          };
+        }
+        return this.state.rewardedSteps[missionId];
+      }
+
+      awardPoints(pts, reason) {
+        this.state.score += pts;
+        this.saveState();
+        this.showToast(`+${pts} điểm • ${reason}`, "success");
+      }
+
+      showToast(msg, type = "info") {
+        const box = document.getElementById("toast-box");
+        const el = document.createElement("div");
+        const cls =
+          type === "success"
+            ? "bg-emerald-600 text-white border-emerald-300"
+            : type === "warn"
+            ? "bg-amber-500 text-slate-950 border-amber-200"
+            : "bg-slate-900 text-white border-slate-700";
+        el.className = `px-4 py-2.5 rounded-2xl border-2 text-xs sm:text-sm font-extrabold shadow-xl ${cls}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.25s ease";
+          setTimeout(() => el.remove(), 260);
+        }, 2400);
+      }
+
+      /* -----------------------------------------------------------------------
+         THREE.JS SOLAR / EARTH-MOON VIEW (With graceful Canvas fallback)
+         ----------------------------------------------------------------------- */
+      initThreeIfAvailable() {
+        const container = document.getElementById("three-container");
+        if (!window.THREE || !container) return;
+        try {
+          const w = container.clientWidth || 600;
+          const h = container.clientHeight || 320;
+          this.threeScene = new THREE.Scene();
+          this.threeScene.background = new THREE.Color(0x060b19);
+
+          this.threeCamera = new THREE.PerspectiveCamera(45, w / h, 0.1, 120);
+          this.threeCamera.position.set(0, 8, this.threePointer.zoom);
+          this.threeCamera.lookAt(0, 0, 0);
+
+          this.threeRenderer = new THREE.WebGLRenderer({ antialias: true });
+          this.threeRenderer.setSize(w, h);
+          this.threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          container.innerHTML = "";
+          container.appendChild(this.threeRenderer.domElement);
+
+          const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+          this.threeScene.add(ambient);
+          const sunLight = new THREE.PointLight(0xfff3b0, 2.2, 60);
+          this.threeScene.add(sunLight);
+
+          // Sun
+          const sunMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(1.7, 24, 24),
+            new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+          );
+          this.threeScene.add(sunMesh);
+
+          const planetDefs = [
+            { id: "mercury", r: 0.35, dist: 3.4, speed: 1.6, color: 0x94a3b8 },
+            { id: "earth", r: 0.55, dist: 5.6, speed: 1.0, color: 0x38bdf8 },
+            { id: "mars", r: 0.42, dist: 7.6, speed: 0.75, color: 0xf97316 },
+            { id: "jupiter", r: 0.95, dist: 10.2, speed: 0.45, color: 0xfbbf24 }
+          ];
+
+          this.planetMeshes = planetDefs.map((p, idx) => {
+            // Orbit ring
+            const ringGeo = new THREE.RingGeometry(p.dist - 0.03, p.dist + 0.03, 64);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0x334155, side: THREE.DoubleSide });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = Math.PI / 2;
+            this.threeScene.add(ring);
+
+            const mesh = new THREE.Mesh(
+              new THREE.SphereGeometry(p.r, 20, 20),
+              new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.45 })
+            );
+            this.threeScene.add(mesh);
+
+            let moonMesh = null;
+            if (p.id === "earth") {
+              moonMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.16, 14, 14),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 })
+              );
+              this.threeScene.add(moonMesh);
+            }
+
+            return { ...p, angle: idx * 1.1, mesh, moonMesh };
+          });
+
+          // Pointer drag & wheel on 3D view
+          const dom = this.threeRenderer.domElement;
+          dom.addEventListener("pointerdown", (e) => {
+            this.threePointer.down = true;
+            this.threePointer.x = e.clientX;
+            this.threePointer.y = e.clientY;
+          });
+          window.addEventListener("pointermove", (e) => {
+            if (!this.threePointer.down) return;
+            const dx = e.clientX - this.threePointer.x;
+            const dy = e.clientY - this.threePointer.y;
+            this.threePointer.x = e.clientX;
+            this.threePointer.y = e.clientY;
+            this.threePointer.rotY += dx * 0.008;
+            this.threePointer.rotX = Math.max(0.15, Math.min(1.35, this.threePointer.rotX + dy * 0.008));
+          });
+          window.addEventListener("pointerup", () => {
+            this.threePointer.down = false;
+          });
+          dom.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            this.threePointer.zoom = Math.max(7, Math.min(24, this.threePointer.zoom + e.deltaY * 0.008));
+          }, { passive: false });
+
+          this.threeInitialized = true;
+        } catch (_) {
+          this.threeInitialized = false;
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         EVENT BINDINGS
+         ----------------------------------------------------------------------- */
+      bindEvents() {
+        document.getElementById("scientist-name-input").addEventListener("input", (e) => {
+          this.state.scientistName = e.target.value.trim() || "Bé Khoa Học";
+          this.saveState();
+        });
+
+        document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+          this.sound.enabled = !this.sound.enabled;
+          document.getElementById("btn-sound-toggle").textContent = this.sound.enabled ? "🔊 Âm thanh" : "🔇 Tắt tiếng";
+          if (this.sound.enabled) this.sound.selectTool();
+        });
+
+        document.getElementById("btn-mode-toggle").addEventListener("click", () => {
+          this.sound.selectTool();
+          this.state.freeExplore = !this.state.freeExplore;
+          this.saveState();
+          this.renderAll();
+          this.showToast(
+            this.state.freeExplore
+              ? "Chuyển sang Chế độ Khám phá tự do!"
+              : "Chuyển sang Chế độ 6 Bước Nhiệm vụ!",
+            "info"
+          );
+        });
+
+        document.getElementById("mission-select").addEventListener("change", (e) => {
+          this.sound.selectTool();
+          this.selectMission(e.target.value);
+        });
+
+        document.getElementById("btn-step-action").addEventListener("click", () => {
+          this.handlePrimaryStepButton();
+        });
+
+        document.getElementById("btn-reset-exp").addEventListener("click", () => {
+          this.sound.selectTool();
+          this.resetExperimentState(true);
+        });
+
+        document.getElementById("btn-clear-bench").addEventListener("click", () => {
+          this.sound.selectTool();
+          this.state.benchTools = [];
+          this.saveState();
+          this.renderBenchAndTools();
+        });
+
+        // Drag & Drop onto lab bench
+        const benchZone = document.getElementById("lab-bench-dropzone");
+        benchZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          benchZone.classList.add("ring-2", "ring-sky-400");
+        });
+        benchZone.addEventListener("dragleave", () => {
+          benchZone.classList.remove("ring-2", "ring-sky-400");
+        });
+        benchZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          benchZone.classList.remove("ring-2", "ring-sky-400");
+          const toolId = e.dataTransfer.getData("text/plain");
+          if (toolId) this.addToolToBench(toolId);
+        });
+
+        // Waste sorting buttons
+        document.querySelectorAll(".waste-bin-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            this.handleWasteSort(btn.dataset.bin);
+          });
+        });
+
+        // Badges Modal
+        document.getElementById("btn-badges-modal").addEventListener("click", () => {
+          this.sound.selectTool();
+          this.renderBadgesModal();
+          document.getElementById("badges-modal").classList.remove("hidden");
+        });
+        document.getElementById("close-badges-modal").addEventListener("click", () => {
+          document.getElementById("badges-modal").classList.add("hidden");
+        });
+
+        // Teacher Modal
+        document.getElementById("btn-teacher-modal").addEventListener("click", () => {
+          this.sound.selectTool();
+          this.renderCustomMissionsList();
+          document.getElementById("teacher-modal").classList.remove("hidden");
+        });
+        document.getElementById("close-teacher-modal").addEventListener("click", () => {
+          document.getElementById("teacher-modal").classList.add("hidden");
+        });
+
+        document.getElementById("teacher-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          this.handleCreateCustomMission(e);
+        });
+
+        window.addEventListener("resize", () => this.resizeCanvas());
+        this.resizeCanvas();
+      }
+
+      resizeCanvas() {
+        const rect = this.canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          this.canvas.width = Math.floor(rect.width * Math.min(window.devicePixelRatio || 1, 2));
+          this.canvas.height = Math.floor(rect.height * Math.min(window.devicePixelRatio || 1, 2));
+        }
+        if (this.threeInitialized && this.threeRenderer && this.threeCamera) {
+          const tc = document.getElementById("three-container");
+          if (tc && tc.clientWidth > 0 && tc.clientHeight > 0) {
+            this.threeCamera.aspect = tc.clientWidth / tc.clientHeight;
+            this.threeCamera.updateProjectionMatrix();
+            this.threeRenderer.setSize(tc.clientWidth, tc.clientHeight);
+          }
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         ROOM & MISSION SELECTION
+         ----------------------------------------------------------------------- */
+      selectRoom(roomId) {
+        this.sound.selectTool();
+        this.state.currentRoom = roomId;
+        const list = this.getRoomMissions(roomId);
+        if (list.length > 0) {
+          this.selectMission(list[0].id);
+        } else {
+          this.saveState();
+          this.renderAll();
+        }
+      }
+
+      selectMission(missionId) {
+        this.state.currentMissionId = missionId;
+        const m = this.getCurrentMission();
+        this.state.step = 1;
+        this.state.benchTools = [];
+        this.state.selectedSpecimen = m.defaultSpecimen || (m.specimens && m.specimens[0]?.id) || null;
+        this.state.sliderVal = m.sliderConfig ? m.sliderConfig.value : 50;
+        this.state.actionDone = false;
+        this.state.observedDone = false;
+        this.state.quizAnswered = false;
+        this.saveState();
+        this.renderAll();
+        setTimeout(() => this.resizeCanvas(), 30);
+      }
+
+      resetExperimentState(keepBench = false) {
+        const m = this.getCurrentMission();
+        this.state.step = 1;
+        if (!keepBench) this.state.benchTools = [];
+        this.state.selectedSpecimen = m.defaultSpecimen || (m.specimens && m.specimens[0]?.id) || null;
+        this.state.sliderVal = m.sliderConfig ? m.sliderConfig.value : 50;
+        this.state.actionDone = false;
+        this.state.observedDone = false;
+        this.state.quizAnswered = false;
+        this.saveState();
+        this.renderAll();
+      }
+
+      addToolToBench(toolId) {
+        const m = this.getCurrentMission();
+        const toolObj = (m.tools || []).find((t) => t.id === toolId);
+        if (!toolObj) return;
+        this.sound.selectTool();
+
+        if (!this.state.benchTools.includes(toolId)) {
+          this.state.benchTools.push(toolId);
+        }
+
+        const rewards = this.getMissionRewards(m.id);
+        if (toolObj.good && !rewards.tool && !this.state.freeExplore) {
+          rewards.tool = true;
+          this.awardPoints(10, `Chuẩn bị đúng dụng cụ (${toolObj.label})`);
+        }
+
+        this.saveState();
+        this.renderBenchAndTools();
+        this.updateReadout(`Đã đặt "${toolObj.label}" lên bàn thí nghiệm.`);
+      }
+
+      /* -----------------------------------------------------------------------
+         6-STEP MISSION FLOW & ACTIONS
+         ----------------------------------------------------------------------- */
+      handlePrimaryStepButton() {
+        const m = this.getCurrentMission();
+        const rewards = this.getMissionRewards(m.id);
+
+        if (this.state.freeExplore) {
+          this.performExperimentSimulation(true);
+          return;
+        }
+
+        if (this.state.step === 1) {
+          // Move from Step 1 (Nhận nhiệm vụ) -> Step 2 (Chuẩn bị)
+          this.sound.selectTool();
+          this.state.step = 2;
+          this.saveState();
+          this.renderAll();
+          return;
+        }
+
+        if (this.state.step === 2) {
+          // Validate preparation (at least 1 good tool on bench)
+          const hasGood = this.state.benchTools.some((id) => {
+            const found = (m.tools || []).find((t) => t.id === id);
+            return found && found.good;
+          });
+          if (!hasGood) {
+            this.sound.wrongAnswer();
+            this.showToast("Hãy chọn hoặc kéo ít nhất 1 dụng cụ phù hợp lên bàn thí nghiệm!", "warn");
+            return;
+          }
+          if (!rewards.tool) {
+            rewards.tool = true;
+            this.awardPoints(10, "Hoàn thành chuẩn bị dụng cụ");
+          }
+          this.sound.selectTool();
+          this.state.step = 3;
+          this.saveState();
+          this.renderAll();
+          return;
+        }
+
+        if (this.state.step === 3) {
+          // Perform experiment action
+          this.performExperimentSimulation(false);
+          if (!rewards.action) {
+            rewards.action = true;
+            this.awardPoints(20, "Thực hiện thao tác thí nghiệm");
+          }
+          this.state.step = 4;
+          this.saveState();
+          this.renderAll();
+          return;
+        }
+
+        if (this.state.step === 4) {
+          // Observe result -> Step 5 (Kết luận / Câu hỏi)
+          this.sound.doAction();
+          this.state.observedDone = true;
+          if (!rewards.obs) {
+            rewards.obs = true;
+            this.awardPoints(20, "Quan sát chính xác hiện tượng");
+          }
+          this.state.step = 5;
+          this.saveState();
+          this.renderAll();
+          return;
+        }
+
+        if (this.state.step === 5) {
+          this.showToast("Hãy chọn đáp án ở khung Câu hỏi kiểm tra bên dưới nhé!", "info");
+          return;
+        }
+
+        if (this.state.step === 6) {
+          // Next mission
+          const roomList = this.getRoomMissions(this.state.currentRoom);
+          const idx = roomList.findIndex((item) => item.id === m.id);
+          const next = roomList[(idx + 1) % roomList.length];
+          this.sound.selectTool();
+          this.selectMission(next.id);
+        }
+      }
+
+      performExperimentSimulation(isFreeMode) {
+        const m = this.getCurrentMission();
+        this.sound.doAction();
+        this.state.actionDone = true;
+
+        const specLabel =
+          (m.specimens || []).find((s) => s.id === this.state.selectedSpecimen)?.label || "mẫu thử";
+        const val = this.state.sliderVal;
+        const unit = m.sliderConfig ? m.sliderConfig.unit : "";
+
+        let summary = `Thí nghiệm "${m.title}" với ${specLabel} (thông số: ${val}${unit}) đang diễn ra.`;
+        if (m.simType === "dissolve") {
+          if (this.state.selectedSpecimen === "sand") {
+            summary = `Cát không hòa tan trong nước ở ${val}°C và lắng xuống đáy cốc.`;
+          } else {
+            summary = `${specLabel} hòa tan vào nước; nhiệt độ ${val}°C làm quá trình tan ${val >= 50 ? "diễn ra nhanh hơn" : "chậm hơn"}.`;
+          }
+        } else if (m.simType === "colorChange") {
+          summary = `Nước bắp cải tím kết hợp với ${specLabel} (${val} giọt) đổi màu rõ rệt trên màn quan sát.`;
+        } else if (m.simType === "states") {
+          const stateName = val < 0 ? "RẮN (nước đá)" : val < 100 ? "LỎNG (nước)" : "KHÍ (hơi nước)";
+          summary = `Ở ${val}°C, nước ở trạng thái ${stateName}.`;
+        } else if (m.simType === "light") {
+          summary = `Chùm sáng chiếu qua ${specLabel} ở vị trí ${val} cm; hãy quan sát độ sáng và bóng tạo thành.`;
+        } else if (m.simType === "magnet") {
+          summary = `Nam châm tương tác với ${specLabel} ở khoảng cách ${val} cm.`;
+        } else if (m.simType === "circuit") {
+          const isClosed = this.state.selectedSpecimen !== "open_switch";
+          summary = isClosed
+            ? `Mạch điện kín (${val} V): dòng điện chạy qua làm đèn LED phát sáng!`
+            : `Mạch điện đang hở nên đèn LED chưa sáng.`;
+        } else if (m.simType === "microscope") {
+          summary = `Kính hiển vi đang quan sát "${specLabel}" ở độ phóng đại ${val}x.`;
+        } else if (m.simType === "solar") {
+          summary = `Mô hình vũ trụ đang quay với tốc độ ${val}x; tiêu điểm: ${specLabel}.`;
+        } else if (m.simType === "waterCycle") {
+          summary = `Vòng tuần hoàn nước với mức nắng ${val}/10: bay hơi, tạo mây và mưa rơi.`;
+        } else if (m.simType === "waterFilter") {
+          summary = `Nước chảy qua ${val} lớp lọc trên cột lọc mô phỏng, độ trong cải thiện dần.`;
+        } else if (m.simType === "plantCare") {
+          summary = val >= 3 && val <= 8
+            ? `Cây được cung cấp nước (${val}/10) và ánh sáng phù hợp nên xanh tốt.`
+            : val < 3
+            ? `Lượng nước thấp (${val}/10): cây bắt đầu thiếu nước, lá kém tươi.`
+            : `Lượng nước cao (${val}/10): chú ý thoát nước để tránh úng rễ.`;
+        }
+
+        this.updateReadout(summary);
+        document.getElementById("observation-status").textContent = isFreeMode ? "Đang khám phá" : "Đã thực hiện";
+        document.getElementById("observation-status").className =
+          "text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        this.saveState();
+      }
+
+      handleWasteSort(binType) {
+        const m = this.getCurrentMission();
+        if (m.simType !== "wasteSort") return;
+        const spec = (m.specimens || []).find((s) => s.id === this.state.selectedSpecimen);
+        if (!spec || !spec.bin) {
+          this.showToast("Hãy chọn một mẫu rác trước!", "info");
+          return;
+        }
+        if (spec.bin === binType) {
+          this.sound.rightAnswer();
+          this.state.actionDone = true;
+          this.updateReadout(`Chính xác! "${spec.label}" thuộc nhóm rác tương ứng.`);
+          if (!this.state.freeExplore && this.state.step === 3) {
+            const rewards = this.getMissionRewards(m.id);
+            if (!rewards.action) {
+              rewards.action = true;
+              this.awardPoints(20, "Phân loại rác thải chính xác");
+            }
+            this.state.step = 4;
+            this.saveState();
+            this.renderAll();
+          }
+        } else {
+          this.sound.wrongAnswer();
+          this.showToast("Chưa đúng thùng phân loại! Hãy thử lại nhé.", "warn");
+        }
+      }
+
+      handleQuizAnswer(choiceIdx) {
+        const m = this.getCurrentMission();
+        const fb = document.getElementById("quiz-feedback");
+        fb.classList.remove("hidden");
+
+        if (choiceIdx === m.correctIndex) {
+          this.sound.rightAnswer();
+          this.state.quizAnswered = true;
+          fb.className = "text-xs font-bold rounded-xl p-2 bg-emerald-100 text-emerald-900 border border-emerald-300";
+          fb.textContent = "🎉 Chính xác! Em đã trả lời đúng câu hỏi khoa học.";
+
+          const rewards = this.getMissionRewards(m.id);
+          if (!rewards.quiz) {
+            rewards.quiz = true;
+            this.awardPoints(30, "Trả lời đúng câu hỏi khoa học");
+          }
+
+          document.getElementById("science-explanation-box").classList.remove("hidden");
+          document.getElementById("science-explanation-text").textContent = m.explanation;
+
+          // Complete mission -> Step 6 (+50 pts)
+          if (!this.state.completedIds.includes(m.id)) {
+            this.state.completedIds.push(m.id);
+          }
+          if (!rewards.complete) {
+            rewards.complete = true;
+            this.sound.completeMission();
+            this.awardPoints(50, `Hoàn thành "${m.title}"`);
+          }
+          this.state.step = 6;
+          this.saveState();
+          this.renderHudAndRooms();
+          this.renderStepsUI();
+        } else {
+          this.sound.wrongAnswer();
+          fb.className = "text-xs font-bold rounded-xl p-2 bg-rose-100 text-rose-900 border border-rose-300";
+          fb.textContent = "💡 Chưa đúng lắm! Hãy đọc lại hướng dẫn thí nghiệm và thử lại nhé.";
+        }
+      }
+
+      updateReadout(text) {
+        document.getElementById("phenomenon-readout").textContent = text;
+      }
+
+      /* -----------------------------------------------------------------------
+         TEACHER MODE (CREATE & DELETE CUSTOM MISSIONS IN LOCALSTORAGE)
+         ----------------------------------------------------------------------- */
+      handleCreateCustomMission(e) {
+        const room = document.getElementById("t-room").value;
+        const diff = document.getElementById("t-difficulty").value;
+        const title = document.getElementById("t-title").value.trim();
+        const goal = document.getElementById("t-goal").value.trim();
+        const question = document.getElementById("t-question").value.trim();
+        const opts = [
+          document.getElementById("t-opt0").value.trim(),
+          document.getElementById("t-opt1").value.trim(),
+          document.getElementById("t-opt2").value.trim()
+        ];
+        const correctIndex = Number(document.getElementById("t-correct").value);
+        const explanation = document.getElementById("t-explain").value.trim();
+
+        const newMission = {
+          id: "custom-" + Date.now(),
+          room,
+          simType: "dissolve",
+          title: `🌟 [${diff}] ${title}`,
+          goal,
+          guide: "Nhiệm vụ do giáo viên tạo. Hãy chuẩn bị dụng cụ, thực hiện thí nghiệm và trả lời câu hỏi!",
+          tools: [
+            { id: "beaker", label: "🥛 Cốc thí nghiệm", good: true },
+            { id: "sugar", label: "🔬 Mẫu thử", good: true }
+          ],
+          defaultSpecimen: "sugar",
+          specimens: [{ id: "sugar", label: "Mẫu thí nghiệm" }],
+          sliderConfig: { label: "Mức độ quan sát", min: 1, max: 10, value: 5, unit: " mức" },
+          question,
+          options: opts,
+          correctIndex,
+          explanation,
+          isCustom: true
+        };
+
+        this.state.customMissions.push(newMission);
+        this.saveState();
+        this.sound.rightAnswer();
+        this.showToast("Đã lưu nhiệm vụ mới của giáo viên!", "success");
+        e.target.reset();
+        this.renderCustomMissionsList();
+        this.renderAll();
+      }
+
+      renderCustomMissionsList() {
+        const list = document.getElementById("custom-missions-list");
+        const customs = this.state.customMissions || [];
+        if (customs.length === 0) {
+          list.innerHTML = `<div class="text-slate-400 italic">Chưa có nhiệm vụ tùy chỉnh nào.</div>`;
+          return;
+        }
+        list.innerHTML = customs
+          .map(
+            (cm) => `
+          <div class="flex items-center justify-between gap-2 bg-slate-100 rounded-xl px-3 py-2">
+            <span class="font-bold text-slate-800 truncate">${cm.title}</span>
+            <button type="button" data-del="${cm.id}" class="text-rose-600 hover:underline font-bold cursor-pointer">Xóa</button>
+          </div>
+        `
+          )
+          .join("");
+
+        list.querySelectorAll("button[data-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.del;
+            this.state.customMissions = this.state.customMissions.filter((x) => x.id !== id);
+            if (this.state.currentMissionId === id) {
+              this.state.currentMissionId = DEFAULT_MISSIONS[0].id;
+              this.state.currentRoom = "chem";
+            }
+            this.saveState();
+            this.renderCustomMissionsList();
+            this.renderAll();
+          });
+        });
+      }
+
+      renderBadgesModal() {
+        document.getElementById("modal-total-score").textContent = String(this.state.score);
+        document.getElementById("modal-completed-count").textContent = `${this.state.completedIds.length}/${this.getAllMissions().length}`;
+        document.getElementById("modal-level").textContent = String(this.getLevel());
+
+        const grid = document.getElementById("badges-grid");
+        grid.innerHTML = BADGES.map((b) => {
+          const earned = this.state.completedIds.length >= b.reqCompleted;
+          return `
+            <div class="rounded-2xl p-3 border-2 flex items-center gap-3 ${
+              earned ? "bg-amber-50 border-amber-300" : "bg-slate-100 border-slate-200 opacity-60"
+            }">
+              <div class="text-3xl">${b.icon}</div>
+              <div>
+                <div class="text-sm font-extrabold text-slate-900">${b.name}</div>
+                <div class="text-xs text-slate-600">${b.desc}</div>
+                <div class="text-[11px] font-bold mt-1 ${earned ? "text-emerald-700" : "text-slate-500"}">
+                  ${earned ? "✓ Đã đạt được" : `Cần ${b.reqCompleted} nhiệm vụ`}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      /* -----------------------------------------------------------------------
+         RENDER UI
+         ----------------------------------------------------------------------- */
+      renderAll() {
+        this.renderHudAndRooms();
+        this.renderMissionPanel();
+        this.renderBenchAndTools();
+        this.renderInteractiveControls();
+        this.renderQuizBox();
+        this.toggle3DOr2DView();
+      }
+
+      renderHudAndRooms() {
+        document.getElementById("scientist-name-input").value = this.state.scientistName;
+        document.getElementById("hud-score").textContent = String(this.state.score);
+        document.getElementById("hud-level").textContent = String(this.getLevel());
+
+        const earnedBadges = BADGES.filter((b) => this.state.completedIds.length >= b.reqCompleted).length;
+        document.getElementById("hud-badges-count").textContent = String(earnedBadges);
+
+        const modeBtn = document.getElementById("btn-mode-toggle");
+        const modePill = document.getElementById("mode-indicator-pill");
+        if (this.state.freeExplore) {
+          modeBtn.textContent = "🧭 Chế độ: Khám phá tự do";
+          modeBtn.className = "px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-teal-600 hover:bg-teal-500 text-white shadow transition cursor-pointer";
+          modePill.textContent = "Khám phá tự do";
+        } else {
+          modeBtn.textContent = "🧭 Chế độ: Nhiệm vụ";
+          modeBtn.className = "px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition cursor-pointer";
+          modePill.textContent = "6 Bước Nhiệm Vụ";
+        }
+
+        const nav = document.getElementById("rooms-nav");
+        nav.innerHTML = ROOMS.map((r) => {
+          const active = r.id === this.state.currentRoom;
+          const rMissions = this.getRoomMissions(r.id);
+          const doneInRoom = rMissions.filter((m) => this.state.completedIds.includes(m.id)).length;
+          return `
+            <button
+              type="button"
+              data-room="${r.id}"
+              class="lab-card px-3 py-2.5 text-left flex items-center justify-between gap-2 transition cursor-pointer ${
+                active ? "ring-3 ring-sky-400 bg-sky-50/90" : "hover:bg-white"
+              }"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl">${r.icon}</span>
+                <span class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate">${r.name}</span>
+              </div>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 shrink-0">
+                ${doneInRoom}/${rMissions.length}
+              </span>
+            </button>
+          `;
+        }).join("");
+
+        nav.querySelectorAll("button[data-room]").forEach((btn) => {
+          btn.addEventListener("click", () => this.selectRoom(btn.dataset.room));
+        });
+      }
+
+      renderMissionPanel() {
+        const roomObj = ROOMS.find((r) => r.id === this.state.currentRoom) || ROOMS[0];
+        document.getElementById("current-room-badge").textContent = roomObj.badge;
+
+        const roomMissions = this.getRoomMissions(this.state.currentRoom);
+        const m = this.getCurrentMission();
+        const selectEl = document.getElementById("mission-select");
+        selectEl.innerHTML = roomMissions
+          .map((item) => {
+            const doneMark = this.state.completedIds.includes(item.id) ? " ✅" : "";
+            return `<option value="${item.id}" ${item.id === m.id ? "selected" : ""}>${item.title}${doneMark}</option>`;
+          })
+          .join("");
+
+        document.getElementById("mission-title").textContent = m.title;
+        document.getElementById("mission-goal").textContent = "🎯 Mục tiêu: " + m.goal;
+        document.getElementById("mission-guide").textContent = "📘 Hướng dẫn: " + m.guide;
+
+        const tracker = document.getElementById("steps-tracker-box");
+        if (this.state.freeExplore) {
+          tracker.classList.add("hidden");
+        } else {
+          tracker.classList.remove("hidden");
+          this.renderStepsUI();
+        }
+      }
+
+      renderStepsUI() {
+        const stepNames = [
+          "1. Nhận nhiệm vụ",
+          "2. Chuẩn bị",
+          "3. Thực hiện",
+          "4. Quan sát",
+          "5. Kết luận",
+          "6. Hoàn thành"
+        ];
+        const pills = document.getElementById("steps-pills");
+        pills.innerHTML = stepNames
+          .map((name, idx) => {
+            const sNum = idx + 1;
+            const active = this.state.step === sNum;
+            const done = this.state.step > sNum;
+            return `<div title="${name}" class="h-2.5 rounded-full transition ${
+              done ? "bg-emerald-500" : active ? "bg-sky-500" : "bg-slate-200"
+            }"></div>`;
+          })
+          .join("");
+
+        document.getElementById("step-counter-text").textContent = `Bước ${this.state.step} / 6`;
+
+        const stepPrompts = {
+          1: "Bước 1 — Nhận nhiệm vụ: Đọc mục tiêu thí nghiệm rồi bấm nút bên dưới để bắt đầu.",
+          2: "Bước 2 — Chuẩn bị (+10đ): Chọn hoặc kéo dụng cụ phù hợp lên bàn thí nghiệm, sau đó bấm Tiếp tục.",
+          3: "Bước 3 — Thực hiện (+20đ): Điều chỉnh thông số/mẫu vật và bấm Thực hiện thí nghiệm.",
+          4: "Bước 4 — Quan sát (+20đ): Quan sát chuyển động trên màn hình mô phỏng rồi bấm Sang câu hỏi.",
+          5: "Bước 5 — Kết luận (+30đ): Chọn đáp án đúng cho câu hỏi khoa học ở khung bên dưới.",
+          6: "Bước 6 — Hoàn thành (+50đ): Tuyệt vời! Em đã hoàn thành nhiệm vụ. Bấm để qua thí nghiệm tiếp theo."
+        };
+        document.getElementById("step-instruction-card").textContent = stepPrompts[this.state.step] || "";
+
+        const btn = document.getElementById("btn-step-action");
+        const btnLabels = {
+          1: "▶ Bắt đầu thí nghiệm",
+          2: "✓ Xong chuẩn bị (+10đ)",
+          3: "⚡ Thực hiện thí nghiệm (+20đ)",
+          4: "👀 Xong quan sát (+20đ)",
+          5: "✍️ Trả lời câu hỏi bên dưới",
+          6: "➡ Nhiệm vụ tiếp theo"
+        };
+        btn.textContent = btnLabels[this.state.step] || "Tiếp tục";
+      }
+
+      renderBenchAndTools() {
+        const m = this.getCurrentMission();
+        const pool = document.getElementById("tools-pool");
+        pool.innerHTML = (m.tools || [])
+          .map((t) => {
+            const onBench = this.state.benchTools.includes(t.id);
+            return `
+              <button
+                type="button"
+                draggable="true"
+                data-tool-id="${t.id}"
+                class="tool-chip px-2.5 py-1.5 rounded-xl border-2 text-xs font-extrabold cursor-pointer ${
+                  onBench ? "selected bg-sky-100 border-sky-500 text-sky-900" : "bg-white border-slate-200 text-slate-800"
+                }"
+              >
+                ${t.label}
+              </button>
+            `;
+          })
+          .join("");
+
+        pool.querySelectorAll("[data-tool-id]").forEach((el) => {
+          const id = el.dataset.toolId;
+          el.addEventListener("click", () => this.addToolToBench(id));
+          el.addEventListener("dragstart", (ev) => {
+            ev.dataTransfer.setData("text/plain", id);
+          });
+        });
+
+        const benchList = document.getElementById("bench-items-list");
+        if (this.state.benchTools.length === 0) {
+          benchList.innerHTML = `<span class="text-slate-400 italic">Chưa có dụng cụ nào trên bàn...</span>`;
+        } else {
+          benchList.innerHTML = this.state.benchTools
+            .map((id) => {
+              const obj = (m.tools || []).find((t) => t.id === id);
+              return `<span class="px-2.5 py-1 rounded-xl bg-white border border-sky-300 text-sky-900 shadow-2xs">${obj ? obj.label : id}</span>`;
+            })
+            .join("");
+        }
+      }
+
+      renderInteractiveControls() {
+        const m = this.getCurrentMission();
+        const bar = document.getElementById("interactive-controls-bar");
+
+        const specButtons = (m.specimens || [])
+          .map((s) => {
+            const active = this.state.selectedSpecimen === s.id;
+            return `<button type="button" data-spec="${s.id}" class="px-2.5 py-1 rounded-xl text-xs font-extrabold border cursor-pointer transition ${
+              active ? "bg-sky-600 text-white border-sky-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+            }">${s.label}</button>`;
+          })
+          .join("");
+
+        const sc = m.sliderConfig || { label: "Thông số", min: 0, max: 100, value: 50, unit: "" };
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-extrabold text-slate-600 mr-1">Mẫu vật:</span>
+            ${specButtons}
+          </div>
+          <div class="flex items-center gap-2 min-w-[190px]">
+            <label for="sim-slider" class="text-xs font-extrabold text-slate-700 whitespace-nowrap">
+              ${sc.label}: <span id="sim-slider-val" class="text-sky-700">${this.state.sliderVal}${sc.unit}</span>
+            </label>
+            <input
+              id="sim-slider"
+              type="range"
+              min="${sc.min}"
+              max="${sc.max}"
+              value="${this.state.sliderVal}"
+              class="w-28 accent-sky-600 cursor-pointer"
+            />
+          </div>
+        `;
+
+        bar.querySelectorAll("button[data-spec]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            this.sound.selectTool();
+            this.state.selectedSpecimen = btn.dataset.spec;
+            this.saveState();
+            this.renderInteractiveControls();
+            if (this.state.freeExplore || this.state.actionDone) {
+              this.performExperimentSimulation(this.state.freeExplore);
+            }
+          });
+        });
+
+        const slider = document.getElementById("sim-slider");
+        slider.addEventListener("input", (e) => {
+          this.state.sliderVal = Number(e.target.value);
+          document.getElementById("sim-slider-val").textContent = `${this.state.sliderVal}${sc.unit}`;
+          this.saveState();
+          if (this.state.freeExplore || this.state.actionDone) {
+            this.performExperimentSimulation(this.state.freeExplore);
+          }
+        });
+
+        // Waste sorting bar visibility
+        document.getElementById("waste-bins-bar").classList.toggle("hidden", m.simType !== "wasteSort");
+      }
+
+      renderQuizBox() {
+        const m = this.getCurrentMission();
+        const quizBox = document.getElementById("quiz-box");
+        const expBox = document.getElementById("science-explanation-box");
+        const fb = document.getElementById("quiz-feedback");
+        fb.classList.add("hidden");
+
+        if (this.state.freeExplore) {
+          quizBox.classList.add("hidden");
+          expBox.classList.remove("hidden");
+          document.getElementById("science-explanation-text").textContent = m.explanation;
+          return;
+        }
+
+        const showQuiz = this.state.step >= 5 || this.state.completedIds.includes(m.id);
+        quizBox.classList.toggle("hidden", !showQuiz);
+        expBox.classList.toggle("hidden", !this.state.quizAnswered && !this.state.completedIds.includes(m.id));
+
+        if (this.state.completedIds.includes(m.id)) {
+          document.getElementById("science-explanation-text").textContent = m.explanation;
+        }
+
+        document.getElementById("quiz-question-text").textContent = m.question;
+        const optsWrap = document.getElementById("quiz-options-list");
+        optsWrap.innerHTML = (m.options || [])
+          .map(
+            (opt, i) => `
+          <button
+            type="button"
+            data-q-idx="${i}"
+            class="text-left px-3 py-2 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-xs sm:text-sm font-bold text-slate-800 transition cursor-pointer"
+          >
+            ${String.fromCharCode(65 + i)}. ${opt}
+          </button>
+        `
+          )
+          .join("");
+
+        optsWrap.querySelectorAll("button[data-q-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => this.handleQuizAnswer(Number(btn.dataset.qIdx)));
+        });
+      }
+
+      toggle3DOr2DView() {
+        const m = this.getCurrentMission();
+        const use3D = m.simType === "solar" && this.threeInitialized;
+        this.canvas.classList.toggle("hidden", use3D);
+        document.getElementById("three-container").classList.toggle("hidden", !use3D);
+        if (use3D) this.resizeCanvas();
+      }
+
+      /* -----------------------------------------------------------------------
+         2D & 3D SIMULATION RENDER LOOP
+         ----------------------------------------------------------------------- */
+      loop(now) {
+        requestAnimationFrame((t) => this.loop(t));
+        const dt = Math.min(0.05, (now - this.animTime) / 1000 || 0.016);
+        this.animTime = now;
+
+        const m = this.getCurrentMission();
+        if (m.simType === "solar" && this.threeInitialized) {
+          this.renderThreeSolar(dt);
+        } else {
+          this.render2DSimulation(m, dt);
+        }
+      }
+
+      renderThreeSolar(dt) {
+        const speedMult = (this.state.sliderVal || 5) * 0.25;
+        for (const p of this.planetMeshes) {
+          p.angle += dt * p.speed * speedMult;
+          p.mesh.position.set(Math.cos(p.angle) * p.dist, 0, Math.sin(p.angle) * p.dist);
+          p.mesh.rotation.y += dt * 1.2;
+
+          if (p.moonMesh) {
+            const mAngle = p.angle * 4.5;
+            p.moonMesh.position.set(
+              p.mesh.position.x + Math.cos(mAngle) * 1.2,
+              0.15,
+              p.mesh.position.z + Math.sin(mAngle) * 1.2
+            );
+          }
+        }
+
+        const camDist = this.threePointer.zoom;
+        this.threeCamera.position.set(
+          camDist * Math.sin(this.threePointer.rotX) * Math.sin(this.threePointer.rotY),
+          camDist * Math.cos(this.threePointer.rotX),
+          camDist * Math.sin(this.threePointer.rotX) * Math.cos(this.threePointer.rotY)
+        );
+        this.threeCamera.lookAt(0, 0, 0);
+        this.threeRenderer.render(this.threeScene, this.threeCamera);
+      }
+
+      render2DSimulation(m) {
+        const ctx = this.ctx;
+        const w = this.canvas.width;
+        const h = this.canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Background grid
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 28) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 28) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        const t = this.animTime * 0.002;
+        const val = this.state.sliderVal;
+
+        if (m.simType === "dissolve" || m.simType === "colorChange") {
+          // Beaker in center
+          const bw = Math.min(180, w * 0.32);
+          const bh = Math.min(185, h * 0.62);
+          const bx = w / 2 - bw / 2;
+          const by = h / 2 - bh / 2 + 12;
+
+          let liquidColor = "rgba(56, 189, 248, 0.45)";
+          if (m.simType === "colorChange") {
+            if (this.state.selectedSpecimen === "lemon") liquidColor = "rgba(244, 63, 94, 0.65)";
+            else if (this.state.selectedSpecimen === "soap") liquidColor = "rgba(20, 184, 166, 0.65)";
+            else liquidColor = "rgba(139, 92, 246, 0.55)";
+          }
+
+          // Liquid fill
+          ctx.fillStyle = liquidColor;
+          ctx.fillRect(bx + 4, by + bh * 0.32, bw - 8, bh * 0.64);
+
+          // Beaker outline
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(bx, by, bw, bh);
+
+          // Particles: dissolve vs sand sediment
+          const isSand = m.simType === "dissolve" && this.state.selectedSpecimen === "sand";
+          const count = isSand ? 18 : Math.max(0, 14 - Math.floor(val / 8));
+          for (let i = 0; i < count; i++) {
+            const px = bx + 16 + ((i * 37) % Math.max(20, bw - 32));
+            const py = isSand
+              ? by + bh - 12 - (i % 3) * 6
+              : by + bh * 0.45 + Math.sin(t * 2 + i) * 18;
+            ctx.fillStyle = isSand ? "#eab308" : "#ffffff";
+            ctx.beginPath();
+            ctx.arc(px, py, isSand ? 3.5 : 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (m.simType === "states") {
+          const cx = w / 2;
+          const cy = h / 2 + 6;
+          if (val < 0) {
+            // Ice cube
+            ctx.fillStyle = "#7dd3fc";
+            ctx.fillRect(cx - 45, cy - 45, 90, 90);
+            ctx.strokeStyle = "#e0f2fe";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(cx - 45, cy - 45, 90, 90);
+          } else if (val < 100) {
+            // Liquid water wave
+            ctx.fillStyle = "#0ea5e9";
+            ctx.beginPath();
+            ctx.moveTo(cx - 80, cy + 40);
+            for (let x = -80; x <= 80; x += 8) {
+              ctx.lineTo(cx + x, cy + Math.sin(t * 3 + x * 0.06) * 8);
+            }
+            ctx.lineTo(cx + 80, cy + 40);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            // Steam rising
+            for (let i = 0; i < 12; i++) {
+              const sy = cy + 30 - ((t * 45 + i * 18) % 95);
+              const sx = cx - 40 + (i % 5) * 20 + Math.sin(t * 3 + i) * 8;
+              ctx.fillStyle = "rgba(241, 245, 249, 0.55)";
+              ctx.beginPath();
+              ctx.arc(sx, sy, 10 + (i % 3) * 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else if (m.simType === "light") {
+          const lx = w * 0.16;
+          const ly = h * 0.52;
+          const bx = w * (0.28 + (val / 100) * 0.35);
+
+          // Flashlight
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(lx - 24, ly - 14, 34, 28);
+
+          // Light beam
+          ctx.fillStyle = "rgba(253, 224, 71, 0.25)";
+          ctx.beginPath();
+          ctx.moveTo(lx + 10, ly - 10);
+          ctx.lineTo(bx, ly - 48);
+          ctx.lineTo(bx, ly + 48);
+          ctx.lineTo(lx + 10, ly + 10);
+          ctx.closePath();
+          ctx.fill();
+
+          // Barrier specimen
+          const spec = this.state.selectedSpecimen;
+          ctx.fillStyle =
+            spec === "glass"
+              ? "rgba(186, 230, 253, 0.35)"
+              : spec === "frosted"
+              ? "rgba(226, 232, 240, 0.65)"
+              : "#92400e";
+          ctx.fillRect(bx - 6, ly - 52, 12, 104);
+
+          // Shadow behind opaque/frosted
+          if (spec !== "glass") {
+            ctx.fillStyle = spec === "wood" ? "rgba(2, 6, 23, 0.78)" : "rgba(2, 6, 23, 0.35)";
+            ctx.fillRect(bx + 28, ly - 44, 26, 88);
+          }
+        } else if (m.simType === "magnet") {
+          const cy = h * 0.52;
+          const gap = Math.max(24, val * 4.5);
+          const leftX = w * 0.5 - gap * 0.5 - 55;
+          const rightX = w * 0.5 + gap * 0.5 + 5;
+
+          // Left magnet (N red / S blue)
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(leftX, cy - 20, 26, 40);
+          ctx.fillStyle = "#3b82f6";
+          ctx.fillRect(leftX + 26, cy - 20, 26, 40);
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText("N", leftX + 8, cy + 5);
+          ctx.fillText("S", leftX + 34, cy + 5);
+
+          // Right object
+          ctx.fillStyle = this.state.selectedSpecimen === "plastic_toy" ? "#a855f7" : "#94a3b8";
+          ctx.fillRect(rightX, cy - 18, 48, 36);
+          ctx.fillStyle = "#fff";
+          ctx.fillText(this.state.selectedSpecimen === "plastic_toy" ? "NHỰA" : "SẮT/NC", rightX + 6, cy + 5);
+        } else if (m.simType === "circuit") {
+          const isClosed = this.state.selectedSpecimen !== "open_switch";
+          const cx = w * 0.5;
+          const cy = h * 0.52;
+
+          ctx.strokeStyle = isClosed ? "#38bdf8" : "#64748b";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(cx - 95, cy - 55, 190, 110);
+
+          // Bulb
+          ctx.fillStyle = isClosed ? "#facc15" : "#334155";
+          ctx.beginPath();
+          ctx.arc(cx, cy - 55, 18, 0, Math.PI * 2);
+          ctx.fill();
+          if (isClosed) {
+            ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
+            ctx.lineWidth = 10 + Math.sin(t * 6) * 4;
+            ctx.stroke();
+          }
+        } else if (m.simType === "microscope") {
+          const zoom = Math.max(1, val);
+          const cx = w * 0.5;
+          const cy = h * 0.52;
+          const r = Math.min(w, h) * 0.34;
+
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Cells / structures scaled by zoom
+          const cellR = 10 * (1 + zoom * 0.14);
+          for (let i = -1; i <= 1; i++) {
+            for (let j = -1; j <= 1; j++) {
+              ctx.strokeStyle = "#4ade80";
+              ctx.lineWidth = 2;
+              ctx.strokeRect(cx + i * cellR * 1.4 - cellR * 0.6, cy + j * cellR * 1.4 - cellR * 0.6, cellR * 1.2, cellR * 1.2);
+            }
+          }
+        } else if (m.simType === "waterCycle") {
+          // Ground & water
+          ctx.fillStyle = "#166534";
+          ctx.fillRect(0, h * 0.72, w, h * 0.28);
+          ctx.fillStyle = "#0284c7";
+          ctx.fillRect(0, h * 0.75, w * 0.55, h * 0.25);
+
+          // Sun
+          ctx.fillStyle = "#facc15";
+          ctx.beginPath();
+          ctx.arc(w * 0.82, h * 0.22, 24 + val * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Cloud
+          ctx.fillStyle = "#e2e8f0";
+          ctx.beginPath();
+          ctx.arc(w * 0.45, h * 0.25, 24, 0, Math.PI * 2);
+          ctx.arc(w * 0.5, h * 0.23, 28, 0, Math.PI * 2);
+          ctx.arc(w * 0.55, h * 0.26, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Rain drops
+          ctx.strokeStyle = "#7dd3fc";
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 8; i++) {
+            const rx = w * 0.44 + i * 12;
+            const ry = h * 0.34 + ((t * 90 + i * 17) % (h * 0.36));
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 3, ry + 10);
+            ctx.stroke();
+          }
+        } else if (m.simType === "waterFilter") {
+          const fw = Math.min(170, w * 0.32);
+          const fh = Math.min(190, h * 0.66);
+          const fx = w * 0.5 - fw * 0.5;
+          const fy = h * 0.5 - fh * 0.5;
+          const layers = Math.max(1, Math.min(4, val));
+          const colors = ["#64748b", "#d97706", "#1e293b", "#f8fafc"];
+          const lh = fh / layers;
+
+          for (let i = 0; i < layers; i++) {
+            ctx.fillStyle = colors[i % colors.length];
+            ctx.fillRect(fx, fy + i * lh, fw, lh);
+          }
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(fx, fy, fw, fh);
+        } else if (m.simType === "plantCare") {
+          const cx = w * 0.5;
+          const baseY = h * 0.76;
+          // Pot
+          ctx.fillStyle = "#ea580c";
+          ctx.fillRect(cx - 32, baseY - 38, 64, 38);
+          // Stem & leaves
+          const healthy = val >= 3 && val <= 8;
+          ctx.strokeStyle = healthy ? "#22c55e" : "#a3e635";
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(cx, baseY - 38);
+          ctx.quadraticCurveTo(cx + (healthy ? 0 : 18), baseY - 78, cx + (healthy ? 0 : 28), baseY - 105);
+          ctx.stroke();
+
+          ctx.fillStyle = healthy ? "#4ade80" : "#bef264";
+          ctx.beginPath();
+          ctx.ellipse(cx - 18, baseY - 82, 18, 9, -0.4, 0, Math.PI * 2);
+          ctx.ellipse(cx + 18, baseY - 72, 18, 9, 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Sound wave / default
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let x = 20; x < w - 20; x += 6) {
+            const amp = Math.max(8, val * 5);
+            const y = h * 0.5 + Math.sin(x * 0.04 + t * 5) * amp;
+            if (x === 20) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        // HUD label on canvas
+        ctx.fillStyle = "rgba(248, 250, 252, 0.85)";
+        ctx.font = "bold 12px Nunito, sans-serif";
+        ctx.fillText(`MÔ PHỎNG: ${m.title}`, 14, 22);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      window.scienceLabApp = new VirtualScienceLab();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBER LAB – Hóa Thân Hacker Thực Hành</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="matrix-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="top-nav" id="top-nav">
+      <div class="brand-box">
+        <span class="status-led"></span>
+        <span>CYBER LAB // OS v3.0</span>
+      </div>
+
+      <nav class="nav-actions" aria-label="Điều hướng chính">
+        <button type="button" class="nav-btn active" data-view="view-hub">Trung tâm Lab</button>
+        <button type="button" class="nav-btn" data-view="view-heroes">Nhân vật</button>
+        <button type="button" class="nav-btn" data-view="view-logs">Nhật ký</button>
+        <button type="button" class="nav-btn" id="btn-mode-toggle">Chế độ: TRAINING</button>
+        <button type="button" class="nav-btn danger-ghost" id="btn-reset-prompt">Đặt lại</button>
+      </nav>
+    </header>
+
+    <!-- MÀN HÌNH 1: CHÀO MỪNG & CHỌN NHÂN VẬT -->
+    <section id="view-welcome" class="view active">
+      <div class="hero-card-main">
+        <div class="badge-tag">PHÒNG THỰC HÀNH AN NINH MẠNG MÔ PHỎNG • 100% AN TOÀN</div>
+        <h1 class="cyber-title" data-text="CYBER LAB">CYBER LAB</h1>
+        <p class="hero-subtitle">
+          Hóa thân thành <strong>Hacker thực hành</strong> trong môi trường mô phỏng nội bộ. Thao tác trực tiếp trên
+          <strong>8 phòng thực hành</strong>: Hacker Terminal, Password Lab, Phishing Lab (16 email), Digital Forensics (6 hồ sơ),
+          Network Lab, Defense Lab, Privacy Lab và Hacktivist Lab.
+        </p>
+
+        <div class="mode-selector-bar">
+          <span class="mode-label">CHỌN CHẾ ĐỘ HỌC TẬP:</span>
+          <button type="button" class="mode-chip selected" data-mode="training">
+            📘 TRAINING MODE (Có hướng dẫn &amp; gợi ý)
+          </button>
+          <button type="button" class="mode-chip" data-mode="challenge">
+            ⚡ CHALLENGE MODE (Ít gợi ý • Có tính giờ)
+          </button>
+        </div>
+
+        <div class="hero-select-grid" id="welcome-hero-grid"></div>
+
+        <div class="welcome-cta">
+          <button type="button" id="btn-enter-lab" class="btn-primary-neon">
+            ▶ Vào Trung Tâm Cyber Lab
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: TRUNG TÂM ĐIỀU KHIỂN CYBER LAB -->
+    <section id="view-hub" class="view">
+      <div class="hub-grid">
+        <aside class="hub-sidebar">
+          <div class="panel" id="player-profile-panel"></div>
+          <div class="panel" id="active-mission-panel"></div>
+          <div class="panel" id="badges-preview-panel"></div>
+        </aside>
+
+        <main class="hub-main">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>BẢN ĐỒ 8 PHÒNG THỰC HÀNH</h2>
+                <p class="muted">Chọn phòng và nhiệm vụ để thực hành trực tiếp trên hệ thống giả lập.</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="pill-info" id="hub-mode-badge">TRAINING MODE</span>
+                <span class="pill-info" id="hub-timer-badge" hidden>⏱ 01:30</span>
+              </div>
+            </div>
+            <div class="rooms-grid" id="rooms-grid"></div>
+          </div>
+
+          <div class="panel" id="room-workbench-panel">
+            <div class="panel-head">
+              <div>
+                <h3 id="workbench-room-title">KHU VỰC THỰC HÀNH</h3>
+                <p class="muted" id="workbench-room-desc"></p>
+              </div>
+              <span class="pill-info" id="workbench-room-score">Điểm phòng: 0</span>
+            </div>
+            <div id="room-missions-list" class="missions-list"></div>
+            <div id="interactive-stage" class="interactive-stage"></div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: ĐỔI / XEM CHI TIẾT NHÂN VẬT -->
+    <section id="view-heroes" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>HỒ SƠ 4 VAI TRÒ CYBER HERO</h2>
+          <button type="button" class="btn-secondary" data-view="view-hub">← Quay lại Trung tâm Lab</button>
+        </div>
+        <div class="hero-select-grid" id="manage-hero-grid"></div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 4: NHẬT KÝ HOẠT ĐỘNG -->
+    <section id="view-logs" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>NHẬT KÝ HOẠT ĐỘNG HỆ THỐNG</h2>
+          <button type="button" class="btn-secondary" data-view="view-hub">← Quay lại Trung tâm Lab</button>
+        </div>
+        <div id="activity-log-list" class="log-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal xác nhận đặt lại -->
+  <div class="modal-backdrop" id="reset-modal" hidden>
+    <div class="modal-box">
+      <h3>Xác nhận đặt lại toàn bộ tiến trình?</h3>
+      <p class="muted" style="margin-top:8px;">
+        Mọi XP, điểm 8 phòng, huy hiệu, nhiệm vụ hoàn thành và nhật ký trong LocalStorage sẽ được xóa sạch.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btn-cancel-reset">Hủy</button>
+        <button type="button" class="btn-danger" id="btn-confirm-reset">Xóa &amp; Đặt lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
