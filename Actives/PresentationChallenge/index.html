@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NHÀ THIẾT KẾ TRÌNH CHIẾU NHÍ – PRESENTATION CHALLENGE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Thanh điều hướng chính -->
+    <header class="top-nav">
+      <div class="brand" id="nav-home-brand">
+        <span class="brand-icon">🎬</span>
+        <div>
+          <div class="brand-title">NHÀ THIẾT KẾ TRÌNH CHIẾU NHÍ</div>
+          <div class="brand-sub">PRESENTATION CHALLENGE • LỚP 3 – 5</div>
+        </div>
+      </div>
+
+      <div class="nav-btns">
+        <button type="button" class="nav-btn active" id="btn-tab-home">🏠 Trang chủ</button>
+        <button type="button" class="nav-btn" id="btn-tab-studio">🎨 Thiết kế</button>
+        <button type="button" class="nav-btn" id="btn-tab-project">💾 Dự án</button>
+        <button type="button" class="nav-btn danger" id="btn-reset-data">♻️ Đặt lại</button>
+      </div>
+    </header>
+
+    <!-- MÀN HÌNH 1: TRANG CHỦ -->
+    <section id="screen-home" class="screen active">
+      <div class="hero-row">
+        <div class="guide-card">
+          <div class="guide-face" id="home-guide-face" aria-hidden="true">🦉</div>
+          <div>
+            <span class="badge">NHÂN VẬT HƯỚNG DẪN • CÚ TRÌNH CHIẾU</span>
+            <h2 id="home-guide-title">Xin chào nhà thiết kế nhí!</h2>
+            <p id="home-guide-msg">
+              Hãy tạo các trang chiếu sinh động, thêm hình ảnh, hiệu ứng và bấm Trình chiếu để hoàn thành 20 nhiệm vụ nhé!
+            </p>
+          </div>
+        </div>
+
+        <div class="start-card">
+          <h1>NHÀ THIẾT KẾ TRÌNH CHIẾU NHÍ</h1>
+          <p class="muted">Thực hành tạo slide, bố cục, hình ảnh, hiệu ứng và trình chiếu trực tiếp trên trình duyệt.</p>
+          <button type="button" class="btn-start" id="btn-start-now">▶ BẮT ĐẦU</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>6 CHẾ ĐỘ CHƠI</h3>
+        <div class="mode-grid" id="home-modes-grid"></div>
+      </div>
+
+      <div class="block home-cols">
+        <div class="panel">
+          <h3>⭐ CẤP ĐỘ &amp; THÀNH TÍCH</h3>
+          <div class="stats-grid" id="home-stats-grid"></div>
+        </div>
+        <div class="panel">
+          <h3>🏅 HUY CHƯƠNG &amp; HUY HIỆU</h3>
+          <div class="badges-grid" id="home-badges-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: THIẾT KẾ TRÌNH CHIẾU -->
+    <section id="screen-studio" class="screen">
+      <!-- Thanh Ribbon 6 nhóm -->
+      <div class="ribbon-tabs" id="ribbon-tabs">
+        <button type="button" class="r-tab active" data-ribbon="home">1. Trang chủ</button>
+        <button type="button" class="r-tab" data-ribbon="insert">2. Chèn</button>
+        <button type="button" class="r-tab" data-ribbon="design">3. Thiết kế</button>
+        <button type="button" class="r-tab" data-ribbon="transitions">4. Chuyển tiếp</button>
+        <button type="button" class="r-tab" data-ribbon="animations">5. Hoạt hình</button>
+        <button type="button" class="r-tab play-tab" data-ribbon="slideshow">6. Trình chiếu</button>
+      </div>
+
+      <div class="ribbon-body" id="ribbon-body"></div>
+
+      <!-- Bố cục 3 cột: Danh sách slide trái | Slide giữa | Nhiệm vụ phải -->
+      <div class="studio-grid">
+        <aside class="slide-sorter-panel">
+          <div class="sorter-head">
+            <strong>SLIDES</strong>
+            <button type="button" class="mini-btn" id="btn-add-slide-left">+ Mới</button>
+          </div>
+          <div class="slide-thumbs" id="slide-thumbs"></div>
+          <div class="sorter-foot">
+            <button type="button" class="mini-btn" id="btn-dup-slide">Nhân bản</button>
+            <button type="button" class="mini-btn danger" id="btn-del-slide">Xóa</button>
+          </div>
+        </aside>
+
+        <main class="canvas-panel">
+          <div class="mission-strip" id="mission-strip"></div>
+          <div class="canvas-stage-wrap">
+            <div class="slide-canvas" id="slide-canvas"></div>
+          </div>
+          <div class="canvas-actions-bar">
+            <button type="button" class="mini-btn" id="btn-undo">↩️ Hoàn tác</button>
+            <button type="button" class="mini-btn" id="btn-redo">↪️ Làm lại</button>
+            <button type="button" class="mini-btn" id="btn-save-proj">💾 Lưu dự án</button>
+            <label class="mini-btn" style="cursor:pointer;">
+              📂 Mở dự án
+              <input type="file" id="inp-open-proj" accept=".json,application/json" hidden />
+            </label>
+            <button type="button" class="mini-btn ok" id="btn-export-slide-html">📤 Xuất bản trình chiếu</button>
+          </div>
+        </main>
+
+        <aside class="task-panel">
+          <div class="guide-mini">
+            <span class="guide-mini-face" id="studio-guide-face">🦉</span>
+            <div>
+              <strong id="studio-guide-mood">Đang thiết kế</strong>
+              <p id="studio-guide-text">Kéo đối tượng để di chuyển, kéo góc để đổi cỡ hoặc chọn hiệu ứng.</p>
+            </div>
+          </div>
+
+          <div class="task-box">
+            <div class="task-top">
+              <span class="badge" id="task-mode-badge">CHẾ ĐỘ</span>
+              <strong id="task-score-label">Điểm: 0/100</strong>
+            </div>
+            <h3 id="task-title">Tên nhiệm vụ</h3>
+            <p class="task-desc" id="task-desc">Mô tả nhiệm vụ</p>
+
+            <div class="prog-bar">
+              <div class="prog-fill" id="task-prog-fill"></div>
+            </div>
+            <div class="prog-text" id="task-prog-text">Tiến độ: 0%</div>
+
+            <ul class="req-list" id="task-req-list"></ul>
+            <div class="hint-box" id="task-hint-box" hidden></div>
+
+            <div class="task-btns">
+              <button type="button" class="btn-sec" id="btn-hint">💡 Gợi ý</button>
+              <button type="button" class="btn-sec" id="btn-retry-task">🔄 Làm lại</button>
+              <button type="button" class="btn-pri" id="btn-check-task">✅ Kiểm tra kết quả</button>
+            </div>
+          </div>
+
+          <div class="result-box" id="result-box" hidden></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: QUẢN LÝ DỰ ÁN -->
+    <section id="screen-project" class="screen">
+      <div class="panel">
+        <h2>LƯU TRỮ &amp; QUẢN LÝ DỰ ÁN TRÌNH CHIẾU</h2>
+        <p class="muted">Tiến trình và bài làm được lưu tự động trong trình duyệt. Bạn cũng có thể tải dự án (.json) hoặc xuất bài trình chiếu độc lập (.html).</p>
+        <div class="proj-actions">
+          <button type="button" class="btn-pri" id="btn-proj-download-json">⬇️ Tải tệp dự án (.json)</button>
+          <button type="button" class="btn-sec" id="btn-proj-export-html">🌐 Xuất bài trình chiếu (.html)</button>
+          <button type="button" class="btn-sec" id="btn-proj-back-studio">← Quay lại thiết kế</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CHẾ ĐỘ TRÌNH CHIẾU (FULLSCREEN / OVERLAY) -->
+  <div class="slideshow-overlay" id="slideshow-overlay" hidden>
+    <div class="slideshow-stage">
+      <div class="pres-slide" id="pres-slide"></div>
+      <div class="slideshow-controls">
+        <button type="button" class="pres-btn" id="btn-pres-prev">◀ Slide trước</button>
+        <span class="pres-counter" id="pres-counter">Slide 1 / 1</span>
+        <button type="button" class="pres-btn" id="btn-pres-anim">✨ Chạy hiệu ứng</button>
+        <button type="button" class="pres-btn" id="btn-pres-next">Slide sau ▶</button>
+        <button type="button" class="pres-btn exit" id="btn-pres-exit">✕ Kết thúc</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>

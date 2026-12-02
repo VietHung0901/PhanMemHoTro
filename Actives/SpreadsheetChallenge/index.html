@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NHÀ KHOA HỌC DỮ LIỆU NHÍ – SPREADSHEET CHALLENGE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Thanh điều hướng chính -->
+    <header class="top-bar">
+      <div class="brand" id="nav-brand-home">
+        <div class="brand-badge">🐝</div>
+        <div>
+          <div class="brand-name">NHÀ KHOA HỌC DỮ LIỆU NHÍ</div>
+          <div class="brand-tag">SPREADSHEET CHALLENGE • LỚP 3 – 5</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="nav-btn active" id="btn-view-home">🏠 Trang chủ</button>
+        <button type="button" class="nav-btn" id="btn-view-sheet">📊 Bảng tính</button>
+        <button type="button" class="nav-btn" id="btn-view-summary">🏆 Tổng kết</button>
+        <button type="button" class="nav-btn danger-btn" id="btn-reset-progress">♻️ Đặt lại</button>
+      </div>
+    </header>
+
+    <!-- MÀN HÌNH 1: TRANG CHỦ -->
+    <section id="view-home" class="view active">
+      <div class="home-banner">
+        <div class="guide-box">
+          <div class="guide-avatar" id="home-guide-face" aria-hidden="true">🐝</div>
+          <div>
+            <span class="pill">NHÂN VẬT HƯỚNG DẪN • ONG DỮ LIỆU</span>
+            <h2 id="home-guide-title">Xin chào nhà khoa học nhí!</h2>
+            <p id="home-guide-msg">
+              Hãy chọn một chế độ chơi hoặc nhiệm vụ để trực tiếp nhập liệu, viết công thức, sắp xếp và vẽ biểu đồ nhé!
+            </p>
+          </div>
+        </div>
+
+        <div class="start-box">
+          <h1>NHÀ KHOA HỌC DỮ LIỆU NHÍ</h1>
+          <p class="muted">Thực hành bảng tính trực quan với 6 chế độ chơi và 20 nhiệm vụ từ cơ bản đến nâng cao.</p>
+          <button type="button" class="btn-start" id="btn-start-game">▶ BẮT ĐẦU</button>
+        </div>
+      </div>
+
+      <div class="section-wrap">
+        <h3>6 CHẾ ĐỘ CHƠI</h3>
+        <div class="modes-grid" id="home-modes-grid"></div>
+      </div>
+
+      <div class="section-wrap home-two-col">
+        <div class="card-panel">
+          <h3>📈 CẤP ĐỘ &amp; THÀNH TÍCH</h3>
+          <div class="stats-grid" id="home-stats-grid"></div>
+        </div>
+        <div class="card-panel">
+          <h3>🎖️ HUY CHƯƠNG &amp; HUY HIỆU KỸ NĂNG</h3>
+          <div class="badges-grid" id="home-badges-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: BẢNG TÍNH TƯƠNG TÁC -->
+    <section id="view-sheet" class="view">
+      <!-- Thanh công cụ -->
+      <div class="toolbar" role="toolbar" aria-label="Thanh công cụ bảng tính">
+        <div class="tool-group">
+          <button type="button" class="tool-btn" id="btn-new-sheet-data" title="Tạo bảng tính mới">📄 Mới</button>
+          <button type="button" class="tool-btn" id="btn-undo" title="Hoàn tác">↩️</button>
+          <button type="button" class="tool-btn" id="btn-redo" title="Làm lại">↪️</button>
+          <button type="button" class="tool-btn warn" id="btn-clear-cells" title="Xóa nội dung vùng chọn">🧹 Xóa ô</button>
+          <button type="button" class="tool-btn ok" id="btn-export-csv" title="Xuất tệp CSV">💾 CSV</button>
+        </div>
+
+        <div class="tool-group">
+          <select id="sel-font-family" class="tool-select" title="Chọn phông chữ">
+            <option value="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif">Be Vietnam Pro</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="'Times New Roman', serif">Times New Roman</option>
+            <option value="'Courier New', monospace">Courier New</option>
+          </select>
+
+          <select id="sel-font-size" class="tool-select" title="Chọn cỡ chữ">
+            <option value="12">12px</option>
+            <option value="14" selected>14px</option>
+            <option value="16">16px</option>
+            <option value="18">18px</option>
+          </select>
+
+          <button type="button" class="tool-btn" data-fmt="bold" title="In đậm"><b>B</b></button>
+          <button type="button" class="tool-btn" data-fmt="italic" title="In nghiêng"><i>I</i></button>
+          <button type="button" class="tool-btn" data-fmt="underline" title="Gạch chân"><u>U</u></button>
+
+          <label class="color-chip" title="Đổi màu chữ">
+            A<input type="color" id="inp-text-color" value="#0f172a" />
+          </label>
+          <label class="color-chip" title="Tô màu nền ô">
+            🎨<input type="color" id="inp-bg-color" value="#ffffff" />
+          </label>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="tool-btn" data-align="left" title="Căn trái">⬅</button>
+          <button type="button" class="tool-btn" data-align="center" title="Căn giữa">⬍</button>
+          <button type="button" class="tool-btn" data-align="right" title="Căn phải">➡</button>
+          <button type="button" class="tool-btn" id="btn-toggle-border" title="Kẻ đường viền">▦ Viền</button>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="tool-btn" id="btn-dec-add" title="Tăng chữ số thập phân">.0↗</button>
+          <button type="button" class="tool-btn" id="btn-dec-sub" title="Giảm chữ số thập phân">.0↘</button>
+          <select id="sel-num-fmt" class="tool-select" title="Định dạng số">
+            <option value="general">Số thường</option>
+            <option value="number">Số (0.00)</option>
+            <option value="currency">Tiền tệ (đ)</option>
+          </select>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="tool-btn" id="btn-sort-asc" title="Sắp xếp tăng dần theo cột">▲ Tăng</button>
+          <button type="button" class="tool-btn" id="btn-sort-desc" title="Sắp xếp giảm dần theo cột">▼ Giảm</button>
+          <input type="text" id="inp-filter-kw" class="filter-input" placeholder="Lọc từ khóa..." title="Lọc dữ liệu theo từ khóa" />
+          <button type="button" class="tool-btn" id="btn-clear-filter" title="Bỏ lọc">✕ Lọc</button>
+        </div>
+
+        <div class="tool-group">
+          <select id="sel-chart-type" class="tool-select" title="Loại biểu đồ">
+            <option value="bar">Biểu đồ Cột</option>
+            <option value="line">Biểu đồ Đường</option>
+            <option value="pie">Biểu đồ Tròn</option>
+          </select>
+          <button type="button" class="tool-btn ok" id="btn-make-chart" title="Tạo biểu đồ từ vùng chọn hoặc bảng">📈 Tạo biểu đồ</button>
+        </div>
+      </div>
+
+      <!-- Thanh công thức -->
+      <div class="formula-bar">
+        <div class="cell-name-box" id="active-cell-ref">A1</div>
+        <div class="fx-label">fx</div>
+        <input type="text" id="formula-input" class="formula-input" placeholder="Nhập giá trị hoặc công thức (VD: =SUM(B2:B5), =AVERAGE(C2:C5), =B2*C2)..." />
+        <div class="calc-preview-box" id="formula-result-preview">Kết quả: -</div>
+      </div>
+
+      <!-- Khu vực làm việc: Lưới bảng tính + Bảng nhiệm vụ -->
+      <div class="workspace-grid">
+        <div class="sheet-panel">
+          <div class="mission-bar" id="mission-pills-bar"></div>
+
+          <div class="grid-scroller" id="grid-scroller">
+            <table class="spreadsheet-table" id="spreadsheet-table"></table>
+          </div>
+
+          <div class="sheet-tabs-bar">
+            <div class="tabs-list" id="sheet-tabs-list"></div>
+            <button type="button" class="small-btn" id="btn-add-sheet">+ Trang tính</button>
+            <button type="button" class="small-btn" id="btn-rename-sheet">✏️ Đổi tên</button>
+          </div>
+
+          <!-- Khu vực biểu đồ & nhận xét -->
+          <div class="chart-card" id="chart-card" hidden>
+            <div class="chart-head">
+              <strong id="chart-title">Biểu đồ dữ liệu</strong>
+              <button type="button" class="small-btn" id="btn-hide-chart">Ẩn</button>
+            </div>
+            <canvas id="chart-canvas" width="560" height="240"></canvas>
+            <p class="chart-note" id="chart-insight"></p>
+          </div>
+        </div>
+
+        <aside class="mission-sidebar">
+          <div class="mini-guide">
+            <span class="mini-face" id="sheet-guide-face">🐝</span>
+            <div>
+              <strong id="sheet-guide-mood">Chào mừng!</strong>
+              <p id="sheet-guide-text">Chọn ô hoặc kéo chuột chọn vùng dữ liệu rồi thực hiện nhiệm vụ.</p>
+            </div>
+          </div>
+
+          <div class="task-box">
+            <div class="task-top">
+              <span class="pill" id="task-mode-label">CHẾ ĐỘ</span>
+              <span class="timer-tag" id="task-timer-label">⏱ 00:00</span>
+            </div>
+            <h3 id="task-heading">Tên nhiệm vụ</h3>
+            <p class="task-body" id="task-description">Mô tả nhiệm vụ</p>
+
+            <div class="progress-bar">
+              <div class="progress-fill" id="task-progress-fill"></div>
+            </div>
+            <div class="task-meta-row">
+              <span id="task-progress-pct">Tiến độ: 0%</span>
+              <strong id="task-live-score">Điểm: 0/100</strong>
+            </div>
+
+            <ul class="step-list" id="task-steps-list"></ul>
+            <div class="hint-panel" id="task-hint-panel" hidden></div>
+
+            <div class="task-btns">
+              <button type="button" class="btn-sec" id="btn-task-hint">💡 Gợi ý</button>
+              <button type="button" class="btn-sec" id="btn-task-restart">🔄 Chơi lại</button>
+              <button type="button" class="btn-pri" id="btn-task-check">✅ Kiểm tra kết quả</button>
+            </div>
+          </div>
+
+          <div class="feedback-card" id="feedback-card">
+            <strong>Phản hồi thao tác</strong>
+            <p id="feedback-text">Mọi thao tác nhập liệu, công thức, định dạng và biểu đồ đều được kiểm tra trực tiếp.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: TỔNG KẾT -->
+    <section id="view-summary" class="view">
+      <div class="card-panel">
+        <div class="summary-head">
+          <div>
+            <span class="pill">BÁO CÁO KẾT QUẢ</span>
+            <h2 id="sum-mission-title">Chưa có bài kiểm tra nào</h2>
+            <p id="sum-medal-line" class="medal-line">🏅 Huy chương: Chưa xếp hạng</p>
+          </div>
+          <div class="sum-score-box">
+            <span>ĐIỂM SỐ</span>
+            <strong id="sum-total-score">0/100</strong>
+          </div>
+        </div>
+
+        <div class="rubric-6" id="sum-rubric-grid"></div>
+
+        <div class="home-two-col" style="margin-top:16px;">
+          <div class="card-panel">
+            <h3>✅ ĐÃ HOÀN THÀNH</h3>
+            <ul class="sum-list" id="sum-done-list"></ul>
+          </div>
+          <div class="card-panel">
+            <h3>🛠️ CẦN KHẮC PHỤC</h3>
+            <ul class="sum-list" id="sum-fix-list"></ul>
+          </div>
+        </div>
+
+        <div class="summary-actions">
+          <button type="button" class="btn-sec" id="btn-sum-retry">🔁 Chơi lại nhiệm vụ</button>
+          <button type="button" class="btn-pri" id="btn-sum-next">➡️ Nhiệm vụ tiếp theo</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>

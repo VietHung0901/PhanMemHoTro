@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NHÀ VĂN BẢN NHÍ – WORD CHALLENGE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG -->
+    <header class="topbar">
+      <div class="brand" id="brand-home">
+        <span class="brand-logo">✏️</span>
+        <div>
+          <div class="brand-title">NHÀ VĂN BẢN NHÍ</div>
+          <div class="brand-sub">WORD CHALLENGE • TIỂU HỌC LỚP 3 – 5</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <button type="button" class="top-btn" id="btn-go-home">🏠 Trang chủ</button>
+        <button type="button" class="top-btn" id="btn-go-editor">📝 Soạn thảo</button>
+        <button type="button" class="top-btn" id="btn-go-result">🏆 Kết quả</button>
+        <button type="button" class="top-btn" id="btn-toggle-sound">🔊 Âm thanh: BẬT</button>
+        <button type="button" class="top-btn danger-outline" id="btn-reset-all">♻️ Đặt lại</button>
+      </div>
+    </header>
+
+    <!-- MÀN HÌNH 1: TRANG CHỦ -->
+    <section id="screen-home" class="screen active">
+      <div class="home-hero">
+        <div class="mascot-card">
+          <div class="mascot-avatar" id="home-mascot-face" aria-hidden="true">😊</div>
+          <div>
+            <span class="chip">TRỢ LÝ BÚT CHÌ XANH</span>
+            <h2 id="home-mascot-mood">Chào mừng!</h2>
+            <p id="home-mascot-msg">
+              Chào bạn nhỏ! Hãy chọn chế độ chơi, thực hành trực tiếp trên trang giấy Word và chinh phục các nhiệm vụ nhé!
+            </p>
+          </div>
+        </div>
+
+        <div class="home-title-box">
+          <h1>NHÀ VĂN BẢN NHÍ – WORD CHALLENGE</h1>
+          <p>Học gõ, trình bày, sửa lỗi và thiết kế văn bản thật trên trang soạn thảo tương tác.</p>
+          <button type="button" class="btn-start" id="btn-start-play">▶ BẮT ĐẦU THỰC HÀNH</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h3>5 CHẾ ĐỘ CHƠI</h3>
+        <div class="mode-grid" id="mode-cards-grid"></div>
+      </div>
+
+      <div class="section-block two-col-home">
+        <div class="panel-box">
+          <h3>🏅 THÀNH TÍCH &amp; KINH NGHIỆM</h3>
+          <div class="stat-pills" id="home-stats-box"></div>
+        </div>
+        <div class="panel-box">
+          <h3>🎖️ HUY CHƯƠNG &amp; HUY HIỆU KỸ NĂNG</h3>
+          <div class="badges-wrap" id="home-badges-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: SOẠN THẢO -->
+    <section id="screen-editor" class="screen">
+      <!-- Thanh công cụ mô phỏng Word -->
+      <div class="ribbon-toolbar" role="toolbar" aria-label="Thanh công cụ soạn thảo văn bản">
+        <div class="tool-group">
+          <label class="sr-only" for="font-family-select">Phông chữ</label>
+          <select id="font-family-select" class="tool-select" title="Chọn phông chữ">
+            <option value="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif">Be Vietnam Pro</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="'Times New Roman', Times, serif">Times New Roman</option>
+            <option value="'Courier New', monospace">Courier New</option>
+          </select>
+
+          <label class="sr-only" for="font-size-select">Cỡ chữ</label>
+          <select id="font-size-select" class="tool-select" title="Chọn cỡ chữ">
+            <option value="2">13pt (Nhỏ)</option>
+            <option value="3" selected>15pt (Vừa)</option>
+            <option value="4">18pt (Lớn)</option>
+            <option value="5">20pt (Tiêu đề)</option>
+            <option value="6">24pt (Rất lớn)</option>
+          </select>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="tool-btn" data-cmd="bold" title="In đậm (Ctrl+B)"><b>B</b></button>
+          <button type="button" class="tool-btn" data-cmd="italic" title="In nghiêng (Ctrl+I)"><i>I</i></button>
+          <button type="button" class="tool-btn" data-cmd="underline" title="Gạch chân (Ctrl+U)"><u>U</u></button>
+          <label class="color-picker-wrap" title="Chọn màu chữ">
+            🎨
+            <input type="color" id="fore-color-input" value="#1e293b" />
+          </label>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="tool-btn" data-cmd="justifyLeft" title="Căn trái">⬅ Trái</button>
+          <button type="button" class="tool-btn" data-cmd="justifyCenter" title="Căn giữa">⬍ Giữa</button>
+          <button type="button" class="tool-btn" data-cmd="justifyRight" title="Căn phải">➡ Phải</button>
+          <button type="button" class="tool-btn" data-cmd="justifyFull" title="Căn đều">☰ Đều</button>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="tool-btn" data-cmd="insertOrderedList" title="Danh sách đánh số">1. 2. 3.</button>
+          <button type="button" class="tool-btn" data-cmd="insertUnorderedList" title="Danh sách dấu đầu dòng">• Danh sách</button>
+          <button type="button" class="tool-btn" id="btn-insert-image" title="Chèn hình ảnh">🖼️ Chèn ảnh</button>
+          <button type="button" class="tool-btn" id="btn-insert-table" title="Chèn bảng">📊 Chèn bảng</button>
+          <button type="button" class="tool-btn" id="btn-page-orient" title="Đổi hướng giấy">📄 Giấy: Dọc</button>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="tool-btn" data-cmd="undo" title="Hoàn tác">↩️ Hoàn tác</button>
+          <button type="button" class="tool-btn" data-cmd="redo" title="Làm lại">↪️ Làm lại</button>
+          <button type="button" class="tool-btn warn-btn" id="btn-clear-doc" title="Xóa nội dung trang">🗑️ Xóa trang</button>
+          <button type="button" class="tool-btn ok-btn" id="btn-save-html" title="Lưu tệp HTML">💾 Lưu HTML</button>
+          <button type="button" class="tool-btn ok-btn" id="btn-save-txt" title="Lưu tệp TXT">📄 Lưu TXT</button>
+        </div>
+      </div>
+
+      <!-- Khu vực chính: Trang giấy soạn thảo + Bảng nhiệm vụ -->
+      <div class="editor-workspace">
+        <div class="paper-stage">
+          <div class="mission-selector-strip" id="mission-selector-strip"></div>
+          <div class="paper-scroll">
+            <div
+              id="word-paper"
+              class="word-paper portrait"
+              contenteditable="true"
+              spellcheck="false"
+              aria-label="Trang soạn thảo văn bản"
+            ></div>
+          </div>
+        </div>
+
+        <aside class="task-sidebar">
+          <div class="mascot-mini">
+            <span class="mascot-face-sm" id="editor-mascot-face">😊</span>
+            <div>
+              <strong id="editor-mascot-state">Chào mừng!</strong>
+              <p id="editor-mascot-text">Hãy thực hiện các bước trên trang giấy bên trái nhé.</p>
+            </div>
+          </div>
+
+          <div class="task-card">
+            <div class="task-header">
+              <span class="chip" id="task-mode-chip">CHẾ ĐỘ</span>
+              <strong id="task-score-pill">Điểm: --/100</strong>
+            </div>
+            <h3 id="task-title">Tên nhiệm vụ</h3>
+            <p class="task-desc" id="task-desc">Mô tả nhiệm vụ</p>
+
+            <div class="progress-track">
+              <div class="progress-fill" id="task-progress-fill"></div>
+            </div>
+            <div class="progress-label" id="task-progress-label">Tiến độ: 0%</div>
+
+            <ul class="checklist" id="task-checklist"></ul>
+
+            <div id="task-hint-box" class="hint-box" hidden></div>
+
+            <div class="task-actions">
+              <button type="button" class="btn-secondary" id="btn-show-hint">💡 Gợi ý</button>
+              <button type="button" class="btn-secondary" id="btn-reset-mission">🔄 Làm mới nhiệm vụ</button>
+              <button type="button" class="btn-primary" id="btn-grade-mission">✅ Chấm điểm</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: KẾT QUẢ -->
+    <section id="screen-result" class="screen">
+      <div class="result-card">
+        <div class="result-top">
+          <div>
+            <span class="chip">BẢNG TỔNG KẾT NHIỆM VỤ</span>
+            <h2 id="result-mission-title">Kết quả nhiệm vụ</h2>
+            <p id="result-medal-badge" class="medal-badge">🏅 Huy chương: Chưa xếp hạng</p>
+          </div>
+          <div class="score-big-box">
+            <span>ĐIỂM SỐ</span>
+            <strong id="result-total-score">0/100</strong>
+          </div>
+        </div>
+
+        <div class="rubric-grid" id="result-rubric-grid"></div>
+
+        <div class="two-col-home" style="margin-top:16px;">
+          <div class="panel-box">
+            <h3>✅ NHỮNG YÊU CẦU ĐÃ ĐẠT</h3>
+            <ul class="result-list" id="result-passed-list"></ul>
+          </div>
+          <div class="panel-box">
+            <h3>🛠️ CÁC LỖI CẦN KHẮC PHỤC</h3>
+            <ul class="result-list" id="result-issues-list"></ul>
+          </div>
+        </div>
+
+        <div class="result-footer-actions">
+          <button type="button" class="btn-secondary" id="btn-retry-mission">🔁 Chơi lại nhiệm vụ</button>
+          <button type="button" class="btn-primary" id="btn-next-mission">➡️ Sang nhiệm vụ tiếp theo</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal chèn hình ảnh -->
+  <div class="modal-backdrop" id="image-modal" hidden>
+    <div class="modal-box">
+      <h3>🖼️ Chèn hình ảnh minh họa</h3>
+      <p class="modal-sub">Chọn một hình ảnh có sẵn để chèn trực tiếp vào vị trí con trỏ trên trang giấy:</p>
+      <div class="preset-img-grid" id="preset-img-grid"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btn-close-img-modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal chèn bảng -->
+  <div class="modal-backdrop" id="table-modal" hidden>
+    <div class="modal-box">
+      <h3>📊 Chèn bảng vào văn bản</h3>
+      <div class="form-row-2">
+        <label>Số hàng:
+          <input type="number" id="tbl-rows" class="modal-input" min="2" max="10" value="4" />
+        </label>
+        <label>Số cột:
+          <input type="number" id="tbl-cols" class="modal-input" min="2" max="6" value="3" />
+        </label>
+      </div>
+      <label style="display:block;margin-top:10px;">Tiêu đề cột (cách nhau bởi dấu phẩy):
+        <input type="text" id="tbl-headers" class="modal-input" value="Thứ, Buổi, Môn học" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btn-close-tbl-modal">Hủy</button>
+        <button type="button" class="btn-primary" id="btn-confirm-tbl">Chèn bảng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
