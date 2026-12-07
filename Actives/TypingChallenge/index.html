@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIÊU TỐC BÀN PHÍM – TYPING MASTER</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- Thanh điều hướng -->
+    <header class="top-header">
+      <div class="brand" id="brand-home">
+        <div class="brand-badge">⌨️</div>
+        <div>
+          <div class="brand-title">SIÊU TỐC BÀN PHÍM</div>
+          <div class="brand-sub">TYPING MASTER • LỚP 3 – 5</div>
+        </div>
+      </div>
+
+      <div class="top-nav-group">
+        <button type="button" class="nav-pill active" id="nav-home">🏠 Trang chủ</button>
+        <button type="button" class="nav-pill" id="nav-practice">⚡ Luyện tập</button>
+        <button type="button" class="nav-pill" id="nav-history">📜 Lịch sử</button>
+        <button type="button" class="nav-pill warn" id="nav-reset">♻️ Đặt lại</button>
+      </div>
+    </header>
+
+    <!-- MÀN HÌNH 1: TRANG CHỦ -->
+    <section id="screen-home" class="screen active">
+      <div class="home-hero">
+        <div class="mascot-card">
+          <div class="mascot-face" id="home-mascot-face" aria-hidden="true">🐿️</div>
+          <div>
+            <span class="tag">NHÂN VẬT HƯỚNG DẪN • SÓC GÕ PHÍM</span>
+            <h2 id="home-mascot-title">Chào bạn nhỏ yêu thích bàn phím!</h2>
+            <p id="home-mascot-msg">
+              Chọn kiểu gõ (Telex, VNI, Không dấu hoặc Tiếng Anh) và chế độ chơi rồi nhấn BẮT ĐẦU nhé!
+            </p>
+          </div>
+        </div>
+
+        <div class="start-panel">
+          <h1>SIÊU TỐC BÀN PHÍM – TYPING MASTER</h1>
+          <p class="muted">Luyện gõ chuẩn xác, nhanh nhẹn và gõ tiếng Việt có dấu đúng cách.</p>
+
+          <div class="method-box">
+            <span class="method-label">KIỂU GÕ / CHẾ ĐỘ NGÔN NGỮ:</span>
+            <div class="method-pills" id="method-pills">
+              <button type="button" class="m-choice active" data-method="telex">Telex</button>
+              <button type="button" class="m-choice" data-method="vni">VNI</button>
+              <button type="button" class="m-choice" data-method="nondiacritic">Không dấu</button>
+              <button type="button" class="m-choice" data-method="english">Tiếng Anh</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn-start" id="btn-start-home">▶ BẮT ĐẦU</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h3>7 CHẾ ĐỘ LUYỆN TẬP &amp; TRÒ CHƠI</h3>
+        <div class="modes-grid" id="home-modes-grid"></div>
+      </div>
+
+      <div class="section-block home-two-col">
+        <div class="card">
+          <h3>🏆 CẤP ĐỘ &amp; THÀNH TÍCH CÁ NHÂN</h3>
+          <div class="stats-grid" id="home-stats-grid"></div>
+        </div>
+        <div class="card">
+          <h3>🎖️ HUY HIỆU ĐÃ ĐẠT ĐƯỢC</h3>
+          <div class="badges-wrap" id="home-badges-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: LUYỆN TẬP -->
+    <section id="screen-practice" class="screen">
+      <!-- Thanh chọn bài học (30 bài) & thời gian -->
+      <div class="lesson-bar">
+        <div class="lesson-select-wrap">
+          <label for="sel-lesson"><strong>Bài luyện (30 bài):</strong></label>
+          <select id="sel-lesson" class="ctrl-select"></select>
+        </div>
+        <div class="lesson-select-wrap">
+          <label for="sel-method-live"><strong>Kiểu gõ:</strong></label>
+          <select id="sel-method-live" class="ctrl-select">
+            <option value="telex">Telex</option>
+            <option value="vni">VNI</option>
+            <option value="nondiacritic">Không dấu</option>
+            <option value="english">Tiếng Anh</option>
+          </select>
+        </div>
+        <div class="lesson-select-wrap">
+          <label for="sel-duration"><strong>Thời gian:</strong></label>
+          <select id="sel-duration" class="ctrl-select">
+            <option value="30">30 giây</option>
+            <option value="60" selected>60 giây</option>
+            <option value="120">120 giây</option>
+            <option value="180">180 giây</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KHU VỰC 4: ĐIỀU KHIỂN -->
+      <div class="control-strip">
+        <button type="button" class="ctrl-btn pri" id="btn-ctrl-start">▶ Bắt đầu</button>
+        <button type="button" class="ctrl-btn" id="btn-ctrl-pause">⏸ Tạm dừng</button>
+        <button type="button" class="ctrl-btn" id="btn-ctrl-restart">🔄 Chơi lại</button>
+        <button type="button" class="ctrl-btn" id="btn-ctrl-finger">🖐 Hướng dẫn ngón: BẬT</button>
+        <button type="button" class="ctrl-btn" id="btn-ctrl-kbd">⌨️ Bàn phím ảo: BẬT</button>
+        <button type="button" class="ctrl-btn" id="btn-ctrl-sound">🔊 Âm thanh: BẬT</button>
+        <button type="button" class="ctrl-btn warn" id="btn-ctrl-exit">🚪 Thoát</button>
+      </div>
+
+      <div class="practice-layout">
+        <div class="main-typing-col">
+          <!-- KHU VỰC 1: NỘI DUNG CẦN GÕ -->
+          <div class="card typing-stage">
+            <div class="stage-meta">
+              <span class="tag" id="stage-mode-tag">CHẾ ĐỘ</span>
+              <span class="hint-rule" id="stage-rule-note">Quy tắc gõ</span>
+            </div>
+
+            <p class="lesson-guide" id="lesson-guide-text">Hướng dẫn bài học</p>
+
+            <!-- Sân khấu arcade đặc biệt cho Chế độ 5 (Chữ rơi) & Chế độ 6 (Đường đua) -->
+            <div class="arcade-box" id="arcade-box" hidden></div>
+
+            <div class="target-display" id="target-display" aria-label="Nội dung cần gõ"></div>
+
+            <div class="input-capture-row">
+              <input
+                type="text"
+                id="typing-input"
+                class="typing-input"
+                placeholder="Nhấn vào đây hoặc gõ trực tiếp trên bàn phím thật..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+            </div>
+
+            <div class="error-breakdown" id="error-breakdown">
+              Phân tích lỗi: Chưa có lỗi nào.
+            </div>
+          </div>
+
+          <!-- KHU VỰC 2: BÀN PHÍM ẢO QWERTY -->
+          <div class="card vkbd-card" id="vkbd-card">
+            <div class="vkbd-top">
+              <strong>BÀN PHÍM ẢO QWERTY</strong>
+              <span id="vkbd-next-key">Phím gợi ý: -</span>
+            </div>
+            <div class="vkbd-rows" id="vkbd-rows"></div>
+            <div class="finger-legend" id="finger-legend">
+              <span><i style="background:#fca5a5;"></i>Ngón út</span>
+              <span><i style="background:#fdba74;"></i>Ngón áp út</span>
+              <span><i style="background:#fde047;"></i>Ngón giữa</span>
+              <span><i style="background:#86efac;"></i>Ngón trỏ</span>
+              <span><i style="background:#93c5fd;"></i>Ngón cái (Space)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHU VỰC 3: BẢNG THỐNG KÊ -->
+        <aside class="stats-sidebar">
+          <div class="card">
+            <h3>📊 BẢNG THỐNG KÊ</h3>
+            <div class="live-stats-grid">
+              <div class="ls-item"><span>Thời gian</span><strong id="st-time">00:00</strong></div>
+              <div class="ls-item"><span>Tốc độ (WPM)</span><strong id="st-wpm">0</strong></div>
+              <div class="ls-item"><span>Tốc độ (CPM)</span><strong id="st-cpm">0</strong></div>
+              <div class="ls-item"><span>Chính xác</span><strong id="st-acc">100%</strong></div>
+              <div class="ls-item"><span>Số lỗi</span><strong id="st-err">0</strong></div>
+              <div class="ls-item"><span>Từ hoàn thành</span><strong id="st-words">0</strong></div>
+              <div class="ls-item full"><span>Điểm thưởng &amp; XP</span><strong id="st-score">0 điểm (+0 XP)</strong></div>
+            </div>
+          </div>
+
+          <div class="card summary-card" id="summary-card" hidden>
+            <h3 id="sum-title">Kết quả bài luyện</h3>
+            <p id="sum-medal" class="medal-txt"></p>
+            <p id="sum-detail" class="muted"></p>
+            <button type="button" class="btn-pri" style="margin-top:10px;width:100%;" id="btn-sum-next">➡️ Bài tiếp theo</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: LỊCH SỬ LUYỆN TẬP -->
+    <section id="screen-history" class="screen">
+      <div class="card">
+        <h2>LỊCH SỬ LUYỆN TẬP &amp; THÀNH TÍCH TỐT NHẤT</h2>
+        <p class="muted" id="best-record-line">Kỷ lục tốt nhất: Chưa có dữ liệu.</p>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Bài học</th>
+                <th>Kiểu gõ</th>
+                <th>WPM</th>
+                <th>Chính xác</th>
+                <th>Lỗi</th>
+                <th>Điểm</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
