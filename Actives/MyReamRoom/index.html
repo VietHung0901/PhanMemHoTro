@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THIẾT KẾ CĂN PHÒNG MƠ ƯỚC – MY DREAM ROOM</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Thanh điều hướng -->
+    <header class="top-header">
+      <div class="brand-wrap" id="brand-home">
+        <div class="logo-mark">MY DREAM ROOM</div>
+        <span class="brand-tag">LỚP 3 – 5 • SÁNG TẠO NỘI THẤT</span>
+      </div>
+
+      <nav class="nav-actions">
+        <button type="button" class="nav-btn active" id="nav-home">🏠 Trang chủ</button>
+        <button type="button" class="nav-btn" id="nav-design">🎨 Thiết kế</button>
+        <button type="button" class="nav-btn" id="nav-challenges">🎯 Thử thách</button>
+        <button type="button" class="nav-btn" id="nav-collection">🗂️ Bộ sưu tập</button>
+        <button type="button" class="nav-btn" id="nav-guide">📖 Hướng dẫn</button>
+        <button type="button" class="nav-btn danger" id="btn-reset-save">♻️ Đặt lại</button>
+      </nav>
+    </header>
+
+    <!-- MÀN HÌNH 1: TRANG CHỦ -->
+    <section id="screen-home" class="screen active">
+      <div class="home-hero">
+        <div class="home-copy">
+          <span class="pill">TRÒ CHƠI GIÁO DỤC SÁNG TẠO</span>
+          <div class="home-logo">MY DREAM ROOM</div>
+          <h1 class="home-title">THIẾT KẾ CĂN PHÒNG MƠ ƯỚC</h1>
+          <p class="home-intro">Hãy biến căn phòng trống thành thế giới của riêng bạn!</p>
+
+          <div class="home-btns">
+            <button type="button" class="btn-pri big" id="btn-start-design">▶ BẮT ĐẦU THIẾT KẾ</button>
+            <button type="button" class="btn-sec" id="btn-home-challenges">🎯 THỬ THÁCH THIẾT KẾ</button>
+            <button type="button" class="btn-sec" id="btn-home-collection">🗂️ BỘ SƯU TẬP CỦA TÔI</button>
+            <button type="button" class="btn-sec" id="btn-home-guide">📖 HƯỚNG DẪN</button>
+          </div>
+        </div>
+
+        <div class="home-showcase">
+          <div class="showcase-room" aria-label="Hình minh họa căn phòng đẹp">
+            <svg viewBox="0 0 360 230" class="showcase-svg">
+              <rect x="0" y="0" width="360" height="158" fill="#fef3c7" />
+              <rect x="0" y="158" width="360" height="72" fill="#fde68a" />
+              <rect x="34" y="32" width="76" height="62" rx="10" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="4" />
+              <line x1="72" y1="32" x2="72" y2="94" stroke="#7dd3fc" stroke-width="3" />
+              <line x1="34" y1="63" x2="110" y2="63" stroke="#7dd3fc" stroke-width="3" />
+              <rect x="148" y="106" width="126" height="62" rx="12" fill="#fbcfe8" stroke="#f472b6" stroke-width="3" />
+              <rect x="148" y="92" width="34" height="76" rx="8" fill="#f9a8d4" />
+              <rect x="44" y="132" width="74" height="36" rx="6" fill="#fed7aa" stroke="#fb923c" stroke-width="3" />
+              <circle cx="305" cy="148" r="22" fill="#bbf7d0" stroke="#4ade80" stroke-width="3" />
+              <ellipse cx="205" cy="196" rx="68" ry="16" fill="#ddd6fe" />
+            </svg>
+          </div>
+
+          <div class="home-stats-strip">
+            <div class="stat-pill">
+              <span>Phòng đã lưu</span>
+              <strong id="home-saved-count">0</strong>
+            </div>
+            <div class="stat-pill">
+              <span>Thử thách xong</span>
+              <strong id="home-chal-count">0 / 6</strong>
+            </div>
+            <div class="stat-pill">
+              <span>Điểm sáng tạo</span>
+              <strong id="home-score">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: KHU VỰC THIẾT KẾ -->
+    <section id="screen-design" class="screen">
+      <div class="theme-switcher-bar">
+        <span class="bar-label">Chủ đề phòng:</span>
+        <button type="button" class="theme-chip active" data-room-theme="pastel_peach"> Đào Pastel</button>
+        <button type="button" class="theme-chip" data-room-theme="mint_sky"> Bạc Hà &amp; Mây</button>
+        <button type="button" class="theme-chip" data-room-theme="lavender_sun"> Oải Hương &amp; Nắng</button>
+
+        <span class="bar-label" style="margin-left:auto;">Tường:</span>
+        <input type="color" id="inp-wall-color" class="color-picker" value="#fef3c7" title="Màu tường" />
+        <span class="bar-label">Sàn:</span>
+        <input type="color" id="inp-floor-color" class="color-picker" value="#fde68a" title="Màu sàn" />
+      </div>
+
+      <div class="design-grid">
+        <!-- Cột trái: Danh mục đồ nội thất -->
+        <aside class="catalog-panel">
+          <h3>🛋️ ĐỒ NỘI THẤT</h3>
+          <div class="cat-tabs" id="cat-tabs">
+            <button type="button" class="cat-btn active" data-cat="all">Tất cả</button>
+            <button type="button" class="cat-btn" data-cat="furniture">Phòng ngủ &amp; Học</button>
+            <button type="button" class="cat-btn" data-cat="decor">Trang trí</button>
+            <button type="button" class="cat-btn" data-cat="nature">Cây &amp; Thú cưng</button>
+          </div>
+          <div class="items-grid" id="catalog-items-grid"></div>
+        </aside>
+
+        <!-- Giữa: Sân khấu căn phòng tương tác -->
+        <main class="stage-panel">
+          <div class="room-canvas" id="room-canvas" aria-label="Sân khấu thiết kế căn phòng"></div>
+
+          <div class="stage-toolbar">
+            <button type="button" class="tool-btn" id="btn-undo">↩️ Hoàn tác</button>
+            <button type="button" class="tool-btn" id="btn-redo">↪️ Làm lại</button>
+            <button type="button" class="tool-btn ok" id="btn-save-room">💾 Lưu căn phòng</button>
+            <button type="button" class="tool-btn" id="btn-clear-room">🧹 Dọn phòng</button>
+          </div>
+        </main>
+
+        <!-- Phải: Chỉnh sửa món đồ đã chọn & Thử thách hiện tại -->
+        <aside class="inspector-panel">
+          <div class="inspector-card" id="item-inspector">
+            <h3>✏️ CHỈNH SỬA ĐỒ VẬT</h3>
+            <p class="muted-small" id="sel-item-label">Nhấn vào một món đồ trong phòng để chỉnh sửa.</p>
+
+            <div class="ctrl-row">
+              <label>Màu món đồ:</label>
+              <input type="color" id="inp-item-color" class="color-picker" value="#f472b6" />
+            </div>
+
+            <div class="ctrl-row">
+              <button type="button" class="tool-btn" id="btn-rot-left">↺ Xoay -15°</button>
+              <button type="button" class="tool-btn" id="btn-rot-right">↻ Xoay +15°</button>
+            </div>
+
+            <div class="ctrl-row">
+              <button type="button" class="tool-btn" id="btn-scale-up">➕ Phóng to</button>
+              <button type="button" class="tool-btn" id="btn-scale-down">➖ Thu nhỏ</button>
+            </div>
+
+            <div class="ctrl-row">
+              <button type="button" class="tool-btn" id="btn-bring-front">⬆ Lên trên</button>
+              <button type="button" class="tool-btn danger" id="btn-delete-item">🗑 Xóa đồ</button>
+            </div>
+          </div>
+
+          <div class="inspector-card">
+            <h3>🎯 THỬ THÁCH HIỆN TẠI</h3>
+            <div id="active-challenge-box"></div>
+            <button type="button" class="btn-pri" style="width:100%;margin-top:10px;" id="btn-verify-challenge">
+              ✅ Kiểm tra thử thách
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: THỬ THÁCH THIẾT KẾ -->
+    <section id="screen-challenges" class="screen">
+      <div class="panel-card">
+        <h2>🎯 DANH SÁCH THỬ THÁCH THIẾT KẾ</h2>
+        <p class="muted-small">Hoàn thành từng thử thách ngay trong căn phòng của bạn để nhận điểm sáng tạo và huy hiệu.</p>
+        <div class="challenge-list" id="challenge-list"></div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 4: BỘ SƯU TẬP CỦA TÔI -->
+    <section id="screen-collection" class="screen">
+      <div class="panel-card">
+        <h2>🗂️ BỘ SƯU TẬP CĂN PHÒNG CỦA TÔI</h2>
+        <p class="muted-small">Mở lại bất kỳ căn phòng nào bạn đã lưu để tiếp tục trang trí.</p>
+        <div class="collection-grid" id="collection-grid"></div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 5: HƯỚNG DẪN -->
+    <section id="screen-guide" class="screen">
+      <div class="panel-card">
+        <h2>📖 HƯỚNG DẪN THIẾT KẾ CĂN PHÒNG</h2>
+        <ul class="guide-steps">
+          <li><strong>1. Thêm đồ nội thất:</strong> Chọn món đồ ở cột bên trái để đặt vào căn phòng.</li>
+          <li><strong>2. Kéo thả &amp; xoay chỉnh:</strong> Kéo món đồ bằng chuột hoặc ngón tay để đổi vị trí; dùng các nút xoay, phóng to/thu nhỏ, đổi màu hoặc xóa ở cột bên phải.</li>
+          <li><strong>3. Đổi chủ đề &amp; màu phòng:</strong> Chuyển chủ đề pastel hoặc chọn màu tường và màu sàn ở thanh phía trên.</li>
+          <li><strong>4. Hoàn thành thử thách &amp; lưu phòng:</strong> Bấm <em>Kiểm tra thử thách</em> để tính điểm và bấm <em>Lưu căn phòng</em> để cất vào Bộ sưu tập.</li>
+        </ul>
+        <button type="button" class="btn-pri" style="margin-top:14px;" id="btn-guide-go">▶ Vào thiết kế ngay</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
