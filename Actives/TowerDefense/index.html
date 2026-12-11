@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOWER DEFENSE – VƯƠNG QUỐC PHÒNG THỦ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="td-app">
+    <!-- HEADER -->
+    <header class="td-header">
+      <div class="brand-wrap">
+        <span class="brand-icon" aria-hidden="true">🏰</span>
+        <div>
+          <h1 class="brand-title">TOWER DEFENSE</h1>
+          <p class="brand-sub">VƯƠNG QUỐC PHÒNG THỦ</p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-badge gold">🪙 Vàng: <strong id="hud-gold">200</strong></div>
+        <div class="stat-badge hp">❤️ Lâu đài: <strong id="hud-hp">20</strong></div>
+        <div class="stat-badge wave">🌊 Đợt: <strong id="hud-wave">0/10</strong></div>
+        <div class="stat-badge score">⭐ Điểm: <strong id="hud-score">0</strong></div>
+      </div>
+    </header>
+
+    <!-- THANH ĐIỀU KHIỂN & TIẾN TRÌNH ĐỢT -->
+    <section class="top-controls">
+      <div class="wave-progress-wrap">
+        <span id="wave-status-txt">Đang chuẩn bị — Đợt 1</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="wave-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="action-btns">
+        <button type="button" class="ctrl-btn primary" id="btn-next-wave">▶ Bắt đầu đợt tiếp theo</button>
+        <button type="button" class="ctrl-btn" id="btn-pause">⏸ Tạm dừng</button>
+        <button type="button" class="ctrl-btn" id="btn-resume" hidden>▶ Tiếp tục</button>
+        <button type="button" class="ctrl-btn" id="btn-speed">⚡ Tốc độ: 1x</button>
+        <button type="button" class="ctrl-btn" id="btn-sound">🔊 Âm thanh: BẬT</button>
+        <button type="button" class="ctrl-btn" id="btn-guide">❓ Hướng dẫn</button>
+      </div>
+    </section>
+
+    <!-- KHU VỰC CHIẾN ĐẤU -->
+    <main class="battle-layout">
+      <div class="canvas-box" id="canvas-box">
+        <canvas id="game-canvas" aria-label="Bản đồ chiến đấu Tower Defense"></canvas>
+        <div class="banner-toast" id="banner-toast" hidden></div>
+      </div>
+
+      <!-- BẢNG THÔNG TIN THÁP ĐÃ CHỌN -->
+      <aside class="inspector-card" id="inspector-card" hidden>
+        <h3 id="insp-title">Thông tin tháp</h3>
+        <p class="insp-line">Cấp độ: <strong id="insp-level">Cấp 1/3</strong></p>
+        <p class="insp-line">Sát thương: <strong id="insp-dmg">0</strong></p>
+        <p class="insp-line">Tầm bắn: <strong id="insp-range">0</strong></p>
+        <p class="insp-line">Giá nâng cấp: <strong id="insp-up-cost">-</strong></p>
+        <div class="insp-btns">
+          <button type="button" class="ctrl-btn primary" id="btn-upgrade">⬆ NÂNG CẤP</button>
+          <button type="button" class="ctrl-btn danger" id="btn-sell">💰 BÁN THÁP (<span id="insp-sell-val">0</span>)</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- THANH XÂY DỰNG -->
+    <section class="build-bar" aria-label="Thanh xây dựng tháp">
+      <button type="button" class="tower-card" data-tower="archer">
+        <span class="t-ico">🏹</span>
+        <span class="t-name">Tháp Cung Thủ</span>
+        <span class="t-cost">🪙 60 vàng</span>
+        <span class="t-desc">Bắn nhanh, tầm trung</span>
+      </button>
+
+      <button type="button" class="tower-card" data-tower="mage">
+        <span class="t-ico">🔮</span>
+        <span class="t-name">Tháp Pháp Sư</span>
+        <span class="t-cost">🪙 100 vàng</span>
+        <span class="t-desc">Tầm xa, sát thương cao</span>
+      </button>
+
+      <button type="button" class="tower-card" data-tower="frost">
+        <span class="t-ico">❄️</span>
+        <span class="t-name">Tháp Băng</span>
+        <span class="t-cost">🪙 80 vàng</span>
+        <span class="t-desc">Làm chậm quái vật</span>
+      </button>
+
+      <button type="button" class="tower-card" data-tower="cannon">
+        <span class="t-ico">💣</span>
+        <span class="t-name">Tháp Đại Bác</span>
+        <span class="t-cost">🪙 130 vàng</span>
+        <span class="t-desc">Nổ diện rộng</span>
+      </button>
+    </section>
+  </div>
+
+  <!-- MODAL KẾT THÚC (THẮNG / THUA) -->
+  <div class="modal-backdrop" id="end-modal" hidden>
+    <div class="modal-card">
+      <h2 id="end-title">CHIẾN THẮNG!</h2>
+      <p id="end-msg">Bạn đã bảo vệ vương quốc thành công!</p>
+      <ul class="end-list">
+        <li>Tổng điểm: <strong id="end-score">0</strong></li>
+        <li>Quái vật đã đánh bại: <strong id="end-kills">0</strong></li>
+        <li>Số tháp đã xây dựng: <strong id="end-built">0</strong></li>
+      </ul>
+      <button type="button" class="ctrl-btn primary" id="btn-end-restart">🔄 CHƠI LẠI</button>
+    </div>
+  </div>
+
+  <!-- MODAL HƯỚNG DẪN LẦN ĐẦU -->
+  <div class="modal-backdrop" id="guide-modal" hidden>
+    <div class="modal-card">
+      <h2>🏰 HƯỚNG DẪN CHƠI</h2>
+      <ul class="guide-list">
+        <li>Chọn một loại tháp ở thanh bên dưới, sau đó nhấn vào các <strong>bệ xây màu xanh/vàng</strong> bên cạnh đường đi (không chắn ngang đường).</li>
+        <li>Nhấn <strong>Bắt đầu đợt tiếp theo</strong> để gọi quái vật tiến về lâu đài ở cuối đường.</li>
+        <li>Nhấn vào tháp đã xây để <strong>Nâng cấp</strong> (tối đa cấp 3) hoặc <strong>Bán tháp</strong> thu hồi vàng.</li>
+      </ul>
+      <button type="button" class="ctrl-btn primary" id="btn-close-guide">🚀 Bắt đầu bảo vệ lâu đài</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

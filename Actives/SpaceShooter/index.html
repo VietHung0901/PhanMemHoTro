@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GALAXY DEFENDER – CHIẾN BINH NGÂN HÀ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="gd-shell">
+    <!-- MÀN HÌNH BẮT ĐẦU -->
+    <section id="screen-start" class="screen active">
+      <div class="start-card">
+        <span class="neon-tag">SPACE ARCADE • SCI-FI CARTOON</span>
+        <div class="brand-logo">GALAXY DEFENDER</div>
+        <h1 class="start-title">CHIẾN BINH NGÂN HÀ</h1>
+        <p class="start-desc">
+          Lái phi thuyền vượt 5 tầng không gian, né thiên thạch, hạ phi thuyền địch và đánh bại Boss Tàu Mẹ!
+        </p>
+
+        <div class="diff-row">
+          <span>Độ khó:</span>
+          <button type="button" class="diff-btn" data-diff="easy">Dễ</button>
+          <button type="button" class="diff-btn active" data-diff="normal">Thường</button>
+          <button type="button" class="diff-btn" data-diff="hard">Khó</button>
+        </div>
+
+        <div class="start-best">
+          🏆 Kỷ lục điểm cao nhất: <strong id="start-best-score">0</strong>
+        </div>
+
+        <div class="start-actions">
+          <button type="button" class="btn-neon primary" id="btn-start-game">🚀 BẮT ĐẦU</button>
+          <button type="button" class="btn-neon" id="btn-open-guide">📖 HƯỚNG DẪN</button>
+          <button type="button" class="btn-neon" id="btn-open-settings">⚙️ CÀI ĐẶT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH CHƠI (MÀN HÌNH DỌC) -->
+    <section id="screen-play" class="screen">
+      <header class="play-header">
+        <div class="h-brand">GALAXY DEFENDER</div>
+        <div class="h-metrics">
+          <span>⭐ <strong id="hud-score">0</strong></span>
+          <span>❤️ <strong id="hud-hp">100</strong></span>
+          <span>🛸 <strong id="hud-lives">3</strong></span>
+          <span>🌌 Màn <strong id="hud-stage">1/5</strong></span>
+        </div>
+      </header>
+
+      <div class="hp-bar-wrap">
+        <div class="hp-bar-fill" id="hud-hp-fill" style="width: 100%;"></div>
+      </div>
+
+      <div class="boss-hud" id="boss-hud" hidden>
+        <span>👾 TÀU MẸ BOSS</span>
+        <div class="boss-bar-track">
+          <div class="boss-bar-fill" id="boss-bar-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <div class="stage-viewport" id="stage-viewport">
+        <canvas id="game-canvas" aria-label="Khu vực chiến đấu Galaxy Defender"></canvas>
+        <div class="stage-banner" id="stage-banner" hidden></div>
+      </div>
+
+      <div class="action-dock">
+        <button type="button" class="dock-btn bomb" id="btn-bomb">💥 Bom (<span id="bomb-cd">Sẵn sàng</span>)</button>
+        <button type="button" class="dock-btn" id="btn-pause">⏸ Tạm dừng</button>
+        <button type="button" class="dock-btn" id="btn-resume" hidden>▶ Tiếp tục</button>
+        <button type="button" class="dock-btn" id="btn-sound">🔊 Âm thanh</button>
+        <button type="button" class="dock-btn warn" id="btn-restart">🔄 Chơi lại</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL HƯỚNG DẪN -->
+  <div class="modal-layer" id="modal-guide" hidden>
+    <div class="modal-panel">
+      <h2>📖 HƯỚNG DẪN CHIẾN ĐẤU</h2>
+      <ul class="guide-list">
+        <li><strong>Di chuyển:</strong> Dùng phím mũi tên / <strong>WASD</strong>, chuột hoặc chạm &amp; kéo trên điện thoại.</li>
+        <li><strong>Vũ khí:</strong> Phi thuyền tự bắn laser; nhặt vật phẩm để nâng cấp Đôi, Ba, Plasma, Lá chắn, Hồi máu hoặc Bom.</li>
+        <li><strong>Mục tiêu:</strong> Vượt qua 5 màn và đánh bại <strong>Tàu Mẹ Boss</strong> ở màn 5 để chiến thắng!</li>
+      </ul>
+      <button type="button" class="btn-neon primary" id="btn-close-guide">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT -->
+  <div class="modal-layer" id="modal-settings" hidden>
+    <div class="modal-panel">
+      <h2>⚙️ CÀI ĐẶT</h2>
+      <label class="toggle-row">
+        <span>Âm thanh hiệu ứng</span>
+        <input type="checkbox" id="chk-sound" checked />
+      </label>
+      <label class="toggle-row">
+        <span>Tự động bắn laser</span>
+        <input type="checkbox" id="chk-autofire" checked />
+      </label>
+      <button type="button" class="btn-neon primary" style="margin-top:14px;" id="btn-close-settings">Lưu &amp; Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL KẾT THÚC (CHIẾN THẮNG / GAME OVER) -->
+  <div class="modal-layer" id="modal-end" hidden>
+    <div class="modal-panel">
+      <h2 id="end-heading">CHIẾN THẮNG!</h2>
+      <p id="end-sub">Bạn đã bảo vệ ngân hà thành công!</p>
+      <div class="end-summary">
+        <div>Điểm số: <strong id="end-score">0</strong></div>
+        <div>Kỷ lục: <strong id="end-best">0</strong></div>
+        <div>Kẻ địch đã diệt: <strong id="end-kills">0</strong></div>
+      </div>
+      <div class="end-actions">
+        <button type="button" class="btn-neon primary" id="btn-end-retry">🔄 CHƠI LẠI</button>
+        <button type="button" class="btn-neon" id="btn-end-home">🏠 Trang chủ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

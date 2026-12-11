@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKY JUMP – CHINH PHỤC BẦU TRỜI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sj-app">
+    <!-- MÀN HÌNH 1: TRANG CHỦ -->
+    <section id="screen-home" class="screen active">
+      <div class="home-card">
+        <div class="home-hero">
+          <span class="badge">TRÒ CHƠI 2D NHẢY VÔ TẬN</span>
+          <div class="logo-brand">SKY JUMP</div>
+          <h1 class="home-title">CHINH PHỤC BẦU TRỜI</h1>
+          <p class="home-sub">Nhảy lên những bệ nổi giữa tầng mây, thu thập đồng xu &amp; vật phẩm và phá vỡ kỷ lục độ cao của bạn!</p>
+
+          <div class="home-record-strip">
+            <div class="rec-box"><span>Kỷ lục cao nhất</span><strong id="home-best">0 m</strong></div>
+            <div class="rec-box"><span>Đồng xu</span><strong id="home-coins">🪙 0</strong></div>
+            <div class="rec-box"><span>Nhân vật đã mở</span><strong id="home-chars">1 / 5</strong></div>
+          </div>
+
+          <div class="home-btns">
+            <button type="button" class="btn-pri big" id="btn-play-now">▶ CHƠI NGAY</button>
+            <button type="button" class="btn-sec" id="btn-open-shop">🧑‍🚀 NHÂN VẬT</button>
+            <button type="button" class="btn-sec" id="btn-open-guide">📖 HƯỚNG DẪN</button>
+          </div>
+        </div>
+
+        <div class="home-preview">
+          <canvas id="home-preview-canvas" width="280" height="220" aria-label="Minh họa SKY JUMP"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: MÀN HÌNH CHƠI -->
+    <section id="screen-play" class="screen">
+      <div class="play-hud">
+        <div class="hud-item">📏 Cao: <strong id="hud-alt">0 m</strong></div>
+        <div class="hud-item">⭐ Điểm: <strong id="hud-score">0</strong></div>
+        <div class="hud-item">🏆 Kỷ lục: <strong id="hud-best">0</strong></div>
+        <div class="hud-item">🪙 Xu: <strong id="hud-coins">0</strong></div>
+        <div class="hud-item power-tag" id="hud-power">✨ Sẵn sàng</div>
+        <button type="button" class="hud-btn" id="btn-hud-sound">🔊</button>
+        <button type="button" class="hud-btn" id="btn-pause">⏸ Tạm dừng</button>
+      </div>
+
+      <div class="canvas-frame" id="canvas-frame">
+        <canvas id="game-canvas" aria-label="Khu vực chơi SKY JUMP"></canvas>
+
+        <!-- Điều khiển cảm ứng cho điện thoại / máy tính bảng -->
+        <div class="touch-controls" id="touch-controls">
+          <button type="button" class="touch-pad-btn" id="btn-touch-left" aria-label="Sang trái">◀</button>
+          <button type="button" class="touch-pad-btn" id="btn-touch-right" aria-label="Sang phải">▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: MÀN HÌNH TẠM DỪNG -->
+    <div class="overlay-modal" id="modal-pause" hidden>
+      <div class="modal-card">
+        <h2>⏸ TẠM DỪNG</h2>
+        <p class="muted">Mọi chuyển động, vật lý và bộ đếm đều đang tạm dừng.</p>
+        <div class="modal-col">
+          <button type="button" class="btn-pri" id="btn-resume">▶ Tiếp tục</button>
+          <button type="button" class="btn-sec" id="btn-pause-restart">🔄 Chơi lại</button>
+          <button type="button" class="btn-sec" id="btn-pause-sound">🔊 Âm thanh: BẬT</button>
+          <button type="button" class="btn-sec" id="btn-pause-home">🏠 Về trang chủ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 4: MÀN HÌNH KẾT THÚC -->
+    <div class="overlay-modal" id="modal-gameover" hidden>
+      <div class="modal-card">
+        <h2 id="go-heading">☁️ HẾT LƯỢT NHẢY!</h2>
+        <div class="new-rec-banner" id="go-new-record" hidden>🏆 KỶ LỤC MỚI!</div>
+        <ul class="go-stats">
+          <li>Độ cao đạt được: <strong id="go-alt">0 m</strong></li>
+          <li>Điểm số: <strong id="go-score">0</strong></li>
+          <li>Kỷ lục cao nhất: <strong id="go-best">0</strong></li>
+          <li>Đồng xu thu thập được: <strong id="go-coins">+0</strong></li>
+        </ul>
+        <div class="modal-col">
+          <button type="button" class="btn-pri" id="btn-go-restart">🔄 Chơi lại</button>
+          <button type="button" class="btn-sec" id="btn-go-shop">🧑‍🚀 Cửa hàng nhân vật</button>
+          <button type="button" class="btn-sec" id="btn-go-home">🏠 Về trang chủ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 5: CỬA HÀNG NHÂN VẬT -->
+    <section id="screen-shop" class="screen">
+      <div class="panel-card">
+        <div class="panel-top">
+          <h2>🧑‍🚀 CỬA HÀNG NHÂN VẬT</h2>
+          <span class="coin-pill" id="shop-coins">🪙 0</span>
+        </div>
+        <div class="chars-grid" id="chars-grid"></div>
+        <button type="button" class="btn-sec" style="margin-top:14px;" id="btn-shop-back">⬅ Quay lại</button>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH HƯỚNG DẪN -->
+    <section id="screen-guide" class="screen">
+      <div class="panel-card">
+        <h2>📖 HƯỚNG DẪN CHƠI SKY JUMP</h2>
+        <ul class="guide-list">
+          <li><strong>Cách nhảy:</strong> Nhân vật tự động bật khi rơi chạm mặt trên của bệ. Dùng mũi tên Trái/Phải hoặc <strong>A/D</strong> (hoặc nút cảm ứng trên điện thoại) để điều hướng. Bay ra mép trái sẽ xuất hiện ở mép phải và ngược lại.</li>
+          <li><strong>6 loại bệ:</strong> Bệ thường, Bệ di chuyển, Bệ biến mất (rung rồi tan sau khi chạm), Bệ lò xo (bật rất cao), Bệ mây (mềm, nảy nhẹ, giới hạn lượt chạm), Bệ trơn (trượt ngang nhẹ).</li>
+          <li><strong>Vật phẩm:</strong> Tên lửa, Túi phản lực, Giày lò xo, Khiên (cứu rơi 1 lần), Nam châm (hút xu) và Đồng xu.</li>
+        </ul>
+        <button type="button" class="btn-pri" style="margin-top:14px;" id="btn-guide-play">▶ CHƠI NGAY</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

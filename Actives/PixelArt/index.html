@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>XƯỞNG PIXEL ART – HỌA SĨ Ô VUÔNG NHÍ</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="px-app">
+        <!-- Thanh phía trên -->
+        <header class="top-header">
+            <div class="brand-box" id="brand-home">
+                <span class="logo-chip">XƯỞNG PIXEL ART</span>
+                <span class="brand-sub">HỌA SĨ Ô VUÔNG NHÍ</span>
+            </div>
+
+            <div class="header-meta">
+                <span class="meta-pill" id="hdr-mode">Chế độ: Tô màu theo mẫu</span>
+                <span class="meta-pill" id="hdr-level">Cấp: Dễ</span>
+                <span class="meta-pill gold" id="hdr-score">⭐ Điểm: 0</span>
+            </div>
+
+            <nav class="nav-btns">
+                <button type="button" class="nav-btn active" id="nav-home">🏠 Trang chủ</button>
+                <button type="button" class="nav-btn" id="nav-play">🎨 Khu vực vẽ</button>
+                <button type="button" class="nav-btn" id="nav-gallery">🗂️ Bộ sưu tập</button>
+                <button type="button" class="nav-btn" id="nav-guide">📖 Hướng dẫn</button>
+                <button type="button" class="nav-btn" id="btn-sound">🔊 Âm thanh: BẬT</button>
+            </nav>
+        </header>
+
+        <!-- MÀN HÌNH 1: TRANG CHỦ -->
+        <section id="screen-home" class="screen active">
+            <div class="hero-card">
+                <div class="hero-left">
+                    <span class="tag-pill">TRÒ CHƠI GIÁO DỤC TIỂU HỌC</span>
+                    <h1 class="main-title">XƯỞNG PIXEL ART</h1>
+                    <p class="slogan">"Mỗi ô vuông – Một ý tưởng sáng tạo!"</p>
+                    <p class="hero-desc">
+                        Quan sát, ghi nhớ và tô từng ô vuông để tạo nên những bức tranh Pixel Art đáng yêu hoặc tự sáng
+                        tạo tác phẩm của riêng bạn.
+                    </p>
+
+                    <div class="mode-selector-bar" id="mode-selector-bar">
+                        <button type="button" class="mode-chip active" data-mode="guided">1. Tô màu theo mẫu</button>
+                        <button type="button" class="mode-chip" data-mode="memory">2. Thử thách ghi nhớ</button>
+                        <button type="button" class="mode-chip" data-mode="creative">3. Pixel Art sáng tạo</button>
+                        <button type="button" class="mode-chip" data-mode="levels">4. Thử thách theo cấp độ</button>
+                        <button type="button" class="mode-chip" data-mode="gallery">5. Bộ sưu tập</button>
+                    </div>
+
+                    <div class="mode-extra-opts" id="memory-opts" hidden>
+                        <label for="sel-mem-sec"><strong>Thời gian ghi nhớ:</strong></label>
+                        <select id="sel-mem-sec" class="ui-select">
+                            <option value="5">5 giây</option>
+                            <option value="10" selected>10 giây</option>
+                            <option value="15">15 giây</option>
+                        </select>
+                    </div>
+
+                    <div class="hero-cta">
+                        <button type="button" class="btn-pri big" id="btn-start-now">▶ Bắt đầu tô màu</button>
+                        <button type="button" class="btn-sec" id="btn-open-creative">✨ Vào Pixel Art sáng tạo</button>
+                    </div>
+                </div>
+
+                <div class="hero-right">
+                    <div class="home-stats-grid">
+                        <div class="stat-box"><span>Điểm thưởng</span><strong id="home-score">0</strong></div>
+                        <div class="stat-box"><span>Tranh đã mở khóa</span><strong id="home-unlocked">0 / 20</strong>
+                        </div>
+                        <div class="stat-box"><span>Tác phẩm đã lưu</span><strong id="home-saved">0</strong></div>
+                    </div>
+                    <div class="encouragement-banner" id="home-praise">Mỗi ô vuông – Một ý tưởng sáng tạo!</div>
+                </div>
+            </div>
+
+            <!-- Kho 20 mẫu Pixel Art theo chủ đề & cấp độ -->
+            <div class="card-panel">
+                <div class="filter-row">
+                    <h2>🖼️ KHO MẪU PIXEL ART (20 MẪU)</h2>
+                    <div class="filter-group" id="topic-filters">
+                        <button type="button" class="filter-btn active" data-topic="all">Tất cả</button>
+                        <button type="button" class="filter-btn" data-topic="Động vật">Động vật</button>
+                        <button type="button" class="filter-btn" data-topic="Trái cây">Trái cây</button>
+                        <button type="button" class="filter-btn" data-topic="Đồ vật">Đồ vật</button>
+                        <button type="button" class="filter-btn" data-topic="Thiên nhiên">Thiên nhiên</button>
+                    </div>
+                    <div class="filter-group" id="diff-filters">
+                        <button type="button" class="filter-btn active" data-diff="all">Mọi cấp</button>
+                        <button type="button" class="filter-btn" data-diff="Dễ">Dễ</button>
+                        <button type="button" class="filter-btn" data-diff="Trung bình">Trung bình</button>
+                        <button type="button" class="filter-btn" data-diff="Khó">Khó</button>
+                    </div>
+                </div>
+                <div class="templates-grid" id="templates-grid"></div>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 2: KHU VỰC CHƠI / VẼ -->
+        <section id="screen-play" class="screen">
+            <div class="play-main-grid">
+                <!-- Bên trái: Khu vực hình mẫu -->
+                <aside class="panel-card ref-card" id="ref-panel">
+                    <div class="panel-head">
+                        <h3>🖼️ HÌNH MẪU</h3>
+                        <span class="small-badge" id="ref-title">Mèo</span>
+                    </div>
+
+                    <div class="ref-canvas-wrap">
+                        <canvas id="ref-canvas" width="220" height="220"></canvas>
+                        <div class="memory-veil" id="memory-veil" hidden>
+                            <span id="memory-countdown">Đang ghi nhớ...</span>
+                        </div>
+                    </div>
+
+                    <div class="ref-controls">
+                        <button type="button" class="mini-btn" id="btn-ref-zoom">🔍 Phóng to mẫu</button>
+                        <button type="button" class="mini-btn" id="btn-ref-grid">⊞ Lưới mẫu</button>
+                        <button type="button" class="mini-btn" id="btn-ref-hide">🙈 Ẩn/Hiện mẫu</button>
+                        <button type="button" class="mini-btn warn" id="btn-peek-memory" hidden>👁 Xem lại mẫu
+                            (-5đ)</button>
+                    </div>
+                </aside>
+
+                <!-- Ở giữa: Bảng vẽ Pixel Art -->
+                <main class="panel-card board-card">
+                    <div class="panel-head">
+                        <h3 id="board-heading">🎨 BẢNG VẼ PIXEL ART</h3>
+                        <span class="small-badge" id="board-size-badge">8×8</span>
+                    </div>
+
+                    <div class="board-stage" id="board-stage">
+                        <canvas id="draw-canvas" width="384" height="384" aria-label="Bảng vẽ Pixel Art"></canvas>
+                    </div>
+
+                    <!-- Phía dưới: Thanh tiến độ & nút chức năng -->
+                    <div class="bottom-bar">
+                        <div class="progress-line">
+                            <span>Tiến độ chính xác: <strong id="lbl-correct-count">0 / 0</strong> (<strong
+                                    id="lbl-percent">0%</strong>)</span>
+                            <span class="praise-inline" id="lbl-praise">Bắt đầu tô nào!</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+                        </div>
+
+                        <div class="action-buttons-row">
+                            <button type="button" class="btn-sec" id="btn-hint">💡 Gợi ý</button>
+                            <button type="button" class="btn-pri" id="btn-check">✔ Kiểm tra</button>
+                            <button type="button" class="btn-sec" id="btn-clear-board">🔄 Làm lại</button>
+                            <button type="button" class="btn-sec" id="btn-save-work">💾 Lưu tác phẩm</button>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- Bên phải: Bảng màu và công cụ -->
+                <aside class="panel-card palette-card">
+                    <h3>🎨 BẢNG MÀU</h3>
+                    <div class="swatches-grid" id="swatches-grid"></div>
+
+                    <div class="custom-color-row" id="creative-color-row" hidden>
+                        <label for="inp-custom-color">Màu tùy chỉnh:</label>
+                        <input type="color" id="inp-custom-color" value="#ff595e" />
+                    </div>
+
+                    <div class="creative-tools" id="creative-tools-box" hidden>
+                        <h3>🛠️ CÔNG CỤ SÁNG TẠO</h3>
+                        <div class="tool-grid">
+                            <button type="button" class="tool-btn active" data-tool="brush">✏️ Bút vẽ</button>
+                            <button type="button" class="tool-btn" data-tool="eraser">🧽 Tẩy</button>
+                            <button type="button" class="tool-btn" data-tool="fill">🪣 Đổ màu</button>
+                            <button type="button" class="tool-btn" id="btn-undo">↩️ Hoàn tác</button>
+                            <button type="button" class="tool-btn" id="btn-redo">↪️ Làm lại</button>
+                            <button type="button" class="tool-btn danger" id="btn-wipe-all">🗑 Xóa toàn bộ</button>
+                        </div>
+
+                        <div class="size-select-row">
+                            <label for="sel-grid-size">Kích thước lưới:</label>
+                            <select id="sel-grid-size" class="ui-select">
+                                <option value="8">8×8</option>
+                                <option value="12">12×12</option>
+                                <option value="16" selected>16×16</option>
+                                <option value="24">24×24</option>
+                                <option value="32">32×32</option>
+                            </select>
+                        </div>
+
+                        <div class="save-name-row">
+                            <input type="text" id="inp-work-name" class="text-inp" placeholder="Đặt tên tác phẩm..."
+                                maxlength="30" />
+                            <button type="button" class="btn-pri" id="btn-export-png">⬇ Tải PNG</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Khung kết quả sau khi kiểm tra / hoàn thành -->
+            <div class="card-panel result-panel" id="result-panel" hidden>
+                <h3>🏆 KẾT QUẢ BỨC TRANH</h3>
+                <div class="result-compare">
+                    <div class="cmp-box">
+                        <span>Hình mẫu</span>
+                        <canvas id="res-ref-canvas" width="140" height="140"></canvas>
+                    </div>
+                    <div class="cmp-box">
+                        <span>Hình bạn đã tạo</span>
+                        <canvas id="res-user-canvas" width="140" height="140"></canvas>
+                    </div>
+                    <div class="cmp-stats" id="res-stats"></div>
+                </div>
+                <div class="result-actions">
+                    <button type="button" class="btn-sec" id="btn-res-replay">🔄 Chơi lại</button>
+                    <button type="button" class="btn-pri" id="btn-res-next">🖼 Chọn tranh khác</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 3: BỘ SƯU TẬP -->
+        <section id="screen-gallery" class="screen">
+            <div class="card-panel">
+                <h2>🗂️ BỘ SƯU TẬP TÁC PHẨM</h2>
+                <p class="hero-desc" id="gallery-summary">Đã mở khóa: 0 / 20 tranh</p>
+                <div class="gallery-grid" id="gallery-grid"></div>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 4: HƯỚNG DẪN -->
+        <section id="screen-guide" class="screen">
+            <div class="card-panel">
+                <h2>📖 HƯỚNG DẪN CHƠI XƯỞNG PIXEL ART</h2>
+                <ul class="guide-list">
+                    <li><strong>Tô màu theo mẫu:</strong> Quan sát hình mẫu bên trái, chọn màu ở bảng màu bên phải và
+                        nhấn hoặc kéo chuột/ngón tay trên bảng vẽ.</li>
+                    <li><strong>Thử thách ghi nhớ:</strong> Chọn thời gian ghi nhớ 5s, 10s hoặc 15s; sau khi ẩn mẫu hãy
+                        tô lại theo trí nhớ.</li>
+                    <li><strong>Pixel Art sáng tạo:</strong> Sử dụng Bút vẽ, Tẩy, Đổ màu, Hoàn tác, Làm lại, chọn kích
+                        thước lưới từ 8×8 đến 32×32, lưu tác phẩm và tải PNG.</li>
+                    <li><strong>Thử thách theo cấp độ &amp; Bộ sưu tập:</strong> Hoàn thành tranh để mở khóa tranh tiếp
+                        theo, xem lại hoặc xóa tác phẩm đã lưu.</li>
+                </ul>
+                <button type="button" class="btn-pri" style="margin-top:14px;" id="btn-guide-play">▶ Bắt đầu
+                    ngay</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+    <script src="script.js"></script>
+</body>
+
+</html>

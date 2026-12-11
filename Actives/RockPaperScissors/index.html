@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KÉO BÚA BAO – ĐẠI CHIẾN ĐỐI ĐẦU</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="arena-wrapper" id="arena-wrapper">
+    <!-- THANH ĐẦU & ĐIỀU KHIỂN -->
+    <header class="arena-top">
+      <div class="brand-group">
+        <span class="brand-emblem" aria-hidden="true">⚔️</span>
+        <div>
+          <h1 class="game-title">KÉO BÚA BAO – ĐẠI CHIẾN</h1>
+          <span class="mode-pill" id="mode-pill">Đấu với máy (Bình thường)</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="ctrl-btn" id="btn-open-mode">🎮 Đổi chế độ</button>
+        <button type="button" class="ctrl-btn" id="btn-open-stats">📊 Thống kê</button>
+        <button type="button" class="ctrl-btn" id="btn-restart">🔄 Chơi lại</button>
+        <button type="button" class="ctrl-btn" id="btn-sound">🔊 Âm thanh: BẬT</button>
+      </div>
+    </header>
+
+    <!-- HAI ĐẤU THỦ ĐỐI DIỆN & VS -->
+    <section class="players-bar" aria-label="Thông tin hai đấu thủ">
+      <article class="player-box left">
+        <div class="p-avatar" id="avatar-p1" aria-hidden="true">🦸</div>
+        <div class="p-info">
+          <div class="p-name" id="name-p1">Người chơi 1</div>
+          <div class="p-streak">Chuỗi thắng: <strong id="streak-p1">0</strong></div>
+        </div>
+        <div class="p-score" id="score-p1">0</div>
+      </article>
+
+      <div class="vs-badge" aria-hidden="true">VS</div>
+
+      <article class="player-box right">
+        <div class="p-score" id="score-p2">0</div>
+        <div class="p-info">
+          <div class="p-name" id="name-p2">Máy tính</div>
+          <div class="p-streak">Chuỗi thắng: <strong id="streak-p2">0</strong></div>
+        </div>
+        <div class="p-avatar" id="avatar-p2" aria-hidden="true">🤖</div>
+      </article>
+    </section>
+
+    <!-- KHU VỰC TRUNG TÂM: BÀN TAY SVG & HIỆU ỨNG -->
+    <main class="stage-box" id="stage-box">
+      <div class="stage-bg-glow" aria-hidden="true"></div>
+      <div class="center-ring" id="center-ring" aria-hidden="true"></div>
+      <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+
+      <div class="stage-top-bar">
+        <span class="phase-badge" id="phase-badge">CHỌN CHIÊU</span>
+        <span class="timer-readout" id="timer-readout">3.0s</span>
+      </div>
+
+      <div class="countdown-pop" id="countdown-pop" hidden>3</div>
+
+      <div class="hands-stage">
+        <!-- BÀN TAY BÊN TRÁI -->
+        <div class="hand-unit side-left state-idle" id="hand-left" data-pose="rock">
+          <svg class="hand-svg" viewBox="0 0 180 150" aria-label="Bàn tay đấu thủ 1">
+            <g class="palm-base">
+              <path class="skin-fill" d="M36 62 C36 42, 54 34, 76 34 L112 34 C128 34, 138 46, 138 64 L138 94 C138 112, 124 124, 104 124 L62 124 C44 124, 36 110, 36 92 Z" />
+              <path class="skin-line" d="M36 62 C36 42, 54 34, 76 34 L112 34 C128 34, 138 46, 138 64 L138 94 C138 112, 124 124, 104 124 L62 124 C44 124, 36 110, 36 92 Z" />
+              <rect class="skin-fill" x="62" y="96" width="44" height="22" rx="11" />
+              <rect class="skin-line" x="62" y="96" width="44" height="22" rx="11" />
+            </g>
+
+            <!-- TƯ THẾ BÚA -->
+            <g class="pose-rock">
+              <rect class="skin-fill" x="98" y="36" width="38" height="17" rx="8.5" />
+              <rect class="skin-line" x="98" y="36" width="38" height="17" rx="8.5" />
+              <rect class="skin-fill" x="102" y="55" width="38" height="17" rx="8.5" />
+              <rect class="skin-line" x="102" y="55" width="38" height="17" rx="8.5" />
+              <rect class="skin-fill" x="98" y="74" width="36" height="17" rx="8.5" />
+              <rect class="skin-line" x="98" y="74" width="36" height="17" rx="8.5" />
+            </g>
+
+            <!-- TƯ THẾ KÉO (2 ngón tạo chữ V) -->
+            <g class="pose-scissors">
+              <path class="skin-fill" d="M104 44 L166 22 C172 20, 176 26, 173 32 L114 60 Z" />
+              <path class="skin-line" d="M104 44 L166 22 C172 20, 176 26, 173 32 L114 60 Z" />
+              <path class="skin-fill" d="M106 64 L168 88 C174 90, 171 98, 164 97 L102 78 Z" />
+              <path class="skin-line" d="M106 64 L168 88 C174 90, 171 98, 164 97 L102 78 Z" />
+              <rect class="skin-fill" x="98" y="78" width="34" height="15" rx="7.5" />
+              <rect class="skin-line" x="98" y="78" width="34" height="15" rx="7.5" />
+            </g>
+
+            <!-- TƯ THẾ BAO (xòe rộng) -->
+            <g class="pose-paper">
+              <rect class="skin-fill" x="104" y="18" width="60" height="15" rx="7.5" transform="rotate(-14 104 18)" />
+              <rect class="skin-line" x="104" y="18" width="60" height="15" rx="7.5" transform="rotate(-14 104 18)" />
+              <rect class="skin-fill" x="114" y="40" width="62" height="15" rx="7.5" />
+              <rect class="skin-line" x="114" y="40" width="62" height="15" rx="7.5" />
+              <rect class="skin-fill" x="114" y="60" width="60" height="15" rx="7.5" />
+              <rect class="skin-line" x="114" y="60" width="60" height="15" rx="7.5" />
+              <rect class="skin-fill" x="108" y="80" width="54" height="15" rx="7.5" transform="rotate(10 108 80)" />
+              <rect class="skin-line" x="108" y="80" width="54" height="15" rx="7.5" transform="rotate(10 108 80)" />
+            </g>
+          </svg>
+          <span class="hand-tag" id="tag-left">Chưa chọn</span>
+        </div>
+
+        <!-- BÀN TAY BÊN PHẢI -->
+        <div class="hand-unit side-right state-idle" id="hand-right" data-pose="rock">
+          <svg class="hand-svg mirror" viewBox="0 0 180 150" aria-label="Bàn tay đấu thủ 2">
+            <g class="palm-base">
+              <path class="skin-fill" d="M36 62 C36 42, 54 34, 76 34 L112 34 C128 34, 138 46, 138 64 L138 94 C138 112, 124 124, 104 124 L62 124 C44 124, 36 110, 36 92 Z" />
+              <path class="skin-line" d="M36 62 C36 42, 54 34, 76 34 L112 34 C128 34, 138 46, 138 64 L138 94 C138 112, 124 124, 104 124 L62 124 C44 124, 36 110, 36 92 Z" />
+              <rect class="skin-fill" x="62" y="96" width="44" height="22" rx="11" />
+              <rect class="skin-line" x="62" y="96" width="44" height="22" rx="11" />
+            </g>
+            <g class="pose-rock">
+              <rect class="skin-fill" x="98" y="36" width="38" height="17" rx="8.5" />
+              <rect class="skin-line" x="98" y="36" width="38" height="17" rx="8.5" />
+              <rect class="skin-fill" x="102" y="55" width="38" height="17" rx="8.5" />
+              <rect class="skin-line" x="102" y="55" width="38" height="17" rx="8.5" />
+              <rect class="skin-fill" x="98" y="74" width="36" height="17" rx="8.5" />
+              <rect class="skin-line" x="98" y="74" width="36" height="17" rx="8.5" />
+            </g>
+            <g class="pose-scissors">
+              <path class="skin-fill" d="M104 44 L166 22 C172 20, 176 26, 173 32 L114 60 Z" />
+              <path class="skin-line" d="M104 44 L166 22 C172 20, 176 26, 173 32 L114 60 Z" />
+              <path class="skin-fill" d="M106 64 L168 88 C174 90, 171 98, 164 97 L102 78 Z" />
+              <path class="skin-line" d="M106 64 L168 88 C174 90, 171 98, 164 97 L102 78 Z" />
+              <rect class="skin-fill" x="98" y="78" width="34" height="15" rx="7.5" />
+              <rect class="skin-line" x="98" y="78" width="34" height="15" rx="7.5" />
+            </g>
+            <g class="pose-paper">
+              <rect class="skin-fill" x="104" y="18" width="60" height="15" rx="7.5" transform="rotate(-14 104 18)" />
+              <rect class="skin-line" x="104" y="18" width="60" height="15" rx="7.5" transform="rotate(-14 104 18)" />
+              <rect class="skin-fill" x="114" y="40" width="62" height="15" rx="7.5" />
+              <rect class="skin-line" x="114" y="40" width="62" height="15" rx="7.5" />
+              <rect class="skin-fill" x="114" y="60" width="60" height="15" rx="7.5" />
+              <rect class="skin-line" x="114" y="60" width="60" height="15" rx="7.5" />
+              <rect class="skin-fill" x="108" y="80" width="54" height="15" rx="7.5" transform="rotate(10 108 80)" />
+              <rect class="skin-line" x="108" y="80" width="54" height="15" rx="7.5" transform="rotate(10 108 80)" />
+            </g>
+          </svg>
+          <span class="hand-tag" id="tag-right">Chờ lượt</span>
+        </div>
+      </div>
+
+      <!-- MÀN CHE CHUYỂN LƯỢT CHO CHẾ ĐỘ HAI NGƯỜI CÙNG THIẾT BỊ -->
+      <div class="privacy-curtain" id="privacy-curtain" hidden>
+        <div class="curtain-card">
+          <h2 id="curtain-title">ĐẾN LƯỢT NGƯỜI CHƠI 2!</h2>
+          <p>Lựa chọn của Người chơi 1 đã được che kín để đảm bảo công bằng.</p>
+          <button type="button" class="btn-primary-action" id="btn-reveal-p2">Bắt đầu lượt chọn của Người chơi 2</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- BẢNG THÔNG BÁO DIỄN BIẾN -->
+    <section class="feed-bar">
+      <div class="feed-msg" id="feed-msg">Hãy chọn KÉO, BÚA hoặc BAO trong 3 giây!</div>
+      <div class="feed-right">
+        <label class="auto-chk">
+          <input type="checkbox" id="chk-auto" />
+          <span>Tự động sang lượt</span>
+        </label>
+        <button type="button" class="btn-next-turn" id="btn-next-turn" hidden>▶ Lượt tiếp theo</button>
+      </div>
+    </section>
+
+    <!-- BA NÚT CHỌN KÉO, BÚA, BAO -->
+    <section class="choice-pad" aria-label="Bảng chọn chiêu thức">
+      <button type="button" class="pick-btn" data-choice="scissors">
+        <span class="pick-ico">✌️</span>
+        <span class="pick-txt">KÉO</span>
+      </button>
+      <button type="button" class="pick-btn" data-choice="rock">
+        <span class="pick-ico">✊</span>
+        <span class="pick-txt">BÚA</span>
+      </button>
+      <button type="button" class="pick-btn" data-choice="paper">
+        <span class="pick-ico">✋</span>
+        <span class="pick-txt">BAO</span>
+      </button>
+    </section>
+  </div>
+
+  <!-- MODAL CHỌN CHẾ ĐỘ -->
+  <div class="modal-overlay" id="modal-mode" hidden>
+    <div class="modal-card">
+      <h2>🎮 CHỌN CHẾ ĐỘ CHƠI</h2>
+      <div class="mode-stack">
+        <button type="button" class="mode-opt active" data-mode="ai">Đấu với máy (Dễ / Bình thường / Khó)</button>
+        <button type="button" class="mode-opt" data-mode="two-player">Hai người cùng thiết bị</button>
+        <button type="button" class="mode-opt" data-mode="survival">Đấu sinh tồn (Kỷ lục chuỗi thắng)</button>
+        <button type="button" class="mode-opt" data-mode="tournament">Giải đấu (3, 5 hoặc 10 điểm)</button>
+      </div>
+
+      <div class="opt-line">
+        <span>Độ khó máy:</span>
+        <button type="button" class="tag-btn" data-diff="easy">Dễ</button>
+        <button type="button" class="tag-btn active" data-diff="normal">Bình thường</button>
+        <button type="button" class="tag-btn" data-diff="hard">Khó</button>
+      </div>
+
+      <div class="opt-line">
+        <span>Điểm giải đấu:</span>
+        <button type="button" class="tag-btn" data-goal="3">3</button>
+        <button type="button" class="tag-btn active" data-goal="5">5</button>
+        <button type="button" class="tag-btn" data-goal="10">10</button>
+      </div>
+
+      <button type="button" class="btn-primary-action" id="btn-close-mode">Áp dụng &amp; Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL THỐNG KÊ -->
+  <div class="modal-overlay" id="modal-stats" hidden>
+    <div class="modal-card">
+      <h2>📊 THỐNG KÊ CÁ NHÂN</h2>
+      <div class="stats-table">
+        <div class="st-cell"><span>Tổng trận</span><strong id="s-total">0</strong></div>
+        <div class="st-cell"><span>Thắng</span><strong id="s-win">0</strong></div>
+        <div class="st-cell"><span>Thua</span><strong id="s-lose">0</strong></div>
+        <div class="st-cell"><span>Hòa</span><strong id="s-draw">0</strong></div>
+        <div class="st-cell wide"><span>Kỷ lục chuỗi thắng</span><strong id="s-best">0</strong></div>
+      </div>
+      <button type="button" class="btn-primary-action" id="btn-close-stats">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL TỔNG KẾT GIẢI ĐẤU / SINH TỒN -->
+  <div class="modal-overlay" id="modal-summary" hidden>
+    <div class="modal-card">
+      <h2 id="sum-title">TỔNG KẾT TRẬN ĐẤU</h2>
+      <p id="sum-desc"></p>
+      <div class="sum-box" id="sum-detail"></div>
+      <div class="sum-btns">
+        <button type="button" class="btn-primary-action" id="btn-sum-replay">🔄 Chơi lại ngay</button>
+        <button type="button" class="ctrl-btn" id="btn-sum-mode">🎮 Đổi chế độ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ĐI CÀ KHEO – THỬ THÁCH GIỮ THĂNG BẰNG</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <!-- THANH THÔNG TIN & ĐIỀU KHIỂN -->
+    <header class="hud-header">
+      <div class="hud-top-row">
+        <div class="brand-wrap">
+          <span class="brand-ico" aria-hidden="true">🎪</span>
+          <div>
+            <h1 class="game-title">ĐI CÀ KHEO</h1>
+            <div class="zone-label" id="zone-label">Màn 1: Sân tập</div>
+          </div>
+        </div>
+
+        <div class="top-btns">
+          <button type="button" class="hud-btn" id="btn-pause">⏸ Tạm dừng</button>
+          <button type="button" class="hud-btn" id="btn-sound">🔊 Âm thanh: BẬT</button>
+          <button type="button" class="hud-btn" id="btn-restart">🔄 Chơi lại</button>
+        </div>
+      </div>
+
+      <div class="metrics-strip">
+        <div class="metric"><span>Điểm</span><strong id="m-score">0</strong></div>
+        <div class="metric"><span>Quãng đường</span><strong id="m-dist">0m</strong></div>
+        <div class="metric"><span>Tốc độ</span><strong id="m-speed">1.0x</strong></div>
+        <div class="metric"><span>Kỷ lục</span><strong id="m-best">0</strong></div>
+      </div>
+
+      <!-- THANH THĂNG BẰNG (-100 AN TOÀN/CẢNH BÁO/NGUY HIỂM +100) -->
+      <div class="balance-wrap">
+        <div class="balance-head">
+          <span>Thăng bằng: <strong id="m-balance">0</strong></span>
+          <span id="m-status">Cân bằng tốt</span>
+        </div>
+        <div class="balance-track" aria-label="Thanh thăng bằng">
+          <div class="zone-danger-l"></div>
+          <div class="zone-warn-l"></div>
+          <div class="zone-safe"></div>
+          <div class="zone-warn-r"></div>
+          <div class="zone-danger-r"></div>
+          <div class="balance-needle" id="balance-needle" style="left: 50%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- KHU VỰC TRÒ CHƠI CANVAS -->
+    <main class="canvas-stage" id="canvas-stage">
+      <canvas id="stilt-canvas" aria-label="Đường đi cà kheo"></canvas>
+
+      <!-- MÀN HÌNH BẮT ĐẦU -->
+      <div class="overlay-card" id="screen-start">
+        <h2>ĐI CÀ KHEO – GIỮ THĂNG BẰNG</h2>
+        <p class="lead">
+          Phối hợp bước chân trái/phải luân phiên và giữ trọng tâm cân bằng để vượt 5 khu vực!
+        </p>
+        <ul class="guide-mini">
+          <li><strong>Máy tính:</strong> <code>A/D</code> hoặc <code>←/→</code> nghiêng • <code>W/↑</code> chân trái • <code>S/↓</code> chân phải • <code>P/Esc</code> tạm dừng.</li>
+          <li><strong>Điện thoại:</strong> Dùng 4 nút cảm ứng bên dưới (có thể nhấn giữ).</li>
+        </ul>
+        <button type="button" class="btn-play" id="btn-start">🚀 BẮT ĐẦU THỬ THÁCH</button>
+      </div>
+
+      <!-- MÀN HÌNH TẠM DỪNG -->
+      <div class="overlay-card" id="screen-pause" hidden>
+        <h2>⏸ ĐÃ TẠM DỪNG</h2>
+        <p>Trò chơi đang tạm dừng. Bạn muốn tiếp tục hay chơi lại từ đầu?</p>
+        <div class="ov-row">
+          <button type="button" class="btn-play" id="btn-resume">▶ Tiếp tục</button>
+          <button type="button" class="btn-sec" id="btn-pause-restart">🔄 Chơi lại</button>
+        </div>
+      </div>
+
+      <!-- MÀN HÌNH KẾT THÚC (THẤT BẠI / CHIẾN THẮNG) -->
+      <div class="overlay-card" id="screen-end" hidden>
+        <h2 id="end-title">NGÃ MẤT THĂNG BẰNG!</h2>
+        <p id="end-reason">Đôi cà kheo bị nghiêng quá mức.</p>
+        <div class="end-stats" id="end-stats"></div>
+        <button type="button" class="btn-play" id="btn-end-retry">🔄 CHƠI LẠI</button>
+      </div>
+    </main>
+
+    <!-- BỐN NÚT ĐIỀU KHIỂN CẢM ỨNG CHO ĐIỆN THOẠI -->
+    <section class="touch-pad" aria-label="Điều khiển cảm ứng">
+      <button type="button" class="pad-btn lean" id="pad-lean-l">⬅️ Nghiêng trái</button>
+      <button type="button" class="pad-btn lean" id="pad-lean-r">Nghiêng phải ➡️</button>
+      <button type="button" class="pad-btn step" id="pad-step-l">🦶 Bước trái</button>
+      <button type="button" class="pad-btn step" id="pad-step-r">Bước phải 🦶</button>
+    </section>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>

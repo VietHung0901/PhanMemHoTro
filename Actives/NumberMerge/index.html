@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NUMBER MERGE – GHÉP SỐ THÔNG MINH</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="nm-app">
+    <!-- A. HEADER -->
+    <header class="nm-header">
+      <div class="brand-group">
+        <div class="game-logo" aria-hidden="true">🔢</div>
+        <div>
+          <h1 class="game-title">NUMBER MERGE</h1>
+          <p class="game-subtitle">GHÉP SỐ THÔNG MINH</p>
+        </div>
+      </div>
+
+      <div class="header-btns">
+        <button type="button" class="btn-ghost" id="btn-guide">❓ Hướng dẫn</button>
+        <button type="button" class="btn-ghost" id="btn-sound">🔊 Âm thanh: BẬT</button>
+      </div>
+    </header>
+
+    <!-- B. BẢNG ĐIỂM -->
+    <section class="score-board" aria-label="Bảng điểm">
+      <div class="score-card">
+        <span>Điểm hiện tại</span>
+        <strong id="val-score">0</strong>
+      </div>
+      <div class="score-card">
+        <span>Kỷ lục</span>
+        <strong id="val-best">0</strong>
+      </div>
+      <div class="score-card">
+        <span>Số lớn nhất</span>
+        <strong id="val-max-tile">2</strong>
+      </div>
+      <div class="score-card combo-card" id="combo-card">
+        <span>Combo</span>
+        <strong id="val-combo">x1</strong>
+      </div>
+    </section>
+
+    <!-- C. BẢNG TRÒ CHƠI 5x5 -->
+    <main class="board-wrap">
+      <div class="combo-banner" id="combo-banner" hidden>🔥 COMBO x2!</div>
+      <div class="grid-5x5" id="grid-5x5" role="grid" aria-label="Bảng trò chơi Number Merge 5x5"></div>
+      <div class="status-bar" id="status-bar">
+        Chọn ít nhất 2 ô cùng số nằm cạnh nhau (ngang hoặc dọc) rồi ghép!
+      </div>
+    </main>
+
+    <!-- D. BẢNG ĐIỀU KHIỂN -->
+    <section class="controls-bar" aria-label="Bảng điều khiển">
+      <button type="button" class="ctrl-btn merge-action" id="btn-merge">✨ GHÉP SỐ</button>
+      <button type="button" class="ctrl-btn new-action" id="btn-new-game">🔄 CHƠI MỚI</button>
+      <button type="button" class="ctrl-btn undo-action" id="btn-undo">↩️ HOÀN TÁC</button>
+      <button type="button" class="ctrl-btn hint-action" id="btn-hint">💡 GỢI Ý</button>
+      <button type="button" class="ctrl-btn pause-action" id="btn-pause">⏸ TẠM DỪNG</button>
+    </section>
+  </div>
+
+  <!-- Lớp phủ tạm dừng -->
+  <div class="modal-backdrop" id="pause-modal" hidden>
+    <div class="modal-card">
+      <h2>⏸ ĐANG TẠM DỪNG</h2>
+      <p>Trò chơi đang tạm dừng. Bấm tiếp tục để ghép số tiếp nhé!</p>
+      <button type="button" class="ctrl-btn merge-action" id="btn-resume">▶ Tiếp tục chơi</button>
+    </div>
+  </div>
+
+  <!-- Lớp phủ kết thúc lượt / hết nước đi -->
+  <div class="modal-backdrop" id="gameover-modal" hidden>
+    <div class="modal-card">
+      <h2>🎯 HẾT NƯỚC ĐI HỢP LỆ!</h2>
+      <p id="go-summary">Bạn đã hoàn thành lượt chơi rất tuyệt vời!</p>
+      <button type="button" class="ctrl-btn new-action" id="btn-go-restart">🔄 Chơi ván mới</button>
+    </div>
+  </div>
+
+  <!-- Lớp phủ hướng dẫn chơi lần đầu -->
+  <div class="modal-backdrop" id="guide-modal" hidden>
+    <div class="modal-card">
+      <h2>🌟 CÁCH CHƠI NUMBER MERGE</h2>
+      <ul class="guide-list">
+        <li>Nhấn hoặc chạm vào <strong>từ 2 ô trở lên</strong> có cùng số và nằm liền kề nhau theo chiều ngang hoặc dọc.</li>
+        <li>Nhấn nút <strong>GHÉP SỐ</strong> (hoặc nhấn lại ô cuối cùng / phím <strong>Enter</strong>) để hợp nhất thành ô mới có giá trị bằng tổng.</li>
+        <li>Ghép liên tiếp để tăng <strong>COMBO</strong> nhân điểm và phá kỷ lục!</li>
+      </ul>
+      <button type="button" class="ctrl-btn merge-action" id="btn-close-guide">🚀 Bắt đầu ngay</button>
+    </div>
+  </div>
+
+  <div class="toast-box" id="toast-box" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
