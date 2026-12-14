@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHESS MASTER – ĐẤU TRƯỜNG TRÍ TUỆ</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.min.js" type="module"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+</head>
+<body>
+  <div class="chess-app">
+    <!-- MÀN HÌNH CHÍNH -->
+    <section class="screen active" id="screen-home">
+      <div class="home-card">
+        <div class="crown-pill">♔ CHESS MASTER ♚</div>
+        <h1 class="brand-title">CHESS MASTER – ĐẤU TRƯỜNG TRÍ TUỆ</h1>
+        <p class="brand-sub">Bàn cờ tương tác chuẩn luật, đấu AI 3 cấp độ, 10 bài học &amp; 30 thử thách chiến thuật.</p>
+
+        <div class="menu-grid">
+          <button type="button" class="btn-primary" id="nav-ai">🤖 CHƠI VỚI MÁY</button>
+          <button type="button" class="btn-primary alt" id="nav-pvp">👥 HAI NGƯỜI CHƠI</button>
+          <button type="button" class="btn-sec" id="nav-lessons">📚 HỌC CỜ VUA</button>
+          <button type="button" class="btn-sec" id="nav-puzzles">🧩 THỬ THÁCH (30 BÀI)</button>
+          <button type="button" class="btn-sec" id="nav-history">📜 LỊCH SỬ VÁN CỜ</button>
+          <button type="button" class="btn-sec" id="nav-ach">🏆 THÀNH TÍCH</button>
+          <button type="button" class="btn-sec full" id="nav-settings">⚙️ CÀI ĐẶT</button>
+        </div>
+      </div>
+
+      <div class="home-bar">
+        <span>Ván đã chơi: <strong id="h-games">0</strong></span>
+        <span>Thắng: <strong id="h-wins">0</strong></span>
+        <span>Bài học: <strong id="h-lessons">0/10</strong></span>
+        <span>Thử thách: <strong id="h-puzzles">0/30</strong></span>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH THI ĐẤU / HỌC / THỬ THÁCH -->
+    <section class="screen" id="screen-play">
+      <header class="play-header">
+        <div class="play-left">
+          <button type="button" class="sm-btn" id="btn-exit">🚪 Thoát</button>
+          <div>
+            <div class="play-mode-title" id="play-mode-title">Đấu với máy (Trung bình)</div>
+            <div class="turn-indicator" id="turn-indicator">Lượt: Trắng</div>
+          </div>
+        </div>
+
+        <div class="play-controls">
+          <button type="button" class="sm-btn" id="btn-flip">🔃 Lật bàn cờ</button>
+          <button type="button" class="sm-btn" id="btn-hint">💡 Gợi ý</button>
+          <button type="button" class="sm-btn" id="btn-undo">↩ Hoàn tác</button>
+          <button type="button" class="sm-btn" id="btn-restart">🔄 Chơi lại</button>
+        </div>
+      </header>
+
+      <div class="play-workspace">
+        <div class="board-column">
+          <!-- Thông tin bên Đen -->
+          <div class="player-strip">
+            <span class="p-label" id="label-black">♚ Quân Đen</span>
+            <span class="captured-row" id="cap-black"></span>
+            <span class="clock-box" id="clock-black">∞</span>
+          </div>
+
+          <!-- Bàn cờ 8x8 -->
+          <div class="board-frame">
+            <div class="chessboard" id="chessboard" role="grid" aria-label="Bàn cờ vua 8x8"></div>
+          </div>
+
+          <!-- Thông tin bên Trắng -->
+          <div class="player-strip">
+            <span class="p-label" id="label-white">♔ Quân Trắng</span>
+            <span class="captured-row" id="cap-white"></span>
+            <span class="clock-box" id="clock-white">∞</span>
+          </div>
+        </div>
+
+        <!-- Bảng bên phải: Lịch sử SAN / Bài học / Thử thách -->
+        <aside class="side-panel" id="side-panel">
+          <div id="mode-info-box" class="mode-info-box"></div>
+
+          <div class="san-section">
+            <div class="san-head">
+              <strong>Lịch sử nước đi (SAN)</strong>
+              <div class="san-actions">
+                <button type="button" class="tiny-btn" id="btn-prev-move">◀ Trước</button>
+                <button type="button" class="tiny-btn" id="btn-live-pos">Hiện tại</button>
+                <button type="button" class="tiny-btn" id="btn-copy-pgn">📋 PGN</button>
+              </div>
+            </div>
+            <div class="san-list" id="san-list"></div>
+            <div class="analysis-note" id="analysis-note">Đánh giá: Sẵn sàng phân tích nước đi.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL CHỌN CẤP ĐỘ AI & ĐỒNG HỒ -->
+  <div class="modal-mask" id="modal-ai-setup" hidden>
+    <div class="modal-card">
+      <h2>🤖 THIẾT LẬP ĐẤU VỚI MÁY</h2>
+      <div class="opt-group">
+        <span>Cấp độ AI:</span>
+        <button type="button" class="chip" data-ai="easy">Dễ</button>
+        <button type="button" class="chip active" data-ai="medium">Trung bình</button>
+        <button type="button" class="chip" data-ai="hard">Khó</button>
+      </div>
+      <div class="opt-group">
+        <span>Đồng hồ:</span>
+        <button type="button" class="chip active" data-clock="0">Không giới hạn</button>
+        <button type="button" class="chip" data-clock="300">5 phút</button>
+        <button type="button" class="chip" data-clock="600">10 phút</button>
+        <button type="button" class="chip" data-clock="900">15 phút</button>
+      </div>
+      <div class="modal-row">
+        <button type="button" class="btn-primary" id="btn-confirm-ai">Bắt đầu ván đấu</button>
+        <button type="button" class="btn-sec" id="btn-cancel-ai">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PHONG CẤP TỐT -->
+  <div class="modal-mask" id="modal-promo" hidden>
+    <div class="modal-card">
+      <h2>👑 PHONG CẤP TỐT</h2>
+      <p>Chọn quân cờ bạn muốn phong cấp cho Tốt:</p>
+      <div class="promo-grid">
+        <button type="button" class="promo-btn" data-promo="q">♕ Hậu</button>
+        <button type="button" class="promo-btn" data-promo="r">♖ Xe</button>
+        <button type="button" class="promo-btn" data-promo="b">♗ Tượng</button>
+        <button type="button" class="promo-btn" data-promo="n">♘ Mã</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DANH SÁCH BÀI HỌC / THỬ THÁCH -->
+  <div class="modal-mask" id="modal-picker" hidden>
+    <div class="modal-card wide">
+      <h2 id="picker-title">Danh sách</h2>
+      <div class="picker-grid" id="picker-grid"></div>
+      <button type="button" class="btn-sec full" id="btn-close-picker">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL THÀNH TÍCH & CÀI ĐẶT -->
+  <div class="modal-mask" id="modal-info" hidden>
+    <div class="modal-card">
+      <h2 id="info-title">Thông tin</h2>
+      <div id="info-body"></div>
+      <button type="button" class="btn-primary full" id="btn-close-info">Đóng</button>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>

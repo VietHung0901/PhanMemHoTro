@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NHÀ MÁY ĐỒ CHƠI BỊ BỎ QUÊN – THE FORGOTTEN TOY FACTORY</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="factory-app">
+    <!-- MÀN HÌNH CHÍNH -->
+    <section class="screen active" id="screen-home" aria-label="Màn hình chính">
+      <div class="home-panel">
+        <div class="home-badge">🧸⚙️ THE FORGOTTEN TOY FACTORY</div>
+        <h1 class="home-title">NHÀ MÁY ĐỒ CHƠI BỊ BỎ QUÊN</h1>
+        <p class="home-desc">
+          Khám phá 6 khu vực, khôi phục máy móc, giải câu đố và ghép nối những trang nhật ký để tìm ra câu chuyện thật sự đằng sau nhà máy!
+        </p>
+
+        <svg class="hero-svg" viewBox="0 0 340 105" aria-label="Nhà thám hiểm và gấu bông trong nhà máy đồ chơi">
+          <rect x="20" y="78" width="300" height="14" rx="7" fill="#cbd5e1" />
+          <circle cx="90" cy="48" r="14" fill="#fde68a" stroke="#1e293b" stroke-width="2.5" />
+          <path d="M74 42 Q90 26 106 42 Z" fill="#f59e0b" stroke="#1e293b" stroke-width="2.5" />
+          <rect x="78" y="62" width="24" height="18" rx="6" fill="#0284c7" stroke="#1e293b" stroke-width="2.5" />
+          <circle cx="245" cy="60" r="14" fill="#d97706" stroke="#1e293b" stroke-width="2.5" />
+          <circle cx="233" cy="47" r="6" fill="#d97706" stroke="#1e293b" stroke-width="2.5" />
+          <circle cx="257" cy="47" r="6" fill="#d97706" stroke="#1e293b" stroke-width="2.5" />
+          <circle cx="245" cy="75" r="11" fill="#b45309" stroke="#1e293b" stroke-width="2.5" />
+        </svg>
+
+        <div class="home-menu-grid">
+          <button type="button" class="btn-main" id="btn-start-new">▶ BẮT ĐẦU KHÁM PHÁ</button>
+          <button type="button" class="btn-main alt" id="btn-continue">⏩ TIẾP TỤC</button>
+          <button type="button" class="btn-ghost" id="btn-open-zones">🗺️ CHỌN KHU VỰC</button>
+          <button type="button" class="btn-ghost" id="btn-open-collection">🧸 BỘ SƯU TẬP</button>
+          <button type="button" class="btn-ghost" id="btn-open-guide">📖 HƯỚNG DẪN</button>
+          <button type="button" class="btn-ghost" id="btn-open-settings">⚙️ CÀI ĐẶT</button>
+        </div>
+      </div>
+
+      <div class="home-stats-strip">
+        <div><span>Sao:</span> <strong id="hs-stars">0</strong></div>
+        <div><span>Khu vực mở:</span> <strong id="hs-zones">1/6</strong></div>
+        <div><span>Đồ chơi:</span> <strong id="hs-toys">0/10</strong></div>
+        <div><span>Nhật ký:</span> <strong id="hs-notes">0/12</strong></div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH KHÁM PHÁ -->
+    <section class="screen" id="screen-explore" aria-label="Màn hình khám phá">
+      <header class="top-hud">
+        <div class="hud-zone-info">
+          <button type="button" class="tool-btn" id="btn-back-home">🏠 Trang chủ</button>
+          <div>
+            <div class="zone-heading" id="hud-zone-title">Khu vực 1: Sảnh tiếp đón</div>
+            <div class="zone-sub" id="hud-main-quest">Nhiệm vụ chính: Khôi phục nguồn điện &amp; mở cửa xưởng</div>
+          </div>
+        </div>
+
+        <div class="hud-toolbar">
+          <button type="button" class="tool-btn" id="btn-bag">🎒 Túi đồ (<span id="bag-count">0</span>)</button>
+          <button type="button" class="tool-btn" id="btn-quests">📋 Sổ nhiệm vụ</button>
+          <button type="button" class="tool-btn" id="btn-journal">📓 Nhật ký</button>
+          <button type="button" class="tool-btn" id="btn-map">🧭 Bản đồ</button>
+          <button type="button" class="tool-btn" id="btn-pause">⏸ Tạm dừng</button>
+        </div>
+      </header>
+
+      <main class="room-stage" id="room-stage">
+        <div class="dust-layer" id="dust-layer" aria-hidden="true"></div>
+        <div class="room-backdrop" id="room-backdrop"></div>
+        <div class="interactables-layer" id="interactables-layer"></div>
+
+        <!-- NHÂN VẬT NHÀ THÁM HIỂM -->
+        <div class="explorer-avatar" id="explorer-avatar" style="left: 14%; top: 68%;">
+          <div class="exp-head">🧭</div>
+          <div class="exp-body"></div>
+          <span class="exp-label">Nhà thám hiểm</span>
+        </div>
+
+        <div class="room-banner-msg" id="room-banner-msg">
+          Chào mừng tới Sảnh tiếp đón! Nhấn vào đồ vật có viền sáng hoặc dùng WASD / mũi tên để khám phá.
+        </div>
+      </main>
+
+      <div class="mobile-move-bar">
+        <div class="touch-cross">
+          <button type="button" class="m-btn u" data-move="up">▲</button>
+          <button type="button" class="m-btn l" data-move="left">◀</button>
+          <button type="button" class="m-btn d" data-move="down">▼</button>
+          <button type="button" class="m-btn r" data-move="right">▶</button>
+        </div>
+        <div class="quick-badges">
+          <span>⭐ <strong id="hud-stars">0</strong></span>
+          <span>🧸 <strong id="hud-toys">0/10</strong></span>
+          <span>📓 <strong id="hud-notes">0/12</strong></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL CÂU ĐỐ TƯƠNG TÁC -->
+  <div class="modal-mask" id="modal-puzzle" hidden>
+    <div class="modal-card wide">
+      <h2 id="puz-title">Câu đố</h2>
+      <p class="puz-guide" id="puz-guide"></p>
+      <div class="puz-body" id="puz-body"></div>
+      <div class="puz-feedback" id="puz-feedback" role="status"></div>
+      <div class="modal-foot-row">
+        <button type="button" class="btn-ghost" id="btn-puz-retry">🔄 Thử lại</button>
+        <button type="button" class="btn-main" id="btn-puz-submit">Xác nhận</button>
+        <button type="button" class="btn-ghost" id="btn-puz-close">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TÚI ĐỒ -->
+  <div class="modal-mask" id="modal-bag" hidden>
+    <div class="modal-card wide">
+      <h2>🎒 TÚI ĐỒ VẬT PHẨM</h2>
+      <div class="bag-grid" id="bag-grid"></div>
+      <div class="item-detail-box" id="bag-detail">Chọn một vật phẩm để xem mô tả.</div>
+      <button type="button" class="btn-main full" id="btn-close-bag">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL SỔ NHIỆM VỤ -->
+  <div class="modal-mask" id="modal-quests" hidden>
+    <div class="modal-card wide">
+      <h2>📋 SỔ NHIỆM VỤ KHU VỰC</h2>
+      <div id="quests-content"></div>
+      <button type="button" class="btn-main full" id="btn-close-quests">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL SỔ NHẬT KÝ -->
+  <div class="modal-mask" id="modal-journal" hidden>
+    <div class="modal-card wide">
+      <h2>📓 SỔ NHẬT KÝ NHÀ MÁY</h2>
+      <p class="puz-guide">Đọc các trang nhật ký theo trình tự thời gian để khám phá lý do nhà máy ngừng hoạt động.</p>
+      <div class="journal-list" id="journal-list"></div>
+      <div class="story-conclusion" id="story-conclusion"></div>
+      <button type="button" class="btn-main full" id="btn-close-journal">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL BẢN ĐỒ 6 KHU VỰC -->
+  <div class="modal-mask" id="modal-map" hidden>
+    <div class="modal-card wide">
+      <h2>🧭 BẢN ĐỒ 6 KHU VỰC</h2>
+      <div class="map-grid" id="map-grid"></div>
+      <button type="button" class="btn-main full" id="btn-close-map">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL BỘ SƯU TẬP & THÀNH TÍCH -->
+  <div class="modal-mask" id="modal-collection" hidden>
+    <div class="modal-card wide">
+      <h2>🧸 BỘ SƯU TẬP ĐỒ CHƠI &amp; THÀNH TÍCH</h2>
+      <div class="ach-strip" id="ach-strip"></div>
+      <div class="toys-grid" id="toys-grid"></div>
+      <button type="button" class="btn-main full" id="btn-close-collection">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL HƯỚNG DẪN -->
+  <div class="modal-mask" id="modal-guide" hidden>
+    <div class="modal-card">
+      <h2>📖 HƯỚNG DẪN KHÁM PHÁ</h2>
+      <ul class="guide-ul">
+        <li><strong>Tương tác:</strong> Nhấn trực tiếp vào các đồ vật có viền sáng trong căn phòng để thu thập, đọc nhật ký hoặc mở câu đố.</li>
+        <li><strong>Di chuyển:</strong> Dùng <code>WASD</code> / phím mũi tên hoặc các nút điều hướng cảm ứng; nhấn <code>ESC</code> để tạm dừng.</li>
+        <li><strong>Tiến trình:</strong> Hoàn thành nhiệm vụ chính và giải câu đố khóa để mở khu vực tiếp theo.</li>
+      </ul>
+      <button type="button" class="btn-main full" id="btn-close-guide">Bắt đầu nào!</button>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT -->
+  <div class="modal-mask" id="modal-settings" hidden>
+    <div class="modal-card">
+      <h2>⚙️ CÀI ĐẶT &amp; DỮ LIỆU</h2>
+      <div class="set-row">
+        <span>Hiệu ứng âm thanh:</span>
+        <button type="button" class="tool-btn" id="btn-sfx">🔊 BẬT</button>
+      </div>
+      <div class="set-row">
+        <span>Nhạc nền khám phá:</span>
+        <button type="button" class="tool-btn" id="btn-bgm">🎵 BẬT</button>
+      </div>
+      <div class="set-row">
+        <span>Xóa toàn bộ tiến trình:</span>
+        <button type="button" class="tool-btn warn" id="btn-wipe-save">🗑️ Xóa lưu</button>
+      </div>
+      <button type="button" class="btn-main full" id="btn-close-settings">Đóng</button>
+    </div>
+  </div>
+
+  <!-- MODAL TẠM DỪNG -->
+  <div class="modal-mask" id="modal-pause" hidden>
+    <div class="modal-card">
+      <h2>⏸ TẠM DỪNG</h2>
+      <p>Hành trình khám phá đang tạm dừng.</p>
+      <div class="modal-col">
+        <button type="button" class="btn-main" id="btn-resume">▶ Tiếp tục khám phá</button>
+        <button type="button" class="btn-ghost" id="btn-pause-home">🏠 Về màn hình chính</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HOÀN THÀNH KHU VỰC -->
+  <div class="modal-mask" id="modal-zone-complete" hidden>
+    <div class="modal-card">
+      <h2 id="zc-title">🎉 HOÀN THÀNH KHU VỰC!</h2>
+      <div class="zc-stars" id="zc-stars">⭐⭐⭐</div>
+      <div class="zc-summary" id="zc-summary"></div>
+      <div class="modal-col">
+        <button type="button" class="btn-main" id="btn-zc-next">➡ Tiếp tục khám phá</button>
+        <button type="button" class="btn-ghost" id="btn-zc-home">🏠 Về trang chủ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
